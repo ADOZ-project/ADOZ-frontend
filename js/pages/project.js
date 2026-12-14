@@ -5,8 +5,9 @@ import { PAGES } from "../config.js";
 import { mountLayout } from "../layout.js";
 import { escapeHtml, getQuery, daysUntil, fmtShortDate, todayKst } from "../common.js";
 import { toast } from "../ui.js";
-import { avatarHtml, getLastTeamId, setLastTeamId, projectUrl } from "../team.js";
+import { avatarHtml, getLastTeamId, setLastTeamId, projectUrl, reportUrl } from "../team.js";
 import { openInviteModal } from "../invite-modal.js";
+import { projectMenuHtml } from "../project-menu.js";
 import {
   COLUMNS,
   diffTag,
@@ -39,31 +40,6 @@ const state = {
   filter: { assignees: new Set(), diffs: new Set() },
   updatedAt: null,
 };
-
-function projectMenuHtml(teams, activeId) {
-  const links = teams
-    .map(
-      (t) => `<a class="project-link${t.id === activeId ? " is-active" : ""}" href="${projectUrl(t.id)}"
-                ${t.id === activeId ? 'aria-current="page"' : ""}><span>${escapeHtml(t.name)}</span></a>`,
-    )
-    .join("");
-  return `
-    <aside class="side-menu project-menu" aria-label="프로젝트 메뉴">
-      <a href="${PAGES.main}" aria-label="ADOZ 메인으로"><img class="side-logo" src="/assets/images/logo.svg" alt="ADOZ" /></a>
-      <nav class="project-list">
-        <span class="project-list-head">${icon("folder")}프로젝트 목록</span>
-        ${links}
-        <a class="project-new" href="${PAGES.teamStart}">${icon("plus")}새 프로젝트 생성</a>
-        <button type="button" class="project-report-link" data-soon>${icon("kanban")}기여도 &amp; 제출 리포트 생성기</button>
-      </nav>
-      <div class="menu-promo">
-        ${icon("award")}
-        <strong>팀의 노력을, 한눈에</strong>
-        <p>우리 팀의 협업 여정을 리포트로 정리해 보세요.</p>
-        <button type="button" data-soon>기여도 &amp; 제출 리포트 생성기</button>
-      </div>
-    </aside>`;
-}
 
 // "2026-12-17" → "2026.12.17"
 const dotDate = (d) => d.replaceAll("-", ".");
@@ -524,7 +500,7 @@ async function init() {
   bindTools();
   bindBoard();
   $("invite-btn").addEventListener("click", () => openInviteModal(state.team, state.me));
-  $("report-btn").addEventListener("click", () => toast.info(SOON));
+  $("report-btn").addEventListener("click", () => location.assign(reportUrl(state.team.id)));
 
   // 팀을 막 만들었으면 바로 초대 모달 (Figma 13 "새 프로젝트 생성 및 팀원 초대")
   if (getQuery("invite")) {

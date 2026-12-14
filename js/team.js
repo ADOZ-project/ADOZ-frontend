@@ -72,6 +72,7 @@ export const getLastTeamId = () => Number(localStorage.getItem(LAST_TEAM_KEY)) |
 export const setLastTeamId = (id) => localStorage.setItem(LAST_TEAM_KEY, String(id));
 
 export const projectUrl = (teamId, extra = {}) => `${PAGES.project}?${new URLSearchParams({ team: teamId, ...extra })}`;
+export const reportUrl = (teamId) => `${PAGES.report}?${new URLSearchParams({ team: teamId })}`;
 
 /**
  * 끝나지 않은 할 일 중 마감이 가장 가까운 것 (오늘 이후)

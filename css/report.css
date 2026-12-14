@@ -1,0 +1,460 @@
+/* 리포트 생성기 (Figma 리포트생성기 report.html) */
+.report-main {
+  flex: 1;
+  min-width: 0;
+  padding: 54px 36px 48px 52px;
+  background: var(--bg);
+}
+.report-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 44px;
+}
+.report-kicker {
+  margin: 0 0 6px;
+  font-size: 16px;
+  color: var(--text-strong);
+}
+.report-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 36px;
+  color: #242735;
+}
+.report-actions {
+  display: flex;
+  gap: 12px;
+}
+.ghost-btn,
+.pdf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 40px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.ghost-btn {
+  border: 1px solid #dfe3ea;
+  background: var(--surface);
+  color: var(--text-strong);
+}
+.ghost-btn:hover {
+  background: var(--bg);
+}
+.ghost-btn .icon,
+.pdf-btn .icon {
+  width: 17px;
+  height: 17px;
+}
+.ghost-btn .icon {
+  color: var(--icon);
+}
+.pdf-btn {
+  background: var(--primary);
+  color: #fff;
+}
+.pdf-btn:hover:not(:disabled) {
+  background: #3b7fee;
+}
+.pdf-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+/* ---------- 틀 ---------- */
+.report-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 464px;
+  gap: 20px;
+  align-items: start;
+}
+.report-left {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  min-width: 0;
+}
+.report-top {
+  display: grid;
+  grid-template-columns: minmax(0, 462fr) minmax(0, 546fr);
+  gap: 20px;
+}
+.rp-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.rp-section > h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  color: #242735;
+}
+.rp-card {
+  border: 1px solid #e5e8ee;
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+/* ---------- 프로젝트 정보 ---------- */
+.info-section .rp-card,
+.radar-section .rp-card {
+  height: 270px;
+}
+.info-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 15px 14px;
+  align-content: center;
+  height: 100%;
+  margin: 0;
+  padding: 0 36px;
+  font-size: 12px;
+}
+.info-list dt {
+  font-size: 14px;
+  font-weight: 500;
+  color: #4e535e;
+  white-space: nowrap;
+}
+.info-list dd {
+  margin: 0;
+  align-self: center;
+  color: #4e535e;
+  line-height: 18px;
+}
+.info-list dd.is-empty {
+  color: var(--text-disabled);
+}
+
+/* ---------- 레이더 ---------- */
+.radar-section .rp-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 12px 12px;
+}
+.radar-svg {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+.radar-svg text {
+  font-size: 12px;
+  fill: #5b5d62;
+}
+.radar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 22px;
+  font-size: 13px;
+  color: #4e535e;
+}
+.radar-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 7px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+
+/* ---------- 막대 ---------- */
+.bar-card {
+  padding: 24px 24px 22px;
+}
+.bar-card h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #242735;
+}
+.bars {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 176px;
+  margin: 28px 0 0 70px;
+  border-bottom: 1px solid #f0f1f5;
+}
+.bar-axis {
+  position: absolute;
+  left: -70px;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #8a929a;
+}
+.bar-axis span {
+  transform: translateY(-50%);
+}
+.bar-axis span:last-child {
+  transform: translateY(50%);
+}
+.bar-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 80px;
+  height: 100%;
+}
+.bar-val {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 14px;
+  color: #242735;
+}
+.bar-fill {
+  width: 80px;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, var(--c) 0%, rgba(255, 255, 255, 0.35) 100%);
+}
+.bar-names {
+  display: flex;
+  justify-content: space-around;
+  margin: 10px 0 0 70px;
+  font-size: 14px;
+  color: #242735;
+}
+.bar-names span {
+  width: 80px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 표 ---------- */
+.table-card {
+  overflow: hidden;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.rp-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.rp-table th {
+  padding: 12px 14px;
+  background: #f8f9fc;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  color: #4e535e;
+  border-bottom: 1px solid #eceef3;
+}
+.rp-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid #eceef3;
+  color: #242735;
+  vertical-align: middle;
+}
+.rp-table tr:last-child td {
+  border-bottom: 0;
+}
+.cell-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #9aa1ad;
+}
+.cell-main {
+  font-size: 13px;
+}
+.cell-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.cell-name .char {
+  width: 24px;
+  height: 24px;
+}
+.pct-chip {
+  display: inline-block;
+  min-width: 52px;
+  padding: 4px 10px;
+  border: 1px solid var(--chip);
+  border-radius: 20px;
+  background: var(--chip-bg);
+  font-size: 11px;
+  text-align: center;
+  color: var(--chip);
+}
+.pct-chip.is-green {
+  --chip: #20b26b;
+  --chip-bg: #effaf4;
+}
+.pct-chip.is-yellow {
+  --chip: #f0a51c;
+  --chip-bg: #fff9ec;
+}
+.pct-chip.is-blue {
+  --chip: #458cff;
+  --chip-bg: #eff5ff;
+}
+.pct-chip.is-none {
+  --chip: #9aa1ad;
+  --chip-bg: #f5f6f8;
+}
+.final-pct {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--c);
+}
+.rank-badge {
+  padding: 2px 8px;
+  border: 1px solid #b9c8f5;
+  border-radius: 20px;
+  background: #eef2ff;
+  font-size: 11px;
+  font-weight: 400;
+  color: #5b72d6;
+}
+
+/* ---------- 분석 카드 ---------- */
+.cards-section {
+  height: 100%;
+}
+.cards-panel {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 30px 12px;
+}
+.cards-nav {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 40px;
+  color: #6b7280;
+}
+.cards-nav .icon {
+  width: 22px;
+  height: 22px;
+}
+.cards-nav:disabled {
+  visibility: hidden;
+}
+.cards-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 22px;
+}
+.an-card {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 167px;
+  padding: 0 22px 0 10px;
+  border-radius: 14px;
+  background: var(--bg-c);
+  color: var(--c);
+}
+.an-card img {
+  width: 116px;
+  height: 116px;
+  object-fit: contain;
+}
+.an-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.an-tags span {
+  padding: 1px 7px;
+  border: 1px solid var(--c);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.6);
+  font-size: 9px;
+  line-height: 13px;
+}
+.an-name {
+  margin: 8px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.an-name small {
+  margin-left: 4px;
+  font-size: 9px;
+  font-weight: 500;
+}
+.an-label {
+  margin: 6px 0 0;
+  font-size: 9px;
+  font-weight: 700;
+}
+.an-text {
+  margin: 6px 0 0;
+  font-size: 10.5px;
+  line-height: 14px;
+}
+.an-text span {
+  display: block;
+}
+.cards-empty {
+  padding: 60px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ---------- 빈 화면·불러오기 ---------- */
+.report-empty {
+  grid-column: 1 / -1;
+  padding: 90px 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.report-empty strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 17px;
+  color: var(--text-strong);
+}
+
+@media (max-width: 1280px) {
+  .report-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .report-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cards-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .an-card {
+    flex: 1 1 320px;
+  }
+}

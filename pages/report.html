@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>기여도 리포트 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/team.css" />
+    <link rel="stylesheet" href="/css/project.css" />
+    <link rel="stylesheet" href="/css/report.css" />
+  </head>
+  <body>
+    <div class="app" data-rail="project">
+      <main class="report-main">
+        <header class="report-head">
+          <div>
+            <p class="report-kicker">기여도 리포트</p>
+            <h1 class="report-title">공식 제출용 리포트</h1>
+          </div>
+          <div class="report-actions">
+            <button type="button" class="ghost-btn" id="share-btn">
+              <span class="icon" style="--icon-url: url('/assets/icons/link.svg')" aria-hidden="true"></span>웹 공유 링크 복사
+            </button>
+            <button type="button" class="pdf-btn" id="pdf-btn">
+              <span class="icon" style="--icon-url: url('/assets/icons/download.svg')" aria-hidden="true"></span><span id="pdf-label">PDF 다운로드</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="report-grid">
+          <div class="report-left">
+            <div class="report-top">
+              <section class="rp-section info-section">
+                <h2>프로젝트 정보</h2>
+                <div class="rp-card"><dl class="info-list" id="info"></dl></div>
+              </section>
+              <section class="rp-section radar-section">
+                <h2>5각형 핵심 역량 비교</h2>
+                <div class="rp-card" id="radar"></div>
+              </section>
+            </div>
+
+            <section class="rp-card bar-card" aria-labelledby="bar-title">
+              <h2 id="bar-title">팀원별 최종 기여도</h2>
+              <div id="bars"></div>
+            </section>
+
+            <section class="rp-card table-card" aria-label="팀원별 상세 기여도">
+              <div class="table-scroll" id="table"></div>
+            </section>
+          </div>
+
+          <section class="rp-section cards-section">
+            <h2>ADOZ 팀원 분석 카드</h2>
+            <div class="rp-card cards-panel">
+              <button type="button" class="cards-nav" id="cards-prev" aria-label="이전 팀원">
+                <span class="icon" style="--icon-url: url('/assets/icons/chevron-right.svg'); transform: scaleX(-1)" aria-hidden="true"></span>
+              </button>
+              <div class="cards-list" id="cards"></div>
+              <button type="button" class="cards-nav" id="cards-next" aria-label="다음 팀원">
+                <span class="icon" style="--icon-url: url('/assets/icons/chevron-right.svg')" aria-hidden="true"></span>
+              </button>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/js/pages/report.js"></script>
+  </body>
+</html>

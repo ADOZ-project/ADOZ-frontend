@@ -57,6 +57,16 @@
   color: #808489;
 }
 .project-new:hover,
+.project-report-link.is-active {
+  background: #ecf4ff;
+  color: var(--primary);
+  font-weight: 600;
+}
+.project-link.is-quiet {
+  background: #f7f7f7;
+  color: var(--text-strong);
+  font-weight: 400;
+}
 .project-report-link:hover {
   background: var(--bg);
 }
@@ -90,7 +100,10 @@
   line-height: 17px;
   color: #858ba0;
 }
-.menu-promo button {
+.menu-promo button,
+.menu-promo-btn {
+  display: grid;
+  place-items: center;
   width: 100%;
   height: 35px;
   margin-top: 14px;
