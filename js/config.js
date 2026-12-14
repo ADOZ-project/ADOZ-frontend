@@ -1,5 +1,9 @@
-// API 서버 주소. 배포 서버가 정해지면 여기만 바꾼다. (비밀 키·토큰은 절대 넣지 말 것)
-export const API_BASE_URL = "http://localhost:8000";
+// API 서버 주소 (비밀 키·토큰은 절대 넣지 말 것)
+// 로컬 백엔드·목 서버로 테스트할 때: 개발자 도구에서 localStorage.setItem("adoz_api_base", "http://localhost:8000")
+export const API_BASE_URL = localStorage.getItem("adoz_api_base") || "https://adoz-backend-production.up.railway.app";
+
+// 구글 로그인 OAuth 클라이언트 ID (공개 값. 서버의 GOOGLE_CLIENT_ID와 같아야 함, API.md 5.1)
+export const GOOGLE_CLIENT_ID = "480142019804-84k3l95p59e191bge85av460vp75od61.apps.googleusercontent.com";
 
 // 회의록 AI 분석은 최대 60초 → 클라이언트는 90초 이상 기다린다 (API.md 5.4)
 export const TIMEOUT_DEFAULT_MS = 15000;

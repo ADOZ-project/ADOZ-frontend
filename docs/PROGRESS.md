@@ -1,7 +1,7 @@
 # 진행 상황
 
 > 새 대화를 시작하면 이 문서부터 읽기. 기능 하나가 끝날 때마다 갱신.
-> 마지막 갱신: 2026-12-15 (AI 비서)
+> 마지막 갱신: 2026-12-15 (서버 주소·구글 로그인, 새 API.md)
 
 ## 완료한 기능
 
@@ -20,7 +20,8 @@
 | 팀 관리 (이름·마감일, 팀장 위임, 내보내기, 나가기) | Figma 없음 | #24 | #25 |
 | 마이페이지 (프로필 카드·레벨·배지·기본 정보·협업 스타일·도구 연동·알림 설정) | 12 | #30 | #31 |
 | 팀플 전용 Q&A (캐릭터 4명, 첫 대화·대화 중·새 메시지·답변 실패·전송 실패) | 10 | #32 | #33 |
-| AI 비서 (카드 4장 선택, 캐릭터 탭 대화, 내 프로젝트 연결) | AI 비서 543:1361 | #36 | (이번 PR) |
+| AI 비서 (카드 4장 선택, 캐릭터 탭 대화, 내 프로젝트 연결) | AI 비서 543:1361 | #36 | #37 |
+| 배포 서버 연결 + 구글 로그인 | 01 | #40 | (이번 PR) |
 
 ## 배포
 - **프론트 주소: https://adoz-frontend-iota.vercel.app** (`adoz-frontend.vercel.app`은 다른 사람이 써서 `-iota`가 붙음)
@@ -28,16 +29,29 @@
 - 첫 배포: 2026-12-14 릴리스 PR #27 (dev → main). 이후 main에 머지하면 자동 배포
 - CORS·구글 OAuth '승인된 JavaScript 원본'에 넣을 출처: `https://adoz-frontend-iota.vercel.app`, 로컬 `http://localhost:5500`, `http://127.0.0.1:5500`
 
+## 새 API.md (2026-12-15 교체) — 임시 처리한 화면을 새 API로 바꿀 것
+- `API_BASE_URL` = `https://adoz-backend-production.up.railway.app` (로컬 테스트는 `localStorage.adoz_api_base`로 바꿈), 구글 클라이언트 ID는 `config.js`
+- 구글 로그인 완료 (#40). 애플은 서버 501 → "준비 중" 유지
+- 바꿀 것 (우선순위 순)
+  1. 실서버 확인: CORS(배포 주소·localhost:5500), 로그인·팀·회의록·할 일 흐름 (Claude 샌드박스는 railway 접속 불가 → 사용자 브라우저로 확인)
+  2. 비밀번호 재설정(`/auth/password-reset`, `/confirm`) — 01 로그인 "비밀번호 찾기"
+  3. 가입 이메일 인증(`/auth/email-code`, `/verify`) — 04
+  4. 캐릭터 고르기 `PATCH /me {character}` + `User.character` — 06, 마이페이지 카메라 버튼, 모든 아바타(`characterOf`)
+  5. 초대 미리보기 `GET /invites/{code}`, 사용자 검색·직접 초대·받은 초대(수락·거절) — 02, 13 초대 모달
+  6. 회의 실시간 미리보기 `POST /meetings/preview`, 배분 동의 `POST /meetings/{id}/agree` — 회의 화면, 09-05
+  7. 팀 코멘트 `GET·POST /teams/{id}/comments` — 작업 보드 코멘트
+  8. 팀원 역할 설명 `PATCH /teams/{id}/members/{uid}`, 초대 코드 재발급, 팀 교과목(`PATCH /teams`)
+  9. `Team`·`Task`·`Score` 새 필드 확인 (API.md 3장) → 리포트 교과목 등 임시값 교체
+- 마이페이지의 학교·소개·협업 스타일 등은 여전히 API 없음 (`PATCH /me`는 캐릭터만)
+
 ## 진행 중
-- `js/config.js`의 `API_BASE_URL`은 아직 `http://localhost:8000` → 백엔드 배포 주소를 받으면 교체하고 다시 main에 배포
 - 지금까지 PR은 모두 목 API로만 확인함. 백엔드 주소를 받으면 업로드·PDF·알림·팀 관리 실서버 테스트 (안 되면 fix 브랜치)
 - 자료 업로드(#17)는 dev에 머지됨. 서버 배포 주소를 받으면 업로드·PDF 실서버 테스트 필요 (안 되면 fix 브랜치)
 - 회의 화면 아이콘 4개(door, mic, pause, person-add)는 Figma 내보내기본으로 교체됨
 
 ## 남은 작업 (CLAUDE.md 우선순위 순)
-1. 백엔드 배포 주소 받으면 `API_BASE_URL` 교체 → 실서버 테스트 → 다시 main 배포
+1. 위 '새 API.md' 목록대로 임시 처리 화면 교체 → 실서버 테스트 → dev → main 배포
 2. 구현됐는지 확인할 스크린샷: `AI 회의내용 & 핵심 퀵메모 _자유 뷰`, `카드 그리드 뷰`, `새 프로젝트 생성 및 팀원 초대 화면 (카드 UI)`, `호버하면 색상 나오게`, 13 메모 탭(682:5521, API 없음), 14 챗봇 대화(682:8760)
-3. 구글 로그인: 클라이언트 ID는 아직 없음 (하준과 협의 중)
 
 ## Figma 페이지별 화면과 API
 

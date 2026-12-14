@@ -1,5 +1,7 @@
 // 로그인 (Figma 01-01 기본 / 01-02 로그인 중 / 01-03 불일치, 03-08 가입된 이메일로 이동)
-import { login, isLoggedIn, safeNext } from "../session.js";
+import { login, loginWithGoogle, isLoggedIn, safeNext } from "../session.js";
+import { mountGoogleButton } from "../google-login.js";
+import { PAGES } from "../config.js";
 import { toast } from "../ui.js";
 
 if (isLoggedIn()) location.replace(safeNext());
@@ -67,7 +69,22 @@ if (params.get("email")) {
   email.focus();
 }
 
-// API가 아직 없는 기능 (docs/BACKEND_REQUESTS.md)
+// 구글 로그인 (API.md 5.1). 처음 가입한 계정이면 팀 시작하기(07-02)로
+mountGoogleButton($("google-btn"), {
+  onToken: async (idToken) => {
+    setLoading(true);
+    try {
+      const { isNew } = await loginWithGoogle(idToken);
+      location.replace(isNew ? PAGES.teamStart : safeNext());
+    } catch (err) {
+      setLoading(false);
+      toast.error(err.message);
+    }
+  },
+  onError: (m) => toast.error(m),
+});
+
+// API가 아직 없는 기능 (애플 로그인은 서버가 501, 추후 지원)
 document.querySelectorAll("[data-todo]").forEach((btn) =>
   btn.addEventListener("click", () => toast.info("아직 준비 중인 기능이에요")),
 );
