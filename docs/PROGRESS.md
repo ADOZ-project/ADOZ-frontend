@@ -1,7 +1,7 @@
 # 진행 상황
 
 > 새 대화를 시작하면 이 문서부터 읽기. 기능 하나가 끝날 때마다 갱신.
-> 마지막 갱신: 2026-12-15 (서버 주소·구글 로그인, 새 API.md)
+> 마지막 갱신: 2026-12-15 (실서버 API 흐름 확인)
 
 ## 완료한 기능
 
@@ -21,7 +21,8 @@
 | 마이페이지 (프로필 카드·레벨·배지·기본 정보·협업 스타일·도구 연동·알림 설정) | 12 | #30 | #31 |
 | 팀플 전용 Q&A (캐릭터 4명, 첫 대화·대화 중·새 메시지·답변 실패·전송 실패) | 10 | #32 | #33 |
 | AI 비서 (카드 4장 선택, 캐릭터 탭 대화, 내 프로젝트 연결) | AI 비서 543:1361 | #36 | #37 |
-| 배포 서버 연결 + 구글 로그인 | 01 | #40 | (이번 PR) |
+| 배포 서버 연결 + 구글 로그인 | 01 | #40 | #41 |
+| 비밀번호 재설정 | Figma 없음 | #42 | (이번 PR) |
 
 ## 배포
 - **프론트 주소: https://adoz-frontend-iota.vercel.app** (`adoz-frontend.vercel.app`은 다른 사람이 써서 `-iota`가 붙음)
@@ -33,8 +34,8 @@
 - `API_BASE_URL` = `https://adoz-backend-production.up.railway.app` (로컬 테스트는 `localStorage.adoz_api_base`로 바꿈), 구글 클라이언트 ID는 `config.js`
 - 구글 로그인 완료 (#40). 애플은 서버 501 → "준비 중" 유지
 - 바꿀 것 (우선순위 순)
-  1. 실서버 확인: CORS(배포 주소·localhost:5500), 로그인·팀·회의록·할 일 흐름 (Claude 샌드박스는 railway 접속 불가 → 사용자 브라우저로 확인)
-  2. 비밀번호 재설정(`/auth/password-reset`, `/confirm`) — 01 로그인 "비밀번호 찾기"
+  1. ✅ 실서버 확인 (2026-12-15, API 직접 호출): CORS(배포 주소·localhost:5500·127.0.0.1:5500 모두 허용), 가입→로그인→팀 생성→회의록 분석(2.5초)→확정→할 일 상태 변경→기여도·이력·PDF 리포트 정상. 프론트가 쓰는 필드(`raw_text`, 상태 `TODO/DOING/REVIEW/DONE`)도 서버와 일치. 업로드·브라우저 화면 확인은 아직
+  2. ✅ 비밀번호 재설정(`/auth/password-reset`, `/confirm`) — `reset-password.html` (Figma 화면 없음, 임시 구현) (#42)
   3. 가입 이메일 인증(`/auth/email-code`, `/verify`) — 04
   4. 캐릭터 고르기 `PATCH /me {character}` + `User.character` — 06, 마이페이지 카메라 버튼, 모든 아바타(`characterOf`)
   5. 초대 미리보기 `GET /invites/{code}`, 사용자 검색·직접 초대·받은 초대(수락·거절) — 02, 13 초대 모달
@@ -58,7 +59,7 @@
 | Figma | 화면 | 파일 | 쓰는 API |
 | --- | --- | --- | --- |
 | 오프닝 543:1355 | 첫 화면 → 로그인/메인 | `index.html` | - (토큰 유무) |
-| 01 로그인 669:153 | 로그인, 비밀번호 찾기 | `login.html` | `POST /auth/login`, `GET /me` (재설정 API 없음) |
+| 01 로그인 669:153 | 로그인, 비밀번호 찾기 | `login.html`, `reset-password.html` | `POST /auth/login`, `GET /me`, `POST /auth/password-reset(/confirm)` |
 | 02 팀 초대 링크 669:366 | 초대 링크 (로그인 전/후·만료·꽉 참) | `invite.html` | `POST /teams/join` (미리보기 API 없음) |
 | 03 회원가입 669:479 | 회원가입 | `signup.html` | `POST /auth/register` |
 | 04 이메일 인증 669:1117 | 인증 코드 | - | 없음 (건너뜀) |
