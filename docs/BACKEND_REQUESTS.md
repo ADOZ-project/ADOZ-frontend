@@ -206,9 +206,7 @@
 - 원하는 API: `GET /me/integrations` → `[{"provider": "google_drive", "connected": true, "account": "a@b.com"}]`, `POST /me/integrations/{provider}` (OAuth 시작 URL 반환), `DELETE /me/integrations/{provider}`
 - 이유: 명세서에 없음. 지금은 모두 "연동 안 됨"으로 표시하고 누르면 "준비 중" 안내
 
-<!-- 여기서부터 추가 -->
 
-# ⬇️ 여기서부터 추가 (이 아래는 아직 보내지 않은 요청)
 
 ## 요청: 팀플 전용 Q&A 챗봇 API (캐릭터 4명)
 
@@ -229,3 +227,8 @@
   - 파일 첨부: 기존 `POST /tasks/{id}/uploads`처럼 `POST /teams/{team_id}/chat/attachments` (multipart) → `{"id": 12, "filename": "기획서.pdf"}`
   - 음성 입력은 회의 STT 요청과 같은 API를 쓸 수 있으면 좋음
 - 이유: 지금은 질문 키워드로 정해진 답만 함 (아티·오리는 Q&A 규칙 재사용, 도도는 기획서 목차·아이디어 정리 안내, 지니는 기여도 리포트 링크·발표 구성 안내). "프로젝트 연결"은 그 팀 데이터로 답하게 하는 것으로 처리하고, 대화 기록은 이 기기(localStorage)에 팀별로 저장. +·플러그인·문서·음성 버튼은 "준비 중"
+
+---
+
+<!-- 여기서부터 추가 -->
+# ⬇️ 여기서부터 추가 (이 아래는 아직 보내지 않은 요청)
