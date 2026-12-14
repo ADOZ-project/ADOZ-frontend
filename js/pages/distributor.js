@@ -7,7 +7,7 @@ import { api, requireLogin } from "../api.js";
 import { getUser } from "../session.js";
 import { PAGES } from "../config.js";
 import { mountLayout } from "../layout.js";
-import { escapeHtml, getQuery } from "../common.js";
+import { escapeHtml, getQuery, parseUtc } from "../common.js";
 import { toast, confirmModal } from "../ui.js";
 import {
   characterHtml,
@@ -38,6 +38,10 @@ const state = {
 };
 
 // 할 일마다 다시 돌리기 1번 (서버 Task.reroll_used, 다른 기기에서도 유지)
+// 확정 시각은 서버 confirmed_at(UTC)을 KST로 (09-06 "12월 13일 오전 9:05에 확정됐어요")
+const fmtConfirmed = (iso) =>
+  parseUtc(iso).toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Seoul" });
+
 const members = () => state.team?.members ?? [];
 const isDraft = () => state.meeting && !state.meeting.confirmed;
 const drafts = () => state.tasks.filter((t) => t.status === "DRAFT");
@@ -584,13 +588,7 @@ async function confirmAll() {
     state.meeting = { ...state.meeting, ...m };
     state.tasks = m.tasks;
     state.missing.clear();
-    state.confirmedAt = new Date().toLocaleString("ko-KR", {
-      month: "long",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      timeZone: "Asia/Seoul",
-    });
+    state.confirmedAt = m.confirmed_at ? fmtConfirmed(m.confirmed_at) : null;
     toast.success(`배분이 확정됐어요. 칸반 보드에 할 일 ${m.tasks.length}개를 추가했어요`);
   } catch (err) {
     if (err.status === 409 && err.taskIds.length) {
@@ -623,6 +621,7 @@ async function init() {
       state.meeting.tasks_from_ai = m.tasks.length;
       state.agreed = m.agreed_user_ids ?? [];
       state.sig = sigOf();
+      if (m.confirmed_at) state.confirmedAt = fmtConfirmed(m.confirmed_at);
     }
   } catch (err) {
     toast.error(err.message);

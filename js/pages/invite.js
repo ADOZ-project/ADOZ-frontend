@@ -62,7 +62,7 @@ function renderExpired() {
     <img class="invite-icon" src="/assets/images/characters/o-mascot.svg" alt="" />
     <h1 class="team-title">초대 링크가 만료됐어요</h1>
     <p class="team-desc">초대 코드가 바뀌었거나 쓸 수 없는 링크예요.\n${
-      inviter ? `${escapeHtml(inviter)} 님에게` : "팀장에게"
+      info.inviter_name ? `${escapeHtml(info.inviter_name)} 님에게` : "팀장에게"
     } 새 링크를 보내 달라고 해 주세요.</p>
     <a class="btn btn-primary auth-btn" href="/index.html">ADOZ 처음 화면으로</a>
     <a class="btn auth-btn btn-soft" href="${PAGES.teamStart}">초대 코드로 들어가기</a>`;
