@@ -27,7 +27,8 @@
 | 가입 이메일 인증 | 04 | #46, #50 | #47, #51 |
 | 캐릭터 만들기 (표정·색 조합) | 06 | #48 | #52 |
 | 초대 (미리보기·검색 초대·받은 초대) | 02, 13 | #54 | #55 |
-| 회의 미리보기 + 배분 동의 | 09-05, 회의 | #57 | (이번 PR) |
+| 회의 미리보기 + 배분 동의 | 09-05, 회의 | #57 | #58 |
+| 팀 코멘트 | 프로젝트 화면 | #59 | (이번 PR) |
 
 ## 배포
 - **프론트 주소: https://adoz-frontend-iota.vercel.app** (`adoz-frontend.vercel.app`은 다른 사람이 써서 `-iota`가 붙음)
@@ -45,7 +46,7 @@
   4. ✅ 캐릭터 만들기 — `character.html` (Figma 06-01~09). 몸통은 `PATCH /me {character}`, 표정·색·이름은 이 기기에만(`adoz_look_{id}`) → 백엔드에 `face`·`color`·`nickname` 요청. `characterOf`는 서버 character 우선(`js/characters.js`). 마이페이지 프로필에 꾸민 모양 반영, 다른 화면 아바타는 아직 몸통만 (#48)
   5. ✅ 초대 미리보기 `GET /invites/{code}`(02), 사용자 검색·직접 초대·"수락 대기중"(13 초대 모달), 받은 초대 수락·거절(수신함·07, Figma 없음), 알림 `invited`·`invite_accepted` (#54)
   6. 회의 실시간 미리보기 `POST /meetings/preview`, 배분 동의 `POST /meetings/{id}/agree` — 회의 화면, 09-05
-  7. 팀 코멘트 `GET·POST /teams/{id}/comments` — 작업 보드 코멘트
+  7. ✅ 팀 코멘트 `GET·POST /teams/{id}/comments` (프로젝트 화면 코멘트 카드, #59) — 작업 보드 코멘트
   8. 팀원 역할 설명 `PATCH /teams/{id}/members/{uid}`, 초대 코드 재발급, 팀 교과목(`PATCH /teams`)
   9. `Team`·`Task`·`Score` 새 필드 확인 (API.md 3장) → 리포트 교과목 등 임시값 교체
 - 마이페이지의 학교·소개·협업 스타일 등은 여전히 API 없음 (`PATCH /me`는 캐릭터만)

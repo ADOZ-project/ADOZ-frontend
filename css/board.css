@@ -104,6 +104,14 @@
 .contrib-pct { width: 30px; font-size: 12px; text-align: right; color: #242735; }
 .comment-date { display: inline-block; margin-top: 6px; padding: 3px 8px; border-radius: 28px; background: #f5f6f9; font-size: 11px; color: #9b9faa; }
 .comment-empty { padding: 40px 0; font-size: 12px; line-height: 19px; text-align: center; color: #9296a5; }
+.comment-list { display: flex; flex-direction: column; gap: 10px; max-height: 220px; margin: 10px 0; padding: 0; overflow-y: auto; list-style: none; }
+.comment-item { display: flex; gap: 8px; }
+.comment-body { flex: 1; min-width: 0; }
+.comment-meta { display: flex; align-items: baseline; gap: 6px; font-size: 11px; color: #9b9faa; }
+.comment-meta b { font-size: 12px; color: #2d3748; }
+.comment-text { margin: 2px 0 0; font-size: 12px; line-height: 18px; color: #4a5160; overflow-wrap: anywhere; white-space: pre-wrap; }
+.comment-task { margin-left: auto; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.comment-empty { padding: 28px 0; }
 .comment-input { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 7px 0 12px; border-radius: 9px; background: #f8f9fc; }
 .comment-input input { flex: 1; border: 0; background: none; font-size: 12px; outline: none; }
 .comment-input button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 10px; background: var(--primary); }

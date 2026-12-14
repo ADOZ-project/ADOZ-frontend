@@ -108,9 +108,9 @@
                   <h3>팀 퀵 피드백 &amp; 코멘트</h3>
                 </div>
                 <span class="comment-date" id="comment-date"></span>
-                <p class="comment-empty">아직 남긴 코멘트가 없어요.<br />코멘트 기능은 곧 열려요!</p>
+                <ul class="comment-list" id="comment-list" aria-live="polite"></ul>
                 <form class="comment-input" id="comment-form">
-                  <input type="text" placeholder="코멘트 남기기" aria-label="코멘트 남기기" maxlength="200" />
+                  <input id="comment-input" type="text" placeholder="코멘트 남기기" aria-label="코멘트 남기기" maxlength="200" />
                   <button type="submit" aria-label="보내기">
                     <span class="icon" style="--icon-url: url('/assets/icons/arrow-up.svg')" aria-hidden="true"></span>
                   </button>
