@@ -163,3 +163,13 @@
 - 필요한 화면: Figma 12 "외부 협업 도구 연동" — 연동 상태(연동한 계정 이메일), 연동·연동 해제, 구글 캘린더 일정 자동 동기화 켜기/끄기
 - 원하는 API: `GET /me/integrations` → `[{"provider": "google_drive", "connected": true, "account": "a@b.com"}]`, `POST /me/integrations/{provider}` (OAuth 시작 URL 반환), `DELETE /me/integrations/{provider}`
 - 이유: 명세서에 없음. 지금은 모두 "연동 안 됨"으로 표시하고 누르면 "준비 중" 안내
+
+## 요청: 팀플 전용 Q&A 챗봇 API (캐릭터 4명)
+- 필요한 화면: Figma 10-01~05 팀플 전용 Q&A — 캐릭터(아티 마감 매니저·도도 회의록 비서·오리 역할 분배 도우미·지니 자료 조사원)와 대화, 캐릭터별 마지막 메시지·시간, 답변 안의 할 일 카드(D-DAY 등), 캐릭터가 먼저 말 걸기("오늘 마감이 하나 있어서 먼저 말 걸었어요")
+- 원하는 API
+  - `POST /teams/{team_id}/chat` 요청: `{"bot": "ati", "message": "이번 주 내 할 일 정리해 줘"}`
+    응답: `{"id": 12, "bot": "ati", "text": "이번 주 제우 님 할 일은 3개예요. 급한 순서로 정리했어요.", "task_ids": [4, 7, 9], "after": "와이어프레임은 4시간 30분 남았어요.", "created_at": "2026-12-13T00:31:00Z"}`
+  - `GET /teams/{team_id}/chat?bot=ati&before=12&limit=30` → 대화 기록 (최신순, 페이지)
+  - `GET /teams/{team_id}/chat/summary` → `[{"bot": "ati", "last_text": "오늘 14:00에 마감되는 일이 있어요", "last_at": "..."}]` (왼쪽 목록용)
+  - 캐릭터가 먼저 보내는 메시지는 알림(`Notification`)이나 위 기록에 `from: "bot"`으로 들어오면 됨
+- 이유: 명세서에 챗봇이 없음. 지금은 프론트에서 질문 문장을 키워드로 나눠 `GET /me/tasks`, `GET /teams/{id}/tasks`, `GET /teams/{id}/meetings`, `GET /meetings/{id}`로 답을 만들고(정해진 질문만 이해함), 대화 기록은 이 기기(localStorage)에만 저장. 지니(자료 조사)는 쓸 수 있는 API가 없어 안내 문구만 답함

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>팀플 전용 Q&amp;A | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/qna.css" />
+  </head>
+  <body>
+    <div class="app" data-rail="ai" data-menu="qna">
+      <main class="app-main qna">
+        <section class="qna-side" aria-labelledby="qna-title">
+          <h1 class="qna-title" id="qna-title">팀플 전용 Q&amp;A</h1>
+          <p class="qna-desc">대화할 캐릭터를 골라 보세요</p>
+          <ul class="bot-list" id="bot-list" role="tablist" aria-label="캐릭터"></ul>
+          <div class="bot-tip">
+            <strong>캐릭터마다 잘하는 일이 달라요</strong>
+            <p>아티는 마감·일정, 도도는 회의록, 오리는 역할 분배, 지니는 자료 조사를 도와줘요</p>
+          </div>
+        </section>
+
+        <section class="chat" aria-label="대화">
+          <header class="chat-head" id="chat-head"></header>
+          <div class="chat-body" id="chat-body" aria-live="polite"></div>
+          <button type="button" class="new-pill" id="new-pill" hidden></button>
+          <footer class="chat-foot">
+            <div class="quick" id="quick"></div>
+            <form class="composer" id="composer">
+              <input id="msg" autocomplete="off" maxlength="500" aria-label="메시지" />
+              <button type="submit" class="send" aria-label="보내기">
+                <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </form>
+          </footer>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/js/pages/qna.js"></script>
+  </body>
+</html>
