@@ -85,3 +85,25 @@
 - 필요한 화면: 홈 > 회의 "실시간 자동 감지된 할 일", "실시간 발언 점유율"
 - 원하는 API: `POST /meetings/preview` `{"raw_text": "..."}` → `{"tasks": [{"assignee_name": "맹제우", "title": "대시보드 초안 제작"}], "share": [{"user_id": 1, "ratio": 0.36}]}` (저장하지 않음, AI 없이 규칙 기반이면 충분)
 - 이유: 지금은 프론트에서 간단한 규칙("~할게요" 문장)과 글자 수로 계산. 회의 종료 후 실제 할 일은 `POST /teams/{id}/meetings`의 AI 결과를 씀
+
+## 요청: 할 일 카테고리·설명
+- 필요한 화면: Figma 13 작업 보드 카드 위 태그("기획", "디자인", "개발", "자료조사")와 제목 아래 한 줄 설명("실제 대학생들의 협업 경험을 알아봐요.")
+- 원하는 필드: `Task.category` (string, 최대 20자), `Task.description` (string \| null, 최대 200자) — `POST /teams/{team_id}/tasks`, `PATCH /tasks/{id}`에서도 받기
+- 요청 예시
+  ```json
+  {"title": "사용자 인터뷰 질문지 작성 및 타깃 검증", "category": "기획", "description": "실제 대학생들의 협업 경험을 알아봐요."}
+  ```
+- 이유: 지금은 태그 자리에 난이도("난이도 상/중/하")를 표시하고 설명은 숨김
+
+## 요청: 할 일 작업 진행률(%)
+- 필요한 화면: Figma 13 진행 중 카드 "작업 진행률 75%" 막대
+- 원하는 필드: `Task.progress` (int, 0~100) + `PATCH /tasks/{id}` `{"progress": 75}` (담당자·팀장)
+- 이유: 현재 상태값(TODO/DOING/REVIEW/DONE)만 있어서 진행률 막대는 숨김
+
+## 요청: 팀 퀵 피드백 & 코멘트
+- 필요한 화면: Figma 13 오른쪽 "팀 퀵 피드백 & 코멘트" (작성자, 시각, 내용, 입력칸) + 카드의 댓글 수(말풍선 아이콘 옆 숫자), 검토 요청 카드 "피드백 작성"
+- 원하는 API
+  - `GET /teams/{team_id}/comments?task_id=` → `[{"id": 1, "user_id": 2, "name": "이하준", "task_id": 5, "content": "기여도 로직 API 연동 완료했어요.", "created_at": "2026-12-12T05:38:00Z"}]`
+  - `POST /teams/{team_id}/comments` `{"content": "...", "task_id": 5}` (task_id 선택, 최대 200자) → `201`
+  - `Task.comment_count` (int)
+- 이유: 지금은 코멘트 칸에 "코멘트 기능은 곧 열려요!" 안내만, 보내기는 "준비 중" 토스트. "피드백 작성"은 승인·보완 요청 창을 열고, 보완 요청 사유만 알림으로 전달됨
