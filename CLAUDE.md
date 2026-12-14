@@ -24,7 +24,10 @@
 /css/*.css             # 화면별 스타일
 /js/config.js          # API_BASE_URL
 /js/api.js             # fetch 래퍼(토큰, 에러 처리)
-/js/common.js          # parseUtc, fmtKst, download 등 공통 함수
+/js/common.js          # parseUtc, fmtKst, 파일명·Blob 저장 등 공통 함수
+/js/ui.js              # 토스트, 확인 모달, 스켈레톤 (Figma 11)
+/js/layout.js          # 아이콘 바 + 메뉴 레이아웃
+/pages/dev-components.html  # 공통 컴포넌트 미리보기 (?demo=success,modal 등)
 /js/pages/*.js         # 화면별 로직 (화면 하나당 파일 하나)
 /assets/               # Figma에서 내보낸 이미지·아이콘
 /docs/API.md
@@ -33,6 +36,10 @@
 /docs/worklog/YYYY-MM-DD.md
 /docs/troubleshooting/      # 문제별 문서 + images/
 ```
+
+## 3-1. 로컬 실행
+- ES Module이라 `file://`로는 안 열림 → 프로젝트 폴더에서 `python -m http.server 5500` 후 http://127.0.0.1:5500
+- 경로는 사이트 루트 기준 절대 경로(`/css/...`, `/js/...`) 사용 (Vercel과 동일)
 
 ## 4. 구현 우선순위
 1. 공통: `config.js`, `api.js`, `utils.js`, 공통 CSS(Figma 색·폰트 변수)
