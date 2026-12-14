@@ -326,6 +326,18 @@
   width: 14px;
   height: auto;
 }
+/* 구글 버튼(투명)을 우리 버튼 위에 겹침 — js/google-login.js */
+.gsi-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  overflow: hidden;
+}
+.gsi-overlay > div {
+  transform: scale(var(--sx, 1), var(--sy, 1));
+}
 .social-btn:hover {
   background: #eef1f4;
 }
