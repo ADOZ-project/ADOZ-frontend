@@ -15,18 +15,18 @@
 | 작업 보드(칸반), 상태 변경·완료 제출·승인·보완 요청, 진행률 패널 | 13 | #13 | #14 |
 | 할 일 자료 업로드·목록·다운로드 | 13 (Figma 없음) | #15 | #17 |
 | 리포트 생성기 (프로젝트 정보·5각형·막대·표·분석 카드·PDF) | 리포트생성기 | #18 | #19 |
-| 수신함 (마감 임박·알림·기여도·회의록 요약) + 공통 상단바 | 08 | #20 | (예정) |
+| 수신함 (마감 임박·알림·기여도·회의록 요약) + 공통 상단바 | 08 | #20 | #21 |
+| 메인 (내 작업·캘린더·최근 완료·팀 활동) | 543:775 | #22 | (예정) |
 
 ## 진행 중
-- `feature/inbox` (이슈 #20): 수신함 구현 완료, PR 전. 목 API로만 확인함
+- `feature/main` (이슈 #22): 메인 구현 완료, PR 전. #21(수신함) 머지 뒤에 머지 (상단바 공유). 목 API로만 확인함
 - 자료 업로드(#17)는 dev에 머지됨. 서버 배포 주소를 받으면 업로드·PDF 실서버 테스트 필요 (안 되면 fix 브랜치)
 - 회의 화면 아이콘 4개(door, mic, pause, person-add)는 Figma 내보내기본으로 교체됨
 
 ## 남은 작업 (CLAUDE.md 우선순위 순)
-1. 메인 화면 (543:775) — 지금 `pages/main.html`은 "아직 미완성입니다"만 있음 (로그인 상태로 index.html을 열면 여기로 감)
-2. 팀 관리 (이름·마감일 수정, 팀장 위임, 나가기·내보내기)
-3. 마이페이지 (12), Q&A·챗봇·AI 비서 (10, 14, 543:1361) — API 없음 → BACKEND_REQUESTS
-4. 배포: API 서버 주소 받으면 `js/config.js`의 `API_BASE_URL` 교체, dev → main (사용자 허락 후)
+1. 팀 관리 (이름·마감일 수정, 팀장 위임, 나가기·내보내기)
+2. 마이페이지 (12), Q&A·챗봇·AI 비서 (10, 14, 543:1361) — API 없음 → BACKEND_REQUESTS
+3. 배포: API 서버 주소 받으면 `js/config.js`의 `API_BASE_URL` 교체, dev → main (사용자 허락 후)
 
 ## Figma 페이지별 화면과 API
 
@@ -49,7 +49,9 @@
 | 13 메모 탭 682:5521 | 메모·팀 채팅 | - | 없음 |
 | 14 챗봇 대화 682:8760 | 챗봇 | - | 없음 |
 | 회의 543:142 | 회의 대화 입력 → AI 분석 | `meetings.html` | `POST /teams/{id}/meetings` (타임아웃 95초) |
-| 메인 543:775 · 리포트 543:388 · AI 비서 543:1361 | (예정) | - | 메인: `GET /me/tasks`, 리포트: `GET /teams/{id}/contributions(/history)`, `POST /teams/{id}/report` |
+| 메인 543:775 | 메인 대시보드 | `main.html` | `GET /me/tasks`, `GET /teams`, `GET /teams/{id}/tasks` |
+| 리포트 543:388 | 리포트 생성기 | `report.html` | `GET /teams/{id}/contributions(/history)`, `POST /teams/{id}/report` |
+| AI 비서 543:1361 | (예정) | - | 없음 |
 
 ## 테스트 방법 메모
 - 로컬 백엔드(SQLite)를 `uvicorn app.main:app --port 8000`으로 띄우고, 헤드리스 Chrome(CDP) 스크립트로 실제 API 테스트
