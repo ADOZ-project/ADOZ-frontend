@@ -130,6 +130,7 @@ function cardHtml(t, col) {
       </div>
       <div class="card-foot" style="--st:${col.color}">
         <span class="card-points">${icon(done ? "circle-check" : "zap")}기여도 +${pointsOf(t)}점${done ? " 인정" : ""}</span>
+        ${t.comment_count ? `<span class="card-comments" title="코멘트 ${t.comment_count}개">${icon("message-square")}${t.comment_count}</span>` : ""}
       </div>
       ${canReview(t, me) ? `<button type="button" class="feedback-btn" data-open>${icon("edit")}피드백 작성</button>` : ""}
     </article>`;
