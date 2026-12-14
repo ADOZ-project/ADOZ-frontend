@@ -24,7 +24,8 @@
 | 배포 서버 연결 + 구글 로그인 | 01 | #40 | #41 |
 | 비밀번호 재설정 | Figma 없음 | #42 | #43 |
 | 초대 링크 localhost 수정 | 13 | #44 | #45 |
-| 가입 이메일 인증 | 04 (Figma 못 봄) | #46 | (이번 PR) |
+| 가입 이메일 인증 | 04 | #46, #50 | #47, #51 |
+| 캐릭터 만들기 (표정·색 조합) | 06 | #48 | (이번 PR) |
 
 ## 배포
 - **프론트 주소: https://adoz-frontend-iota.vercel.app** (`adoz-frontend.vercel.app`은 다른 사람이 써서 `-iota`가 붙음)
@@ -39,7 +40,7 @@
   1. ✅ 실서버 확인 (2026-12-15, API 직접 호출): CORS(배포 주소·localhost:5500·127.0.0.1:5500 모두 허용), 가입→로그인→팀 생성→회의록 분석(2.5초)→확정→할 일 상태 변경→기여도·이력·PDF 리포트 정상. 프론트가 쓰는 필드(`raw_text`, 상태 `TODO/DOING/REVIEW/DONE`)도 서버와 일치. 업로드·브라우저 화면 확인은 아직
   2. ✅ 비밀번호 재설정(`/auth/password-reset`, `/confirm`) — `reset-password.html` (Figma 화면 없음, 임시 구현) (#42)
   3. ✅ 가입 이메일 인증(`/auth/email-code`, `/verify`) — `verify-email.html` (Figma 04-01~05 그대로) (#46, #50)
-  4. 캐릭터 고르기 `PATCH /me {character}` + `User.character` — 06, 마이페이지 카메라 버튼, 모든 아바타(`characterOf`)
+  4. ✅ 캐릭터 만들기 — `character.html` (Figma 06-01~09). 몸통은 `PATCH /me {character}`, 표정·색·이름은 이 기기에만(`adoz_look_{id}`) → 백엔드에 `face`·`color`·`nickname` 요청. `characterOf`는 서버 character 우선(`js/characters.js`). 마이페이지 프로필에 꾸민 모양 반영, 다른 화면 아바타는 아직 몸통만 (#48)
   5. 초대 미리보기 `GET /invites/{code}`, 사용자 검색·직접 초대·받은 초대(수락·거절) — 02, 13 초대 모달
   6. 회의 실시간 미리보기 `POST /meetings/preview`, 배분 동의 `POST /meetings/{id}/agree` — 회의 화면, 09-05
   7. 팀 코멘트 `GET·POST /teams/{id}/comments` — 작업 보드 코멘트
@@ -66,7 +67,7 @@
 | 03 회원가입 669:479 | 회원가입 | `signup.html` | `POST /auth/register` |
 | 04 이메일 인증 669:1117 | 인증 코드 | `verify-email.html` | `POST /auth/email-code`, `/auth/email-code/verify` (로그인 403이면 이 화면으로) |
 | 05 구글·애플 가입 669:1375 | 간편 가입 | - | 없음 ("준비 중") |
-| 06 나만의 캐릭터 669:1503 | 캐릭터 고르기 | - | 없음 (user_id로 자동 배정) |
+| 06 나만의 캐릭터 669:1503 | 캐릭터 만들기 (몸통·표정·색·이름) | `character.html` (`js/mascot.js`) | `PATCH /me {character}` (표정·색·이름은 로컬) |
 | 07 팀 합류 669:2835 | 팀 시작하기·입장 완료 | `team-start.html`, `team-joined.html` | `POST /teams`, `POST /teams/join`, `GET /teams` |
 | 08 수신함 669:2916 | 알림 목록 | `inbox.html` | `GET /me/notifications`, `POST /me/notifications/read` |
 | 09 AI 업무 분배기 669:3986 | 초안 검토·룰렛·확정 | `distributor.html` | `GET /teams/{id}/meetings`, `GET /meetings/{id}`, `PATCH·POST·DELETE /tasks`, `POST /meetings/{id}/confirm` |

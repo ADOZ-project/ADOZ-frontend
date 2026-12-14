@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>나만의 캐릭터 만들기 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/auth.css" />
+    <link rel="stylesheet" href="/css/character.css" />
+  </head>
+  <body>
+    <main class="maker">
+      <header class="maker-top">
+        <a href="/index.html" aria-label="ADOZ 처음으로"><img class="maker-logo" src="/assets/images/logo.svg" alt="ADOZ" /></a>
+        <ol class="steps" id="steps" aria-label="가입 단계"></ol>
+      </header>
+
+      <div class="maker-body">
+        <!-- 왼쪽: 큰 미리보기 + 캐릭터 고르기 -->
+        <section class="stage" id="stage" aria-label="내 캐릭터 미리보기">
+          <div class="stage-top">
+            <div class="name-wrap">
+              <div class="name-chip" id="name-chip">
+                <strong id="name-text"></strong>
+                <span class="body-name" id="body-name"></span>
+                <button type="button" class="name-edit" id="name-edit" aria-label="이름 바꾸기">
+                  <span class="icon" style="--icon-url:url('/assets/icons/edit.svg')" aria-hidden="true"></span>
+                </button>
+              </div>
+              <form class="name-form" id="name-form" hidden>
+                <input id="name-input" type="text" maxlength="8" autocomplete="off" aria-label="이름" />
+                <span class="name-count" id="name-count"></span>
+              </form>
+              <p class="name-hint" id="name-hint" hidden>팀원들에게 보이는 이름이에요. Enter를 누르면 저장돼요</p>
+            </div>
+            <button type="button" class="random-btn" id="random">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3" stroke="#458CFF" stroke-width="1.4"/><circle cx="5.5" cy="5.5" r="1" fill="#458CFF"/><circle cx="10.5" cy="10.5" r="1" fill="#458CFF"/><circle cx="10.5" cy="5.5" r="1" fill="#458CFF"/><circle cx="5.5" cy="10.5" r="1" fill="#458CFF"/></svg>
+              랜덤으로 꾸미기
+            </button>
+          </div>
+          <div class="stage-art"><div class="art-glow"></div><div class="art-shadow" id="art-shadow"></div><div class="art-char" id="art-char"></div></div>
+          <p class="pick-label">캐릭터</p>
+          <div class="body-row" id="body-row" role="radiogroup" aria-label="캐릭터"></div>
+        </section>
+
+        <!-- 오른쪽: 표정·색상·팀 -->
+        <section class="panel" id="panel">
+          <h1 class="panel-title">나만의 캐릭터 만들기</h1>
+          <p class="panel-sub">캐릭터를 고르고, 다른 친구들의 표정과 색을 섞어 나만의 캐릭터를 만들어 보세요</p>
+
+          <h2 class="panel-h">표정</h2>
+          <div class="face-row" id="face-row" role="radiogroup" aria-label="표정"></div>
+
+          <h2 class="panel-h">색상</h2>
+          <div class="color-row" id="color-row" role="radiogroup" aria-label="색상"></div>
+
+          <section class="team-card" id="team-card" hidden></section>
+
+          <p class="field-msg is-error" id="msg" role="alert" hidden><img src="/assets/icons/error.svg" alt="" /><span></span></p>
+          <div class="maker-actions">
+            <button type="button" class="btn-later" id="later">나중에 꾸밀게요</button>
+            <button type="button" class="btn-go" id="go"></button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="/js/pages/character.js"></script>
+  </body>
+</html>

@@ -83,7 +83,10 @@ mountGoogleButton($("google-btn"), {
     setLoading(true);
     try {
       const { isNew } = await loginWithGoogle(idToken);
-      location.replace(isNew ? PAGES.teamStart : safeNext());
+      if (isNew) {
+        const n = params.get("next");
+        location.replace(`${PAGES.character}?src=google${n ? `&next=${encodeURIComponent(n)}` : ""}`);
+      } else location.replace(safeNext());
     } catch (err) {
       setLoading(false);
       toast.error(err.message);
