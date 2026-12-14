@@ -40,7 +40,7 @@ function renderInfo() {
     ["문서 제목", `${escapeHtml(team.name)} 기여도 증명 리포트`],
     ["발급 일자", `${y}년 ${m}월 ${d}일`],
     ["프로젝트명", escapeHtml(team.name)],
-    ["교과목 / 소속", null], // API에 없음 → BACKEND_REQUESTS
+    ["교과목 / 소속", team.subject ? escapeHtml(team.subject) : null],
     ["진행 기간", escapeHtml(period)],
     ["참여 팀원", `${team.members.length}명 (${escapeHtml(names)})`],
   ];

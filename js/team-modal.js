@@ -37,10 +37,13 @@ export function openTeamManage(ctx) {
             ${leader && team.deadline ? `<button type="button" class="task-edit-btn" data-act="clear-deadline">마감일 지우기</button>` : ""}
           </span>
         </label>
+        <label class="edit-field">교과목 · 소속
+          <input name="subject" maxlength="100" placeholder="예: 소프트웨어 (디자인 3조)" value="${escapeHtml(team.subject ?? "")}" ${leader ? "" : "readonly"} />
+        </label>
         ${
           leader
             ? `<button type="submit" class="btn btn-primary manage-save">저장</button>`
-            : `<p class="task-note">팀 이름과 마감일은 팀장만 바꿀 수 있어요.</p>`
+            : `<p class="task-note">팀 이름·마감일·교과목은 팀장만 바꿀 수 있어요.</p>`
         }
       </form>
 
@@ -53,6 +56,13 @@ export function openTeamManage(ctx) {
               ${avatarHtml(m)}
               <span class="member-name">${escapeHtml(m.name)}${mine ? " (나)" : ""}</span>
               <span class="member-role">${m.role === "leader" ? "팀장" : "팀원"}</span>
+              ${
+                leader || mine
+                  ? `<input class="position-input" data-pos="${m.user_id}" maxlength="50" placeholder="역할 설명" aria-label="${escapeHtml(m.name)}의 역할 설명" value="${escapeHtml(m.position ?? "")}" />`
+                  : m.position
+                    ? `<span class="position-text">${escapeHtml(m.position)}</span>`
+                    : ""
+              }
               ${
                 leader && !mine
                   ? `<span class="member-tools"><button type="button" class="task-edit-btn" data-act="transfer" data-id="${m.user_id}">팀장 위임</button><button type="button" class="task-edit-btn is-danger" data-act="kick" data-id="${m.user_id}">내보내기</button></span>`
@@ -156,6 +166,31 @@ export function openTeamManage(ctx) {
     }
   });
 
+  // 역할 설명: 입력칸에서 나가거나 Enter를 누르면 저장 (PATCH /teams/{id}/members/{uid})
+  box.addEventListener("change", async (e) => {
+    const input = e.target.closest("[data-pos]");
+    if (!input) return;
+    const uid = Number(input.dataset.pos);
+    const member = team.members.find((m) => m.user_id === uid);
+    const position = input.value.trim();
+    if (position === (member.position ?? "")) return;
+    try {
+      const updated = await api.patch(`/teams/${team.id}/members/${uid}`, { position });
+      member.position = updated.position;
+      ctx.onChange(team);
+      toast.success("역할 설명을 저장했어요");
+    } catch (err) {
+      input.value = member.position ?? "";
+      toast.error(err.message);
+    }
+  });
+  box.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.matches("[data-pos]")) {
+      e.preventDefault();
+      e.target.blur();
+    }
+  });
+
   box.addEventListener("submit", (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
@@ -167,6 +202,8 @@ export function openTeamManage(ctx) {
       return e.target.querySelector("[name=name]").focus();
     }
     const body = {};
+    const subject = String(f.get("subject") ?? "").trim();
+    if (subject !== (team.subject ?? "")) body.subject = subject; // 빈 문자열이면 서버가 삭제
     if (name !== team.name) body.name = name;
     if (deadline && deadline !== team.deadline) body.deadline = deadline;
     // 입력칸을 비우고 저장하면 마감일 삭제

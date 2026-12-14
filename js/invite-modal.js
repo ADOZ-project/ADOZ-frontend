@@ -2,7 +2,7 @@
 import { api } from "./api.js";
 import { escapeHtml } from "./common.js";
 import { TEAM_MAX } from "./config.js";
-import { toast } from "./ui.js";
+import { toast, confirmModal } from "./ui.js";
 import { avatarHtml, fmtCode, inviteUrl } from "./team.js";
 
 const icon = (name) => `<span class="icon" style="--icon-url:url('/assets/icons/${name}.svg')" aria-hidden="true"></span>`;
@@ -30,7 +30,14 @@ async function copyText(text) {
  */
 export function openInviteModal(team, me) {
   const prevFocus = document.activeElement;
-  const link = inviteUrl(team, me?.name);
+  let link = inviteUrl(team, me?.name);
+  const leader = team.members.some((m) => m.user_id === me?.id && m.role === "leader");
+  const expiryText = () => {
+    if (!team.invite_expires_at) return "";
+    const d = new Date(/[zZ]|[+-]\d\d:?\d\d$/.test(team.invite_expires_at) ? team.invite_expires_at : `${team.invite_expires_at}Z`);
+    const kst = new Date(d.getTime() + 9 * 3600000);
+    return `초대 링크·코드는 ${kst.getUTCMonth() + 1}월 ${kst.getUTCDate()}일까지 쓸 수 있어요`;
+  };
   const members = [...team.members].sort((a, b) => (b.user_id === me?.id) - (a.user_id === me?.id));
 
   // 참여 중인 팀원 + 수락 대기중인 초대 (Figma 13: 4 / 8명에 대기중도 포함)
@@ -89,6 +96,7 @@ export function openInviteModal(team, me) {
           <button type="button" class="copy-btn is-outline" data-act="copy-code">${icon("copy")}코드 복사</button>
           <button type="button" class="kakao-btn" data-act="soon" aria-label="카카오톡으로 공유">${icon("kakao")}</button>
         </div>
+        <div class="code-meta"><span id="code-expiry">${expiryText()}</span>${leader ? `<button type="button" class="renew-btn" data-act="renew">코드 다시 만들기</button>` : ""}</div>
       </div>
 
       <form class="direct-invite" data-act-form>
@@ -125,6 +133,32 @@ export function openInviteModal(team, me) {
     } else if (act === "copy-code") {
       (await copyText(team.invite_code)) ? toast.success("참여 코드를 복사했어요") : toast.error("복사하지 못했어요");
     } else if (act === "soon") toast.info(SOON);
+    else if (act === "renew") {
+      const ok = await confirmModal({
+        title: "초대 코드를 다시 만들까요?",
+        description: "이전 링크와 코드는 바로 쓸 수 없게 돼요. 새 코드는 7일 동안 쓸 수 있어요.",
+        confirmText: "다시 만들기",
+      });
+      if (!ok) return;
+      const btn = e.target.closest("[data-act]");
+      btn.disabled = true;
+      try {
+        const t = await api.post(`/teams/${team.id}/invite-code/renew`);
+        team.invite_code = t.invite_code;
+        team.invite_expires_at = t.invite_expires_at;
+        link = inviteUrl(team, me?.name);
+        dim.querySelector("#invite-link").value = link;
+        const cv = dim.querySelector(".code-value");
+        cv.textContent = fmtCode(team.invite_code);
+        cv.setAttribute("aria-label", `참여 코드 ${team.invite_code.split("").join(" ")}`);
+        dim.querySelector("#code-expiry").textContent = expiryText();
+        toast.success("새 초대 코드를 만들었어요");
+      } catch (err) {
+        toast.error(err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
   });
   // 검색해서 직접 초대 (API.md 5.4: GET /users/search → POST /teams/{id}/invites)
   const box = dim.querySelector("#search-results");

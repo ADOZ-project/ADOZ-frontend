@@ -626,3 +626,25 @@
 .empty-slot[hidden] {
   display: none;
 }
+
+/* 초대 코드 재발급 */
+.code-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: #8a94a1;
+}
+.renew-btn {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #dce3ee;
+  font-size: 12px;
+  color: #458cff;
+  cursor: pointer;
+}
+.renew-btn:disabled {
+  opacity: 0.5;
+}
