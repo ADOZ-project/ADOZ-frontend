@@ -172,6 +172,19 @@ async function zini(text, { team }) {
 const HANDLERS = { a: ati, d: dodo, o: ori, z: zini };
 
 /**
+ * 여러 캐릭터의 규칙을 차례로 시도 (AI 비서가 Q&A 규칙을 빌려 씀). 아무도 못 알아들으면 null
+ * @param {string[]} keys 예: ["d", "o"]
+ */
+export async function tryHandlers(keys, text, ctx) {
+  const t = text.replace(/\s+/g, " ").trim();
+  for (const k of keys) {
+    const res = await HANDLERS[k](t, ctx);
+    if (res) return res;
+  }
+  return null;
+}
+
+/**
  * 답변 만들기. API 오류는 그대로 던짐 (화면에서 10-04 답변 실패로 표시)
  * @returns {Promise<{text:string, cards?:Array, after?:string, link?:{href,label}}>}
  */

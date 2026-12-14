@@ -25,6 +25,11 @@ const MENUS = {
     { key: "qna", label: "팀플 전용 Q&A", icon: "menu-qna", href: "/pages/qna.html" },
     { key: "distributor", label: "AI 업무 분배기", icon: "menu-distributor", href: "/pages/distributor.html" },
   ],
+  // AI 비서: Figma 화면에는 AI 도구 메뉴가 그려져 있지만, 아이콘 바에 AI 비서가 따로 있어 메뉴를 나눔 (DESIGN_REQUESTS.md)
+  chat: [
+    { key: "assistant", label: "AI 비서", icon: "menu-qna", href: "/pages/assistant.html" },
+    { key: "qna", label: "팀플 전용 Q&A", icon: "menu-qna", href: "/pages/qna.html" },
+  ],
 };
 
 const iconSpan = (name) => `<span class="icon" style="--icon-url:url('${ICON(name)}')" aria-hidden="true"></span>`;
