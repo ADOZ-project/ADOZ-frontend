@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>회의 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/team.css" />
+    <link rel="stylesheet" href="/css/meeting.css" />
+  </head>
+  <body>
+    <div class="app" data-rail="home" data-menu="meeting">
+      <main class="app-main meet">
+        <header class="meet-head">
+          <label class="meet-title-label">
+            <span class="sr-only">회의 제목</span>
+            <input id="meet-title" class="meet-title" maxlength="200" placeholder="회의 제목을 입력하세요" autocomplete="off" />
+          </label>
+          <h1 class="meet-team" id="team-name"><span class="bone" style="width: 220px; height: 33px"></span></h1>
+          <p class="meet-date" id="meet-date"></p>
+
+          <div class="meet-bubble" aria-hidden="true">
+            <span id="meet-bubble">대화에서 새로운 할 일들을 쏙쏙 뽑아 적는 중이에요, 회의에만 집중하세요!</span>
+          </div>
+          <img class="meet-mascot" src="/assets/images/characters/a-mascot.svg" alt="" />
+        </header>
+
+        <div class="meet-grid">
+          <section class="meet-card" aria-label="회의 대화">
+            <div class="meet-tools">
+              <button type="button" class="meet-pill" data-soon>음성 기록</button>
+              <button type="button" class="meet-pill" data-soon>공유 화면 보기</button>
+            </div>
+
+            <div class="transcript" id="transcript">
+              <ol class="lines" id="lines" aria-live="polite"></ol>
+              <div class="talking" id="talking" hidden>
+                <span class="talking-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span id="talking-text"></span>
+              </div>
+              <form class="composer" id="composer">
+                <label class="sr-only" for="composer-input">대화 입력</label>
+                <textarea
+                  id="composer-input"
+                  rows="1"
+                  placeholder="이름: 내용 형식으로 적고 Enter (여러 줄을 한 번에 붙여넣어도 돼요)"
+                ></textarea>
+                <button type="submit" class="composer-send">입력</button>
+              </form>
+              <p class="composer-hint" id="composer-hint">
+                한 줄에 <b>이름: 내용</b> 형식으로 적어 주세요. 예) 국다인: 금요일까지 API 명세서는 제가 끝낼게요.
+                이름이 팀원 이름과 같아야 발언량이 기여도에 들어가요.
+              </p>
+            </div>
+          </section>
+
+          <aside class="meet-side">
+            <section class="side-card people-card" aria-label="참여자">
+              <div class="people-top">
+                <span class="rec" id="rec">● REC <span id="rec-time">00:00:00</span></span>
+                <div class="people-actions">
+                  <button type="button" class="icon-btn" id="pause-btn" aria-label="기록 일시정지" title="일시정지">
+                    <span class="icon" style="--icon-url: url('/assets/icons/pause.svg')" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="icon-btn" id="stop-btn" aria-label="회의 종료" title="회의 종료">
+                    <span class="icon" style="--icon-url: url('/assets/icons/stop.svg')" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="icon-btn" id="invite-btn" aria-label="팀원 초대" title="팀원 초대">
+                    <span class="icon" style="--icon-url: url('/assets/icons/person-add.svg')" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="icon-btn" id="leave-btn" aria-label="회의 나가기" title="나가기">
+                    <span class="icon" style="--icon-url: url('/assets/icons/door.svg')" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+              <ul class="people" id="people"></ul>
+            </section>
+
+            <section class="side-card detect-card" aria-labelledby="detect-title">
+              <div class="side-card-head">
+                <h2 id="detect-title">실시간 자동 감지된 할 일</h2>
+                <button type="button" class="icon-btn small" id="detect-refresh" aria-label="다시 감지">
+                  <span class="icon" style="--icon-url: url('/assets/icons/refresh.svg')" aria-hidden="true"></span>
+                </button>
+              </div>
+              <ul class="detected" id="detected"></ul>
+            </section>
+
+            <section class="side-card share-card" aria-labelledby="share-title">
+              <div class="side-card-head">
+                <h2 id="share-title">실시간 발언 점유율</h2>
+              </div>
+              <div class="share-chart">
+                <ol class="share-axis" aria-hidden="true">
+                  <li>100</li><li>80</li><li>60</li><li>40</li><li>20</li><li>0</li>
+                </ol>
+                <ul class="share-bars" id="share-bars"></ul>
+              </div>
+            </section>
+
+            <button type="button" class="end-btn" id="end-btn">회의 종료</button>
+          </aside>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/js/pages/meetings.js"></script>
+  </body>
+</html>

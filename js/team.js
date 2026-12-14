@@ -1,6 +1,7 @@
 // 팀 공통: 글자 아바타, 초대 코드·링크, 최근 본 팀, 가장 가까운 마감
 import { escapeHtml, todayKst } from "./common.js";
 import { PAGES } from "./config.js";
+import { api } from "./api.js";
 
 // 캐릭터 API가 없어서 이름 글자 아바타로 표시 (Figma 13 상단 아바타 색)
 const AVATAR_COLORS = [
@@ -30,11 +31,12 @@ export function avatarHtml(m, cls = "") {
 }
 
 // 캐릭터 (Figma avatar/A·D·O·Z). 캐릭터 고르기(06) API가 없어서 user_id로 자동 배정
+// color: 룰렛 조각·포인트 막대 색 (Figma 09)
 const CHARACTERS = [
-  { key: "a", bg: "#FFE9EE" },
-  { key: "d", bg: "#FFF4DC" },
-  { key: "o", bg: "#F1E9FF" },
-  { key: "z", bg: "#E5F0FF" },
+  { key: "a", bg: "#FFE9EE", color: "#FF5E7C" },
+  { key: "d", bg: "#FFF4DC", color: "#FFC04A" },
+  { key: "o", bg: "#F1E9FF", color: "#975CFF" },
+  { key: "z", bg: "#E5F0FF", color: "#3795FF" },
 ];
 export const characterOf = (userId) => CHARACTERS[Math.abs(Number(userId) || 0) % CHARACTERS.length];
 
@@ -86,3 +88,47 @@ export function nearestTask(tasks = []) {
 
 // 사람 이름 나열: ["이하준","국다인"] → "이하준, 국다인"
 export const joinNames = (names) => names.join(", ");
+
+/**
+ * 지금 보고 있는 팀: ?team= → 마지막으로 본 팀 → 첫 팀. 팀이 없으면 07-02로 보냄
+ * @returns {Promise<{teams: Array, current: object} | null>}
+ */
+export async function resolveTeam() {
+  const teams = await api.get("/teams");
+  if (!teams.length) {
+    location.replace(PAGES.teamStart);
+    return null;
+  }
+  const wanted = Number(new URLSearchParams(location.search).get("team")) || getLastTeamId();
+  const current = teams.find((t) => t.id === wanted) || teams[0];
+  setLastTeamId(current.id);
+  return { teams, current };
+}
+
+// 축하 색종이 (Figma 07-01, 09-03 confetti)
+const CONFETTI = [
+  ["bar", 0, 36, "#FF5E7C", -25],
+  ["", 7, 6, "#458CFF"],
+  ["", 2, 98, "#FFC53D"],
+  ["bar", 90, 4, "#20B26B", -15],
+  ["bar", 98, 42, "#458CFF", 25],
+  ["", 94, 108, "#9D5CFF"],
+];
+export const confettiHtml = () =>
+  `<span class="confetti" aria-hidden="true">${CONFETTI.map(
+    ([cls, x, y, color, rot = 0]) =>
+      `<i class="${cls}" style="left:${x}%;top:${y}px;background:${color};transform:rotate(${rot}deg)"></i>`,
+  ).join("")}</span>`;
+
+// 난이도 → 포인트·표시 (Figma 09: 상 30P · 중 20P · 하 10P)
+export const DIFFICULTY = {
+  3: { label: "상", cls: "pill-hard" },
+  2: { label: "중", cls: "pill-mid" },
+  1: { label: "하", cls: "pill-easy" },
+};
+export const pointsOf = (task) => (task.difficulty || 2) * 10;
+export const diffPill = (task) => {
+  const d = DIFFICULTY[task.difficulty] || DIFFICULTY[2];
+  return `<span class="pill ${d.cls}">${d.label} ${pointsOf(task)}P</span>`;
+};
+

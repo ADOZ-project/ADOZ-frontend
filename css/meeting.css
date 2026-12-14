@@ -1,0 +1,597 @@
+/* 홈 > 회의 > 새 회의 화면 (Figma 543:142) */
+
+.app-main.meet {
+  padding: 0 31px 56px 41px;
+}
+
+/* ---------- 머리말 ---------- */
+.meet-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 1081px;
+  padding: 65px 0 0 11px;
+}
+.meet-title {
+  width: 420px;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  border-bottom: 1px dashed transparent;
+  background: none;
+  font-size: 16px;
+  line-height: 19px;
+  color: var(--text-strong);
+  outline: none;
+}
+.meet-title:hover,
+.meet-title:focus {
+  border-bottom-color: #b0b8c1;
+}
+.meet-team {
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 33px;
+  color: var(--text-strong);
+}
+.meet-date {
+  min-height: 19px;
+  font-size: 16px;
+  line-height: 19px;
+  color: var(--text-strong);
+}
+.meet-bubble {
+  position: absolute;
+  right: 130px;
+  top: 164px;
+  padding: 6px 18px 8px;
+  border-radius: 15px;
+  background: #ff5e7c;
+  color: #fff;
+  font-size: 13.3px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  z-index: 1;
+}
+/* 마스코트 쪽 꼬리 */
+.meet-bubble::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: -8px;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 16px solid #ff5e7c;
+  transform: rotate(-35deg);
+}
+.meet-mascot {
+  position: absolute;
+  right: 30px;
+  top: 139px;
+  width: 105px;
+  height: 95px;
+  z-index: 1;
+}
+
+/* ---------- 본문 ---------- */
+.meet-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1081fr) 430px;
+  gap: 31px;
+  margin-top: 46px;
+}
+.meet-card {
+  display: flex;
+  flex-direction: column;
+  height: 826px;
+  padding: 39px 40px 38px 37px;
+  border: 1px solid #eaeaea;
+  border-radius: 20px;
+  background: var(--surface);
+}
+.meet-tools {
+  display: flex;
+  gap: 20px;
+}
+.meet-pill {
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 30px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.meet-pill:hover {
+  filter: brightness(0.96);
+}
+
+/* 대화 영역 */
+.transcript {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  margin-top: 28px;
+  padding: 24px 32px;
+  border-radius: 16px;
+  background: #f7f9fa;
+}
+.lines {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.line {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.line-head {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+}
+.line-head img {
+  width: 20px;
+  height: 20px;
+}
+.line-head .no-char {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #d5dde6;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.line-name {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 21px;
+  color: var(--text-strong);
+}
+.line-time {
+  margin-left: -12px;
+  font-size: 16px;
+  line-height: 19px;
+  color: var(--text-strong);
+}
+.line-unknown {
+  font-size: 12px;
+  color: #b9780a;
+}
+.line-text {
+  padding: 0 36px;
+  font-size: 18px;
+  line-height: 23px;
+  color: var(--text-strong);
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.line-del {
+  position: absolute;
+  top: -2px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  color: var(--icon);
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.line:hover .line-del,
+.line-del:focus-visible {
+  opacity: 1;
+}
+.line-del:hover {
+  background: #eaeef2;
+}
+.line-del .icon {
+  width: 16px;
+  height: 16px;
+}
+.lines-empty {
+  margin: auto;
+  text-align: center;
+  font-size: 16px;
+  line-height: 24px;
+  color: #9ea6ae;
+}
+.lines-empty b {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+
+/* "국다인 님이 이야기 중입니다..." */
+.talking {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+  font-size: 16px;
+  line-height: 23px;
+  color: var(--text-strong);
+}
+.talking[hidden] {
+  display: none;
+}
+.talking-dots {
+  display: flex;
+  gap: 8px;
+}
+.talking-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff5e7c;
+  animation: talk 1.2s infinite ease-in-out;
+}
+.talking-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.talking-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+.talking-dots i:nth-child(4) {
+  animation-delay: 0.45s;
+}
+@keyframes talk {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* 입력 (Figma에 없음 → 기존 입력 스타일) */
+.composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 10px 10px 10px 18px;
+  border: 1px solid #e1e7ee;
+  border-radius: 14px;
+  background: #fff;
+}
+.composer:focus-within {
+  border-color: var(--primary);
+}
+.composer textarea {
+  flex: 1;
+  min-height: 26px;
+  max-height: 160px;
+  padding: 3px 0;
+  border: none;
+  resize: none;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--text-strong);
+  outline: none;
+}
+.composer textarea::placeholder {
+  color: #9ea6ae;
+}
+.composer-send {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.composer-hint {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 18px;
+  color: #7f8fa3;
+}
+.composer-hint.is-error {
+  color: var(--danger);
+}
+
+/* ---------- 오른쪽 ---------- */
+.meet-side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 3px;
+}
+.side-card {
+  border: 1px solid #eaeaea;
+  border-radius: 20px;
+  background: var(--surface);
+  padding: 22px 26px 22px 23px;
+}
+.side-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.side-card h2 {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 21px;
+  color: var(--text-strong);
+}
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px;
+  border-radius: 8px;
+  color: var(--primary);
+}
+.icon-btn:hover {
+  background: #eef3f9;
+}
+.icon-btn .icon {
+  width: 21px;
+  height: 21px;
+}
+.icon-btn.small {
+  color: var(--text-sub);
+}
+.icon-btn.small .icon {
+  width: 17px;
+  height: 17px;
+}
+.icon-btn.is-on {
+  background: #eaf2ff;
+}
+
+/* 참여자 */
+.people-card {
+  min-height: 251px;
+}
+.people-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rec {
+  height: 31px;
+  padding: 0 10px;
+  border-radius: 26px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 31px;
+  font-variant-numeric: tabular-nums;
+}
+.rec.is-paused {
+  background: #b0b8c1;
+}
+.people-actions {
+  display: flex;
+  gap: 12px;
+  padding-right: 4px;
+}
+.people {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 32px;
+  padding-left: 5px;
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.person-face {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+}
+.person-face img {
+  width: 20px;
+  height: 20px;
+}
+.person-name {
+  min-width: 47px;
+  font-size: 18px;
+  line-height: 21px;
+  color: var(--text-strong);
+}
+.person .icon {
+  width: 20px;
+  height: 20px;
+  margin-left: -1px;
+  color: var(--primary);
+}
+.person.is-quiet .icon {
+  color: #b0b8c1;
+}
+
+/* 감지된 할 일 */
+.detect-card {
+  min-height: 148px;
+}
+.detected {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: var(--text-strong);
+}
+.detected li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.detected .muted {
+  color: #9ea6ae;
+}
+
+/* 발언 점유율 */
+.share-card {
+  height: 297px;
+}
+.share-chart {
+  position: relative;
+  display: flex;
+  gap: 36px;
+  margin-top: 23px;
+}
+.share-axis {
+  display: flex;
+  flex-direction: column;
+  gap: 14.2px;
+  width: 21px;
+  font-size: 12.4px;
+  font-weight: 500;
+  line-height: 19px;
+  color: #939393;
+  text-align: right;
+}
+.share-bars {
+  display: flex;
+  flex: 1;
+  gap: 20px;
+  height: 214px;
+  padding-bottom: 21px;
+}
+.share-bar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  width: 37px;
+  height: 177px;
+  margin-top: 9px;
+}
+.share-bar i {
+  display: block;
+  width: 34px;
+  min-height: 2px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, var(--bar) 0%, color-mix(in srgb, var(--bar) 25%, transparent) 80.8%, rgba(255, 255, 255, 0) 100%);
+  transition: height 0.4s;
+}
+.share-bar span {
+  position: absolute;
+  bottom: -23px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: #585858;
+  white-space: nowrap;
+}
+.share-bar b {
+  position: absolute;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-sub);
+  transform: translateY(-18px);
+}
+/* 팀원이 많으면 막대를 좁힘 */
+.share-bars.is-many {
+  gap: 8px;
+}
+.share-bars.is-many .share-bar {
+  width: 30px;
+}
+.share-bars.is-many .share-bar i {
+  width: 22px;
+}
+.share-bars.is-many .share-bar span {
+  font-size: 12px;
+}
+
+.end-btn {
+  height: 49px;
+  border-radius: 26px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 19px;
+}
+.end-btn:hover {
+  filter: brightness(0.96);
+}
+
+/* ---------- AI 분석 중 (Figma에 없음) ---------- */
+.analyzing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 420px;
+  padding: 40px 32px 36px;
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: var(--shadow-modal);
+  text-align: center;
+}
+.analyzing img {
+  width: 84px;
+  height: 76px;
+  animation: bob 1.4s infinite ease-in-out;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.analyzing strong {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--text-strong);
+}
+.analyzing p {
+  font-size: 14px;
+  line-height: 20px;
+  color: #7f8fa3;
+}
+.analyzing .bar {
+  width: 100%;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 4px;
+  background: #eaf0f6;
+  overflow: hidden;
+}
+.analyzing .bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--primary);
+  transition: width 1s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .analyzing img,
+  .talking-dots i {
+    animation: none;
+  }
+}

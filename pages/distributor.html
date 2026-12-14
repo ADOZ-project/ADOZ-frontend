@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 업무 분배기 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/team.css" />
+    <link rel="stylesheet" href="/css/distributor.css" />
+  </head>
+  <body>
+    <div class="app" data-rail="ai" data-menu="distributor">
+      <main class="app-main dist">
+        <header class="dist-head">
+          <p class="dist-crumb" id="crumb"><span class="bone" style="width: 220px; height: 17px"></span></p>
+          <h1 class="dist-title">AI 업무 분배기</h1>
+          <p class="dist-desc">회의에서 나온 할 일을 난이도별 포인트로 나누고, 룰렛으로 공정하게 배분해요</p>
+          <div class="dist-progress" aria-label="배분 진행">
+            <span>배분 진행</span>
+            <span class="bar"><i id="progress-bar"></i></span>
+            <b id="progress-text">0 / 0</b>
+          </div>
+        </header>
+
+        <div class="dist-grid">
+          <!-- 배분할 할 일 -->
+          <section class="dist-card tasks-card" aria-labelledby="tasks-title">
+            <div class="card-row">
+              <h2 id="tasks-title">배분할 할 일</h2>
+              <span class="pill pill-blue" id="extract-pill">AI 회의록에서 0개 추출</span>
+            </div>
+            <p class="card-sub">난이도에 따라 포인트가 달라요. 상 30P · 중 20P · 하 10P</p>
+            <ul class="task-list" id="task-list">
+              <li><span class="bone" style="width: 100%; height: 66px; border-radius: 14px"></span></li>
+              <li><span class="bone" style="width: 100%; height: 66px; border-radius: 14px"></span></li>
+              <li><span class="bone" style="width: 100%; height: 66px; border-radius: 14px"></span></li>
+            </ul>
+            <div class="summary" id="summary"></div>
+          </section>
+
+          <!-- 룰렛 -->
+          <section class="dist-card wheel-card" aria-label="룰렛">
+            <div class="bubble-row">
+              <p class="bubble" id="bubble" aria-live="polite">눈치 싸움은 그만! 포인트가 적은 사람일수록 잘 걸려요</p>
+              <img class="bubble-mascot" src="/assets/images/characters/a-mascot.svg" alt="" />
+            </div>
+            <div class="wheel-wrap" id="wheel-wrap">
+              <span class="wheel-ring"></span>
+              <span class="wheel-dots" id="wheel-dots" aria-hidden="true"></span>
+              <div class="wheel" id="wheel"></div>
+              <span class="wheel-hub">SPIN</span>
+              <img class="wheel-pointer" src="/assets/images/wheel-pointer.svg" alt="" />
+            </div>
+            <p class="excluded" id="excluded" hidden></p>
+            <div class="now" id="now" hidden>
+              <span class="now-text"><small>지금 추첨하는 일</small><strong id="now-title"></strong></span>
+              <span id="now-pill"></span>
+            </div>
+            <div class="wheel-buttons">
+              <button type="button" class="round-btn soft" id="auto-btn">남은 일 한 번에 자동 배분</button>
+              <button type="button" class="round-btn primary" id="spin-btn">룰렛 돌리기</button>
+            </div>
+          </section>
+
+          <!-- 팀원별 기여 포인트 -->
+          <section class="dist-card points-card" aria-labelledby="points-title">
+            <div class="card-row">
+              <h2 id="points-title">팀원별 기여 포인트</h2>
+              <span class="target" id="target">목표 0P</span>
+            </div>
+            <ul class="member-points" id="member-points"></ul>
+            <div class="fairness" id="fairness" hidden>
+              <span><small id="fair-label">예상 공정 지수</small><span id="fair-desc"></span></span>
+              <b id="fair-score"></b>
+            </div>
+            <button type="button" class="round-btn dark" id="confirm-btn">배분 확정하고 칸반에 추가</button>
+            <p class="confirm-note" id="confirm-note">할 일마다 다시 돌리기 1번 가능 · 확정하면 담당자에게 알림이 가요</p>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/js/pages/distributor.js"></script>
+  </body>
+</html>
