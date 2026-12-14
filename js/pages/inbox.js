@@ -8,6 +8,7 @@ import { toast } from "../ui.js";
 import { resolveTeam, projectUrl, reportUrl, characterByKey, toneOf, characterHtml } from "../team.js";
 import { mountTopbar } from "../topbar.js";
 import { TABS, notiMeta, notiHref } from "../notifications.js";
+import { mountReceivedInvites } from "../received-invites.js";
 
 requireLogin();
 mountLayout();
@@ -296,6 +297,10 @@ async function init() {
   topbar = mountTopbar($("topbar"), { me: state.me, avatar: "char" });
   $("due-card").innerHTML = `<span class="bone" style="width:100%;height:60px"></span>`;
   $("noti-list").innerHTML = `<span class="bone" style="width:100%;height:120px"></span>`;
+  // 받은 초대 (수락·거절): 알림 목록 위에
+  const inv = Object.assign(document.createElement("section"), { className: "recv-invites", hidden: true });
+  $("noti-list").before(inv);
+  mountReceivedInvites(inv);
   try {
     const r = await resolveTeam();
     if (!r) return;

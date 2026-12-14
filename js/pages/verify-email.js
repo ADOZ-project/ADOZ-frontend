@@ -30,7 +30,7 @@ let busy = false;
 const boxes = $("boxes");
 boxes.innerHTML = Array.from(
   { length: CODE_LEN },
-  (_, i) => `<input class="code-box" inputmode="numeric" maxlength="1" autocomplete="${i ? "off" : "one-time-code"}" aria-label="${i + 1}번째 숫자" />`,
+  (_, i) => `<input class="otp-box" inputmode="numeric" maxlength="1" autocomplete="${i ? "off" : "one-time-code"}" aria-label="${i + 1}번째 숫자" />`,
 ).join("");
 const cells = [...boxes.querySelectorAll("input")];
 const getCode = () => cells.map((c) => c.value).join("");
