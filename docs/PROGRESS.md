@@ -38,7 +38,7 @@
 - 바꿀 것 (우선순위 순)
   1. ✅ 실서버 확인 (2026-12-15, API 직접 호출): CORS(배포 주소·localhost:5500·127.0.0.1:5500 모두 허용), 가입→로그인→팀 생성→회의록 분석(2.5초)→확정→할 일 상태 변경→기여도·이력·PDF 리포트 정상. 프론트가 쓰는 필드(`raw_text`, 상태 `TODO/DOING/REVIEW/DONE`)도 서버와 일치. 업로드·브라우저 화면 확인은 아직
   2. ✅ 비밀번호 재설정(`/auth/password-reset`, `/confirm`) — `reset-password.html` (Figma 화면 없음, 임시 구현) (#42)
-  3. ✅ 가입 이메일 인증(`/auth/email-code`, `/verify`) — `verify-email.html` (Figma 04는 호출 제한으로 못 봐서 임시 스타일, 캡처 받으면 맞출 것) (#46)
+  3. ✅ 가입 이메일 인증(`/auth/email-code`, `/verify`) — `verify-email.html` (Figma 04-01~05 그대로) (#46, #50)
   4. 캐릭터 고르기 `PATCH /me {character}` + `User.character` — 06, 마이페이지 카메라 버튼, 모든 아바타(`characterOf`)
   5. 초대 미리보기 `GET /invites/{code}`, 사용자 검색·직접 초대·받은 초대(수락·거절) — 02, 13 초대 모달
   6. 회의 실시간 미리보기 `POST /meetings/preview`, 배분 동의 `POST /meetings/{id}/agree` — 회의 화면, 09-05
