@@ -116,3 +116,18 @@
   - `Score.feedback_count` 또는 `Score.feedback_share` (0~1) — 5각형 "피드백 기여도" 축 (승인·보완 요청을 남긴 횟수 등)
   - `Score.ai_comment` (string) — 팀원 분석 카드의 "AI 평가 코멘트" (PDF에는 이미 AI 코멘트가 들어감)
 - 이유: 현재 명세서로는 위 값을 알 수 없음. 지금은 교과목은 "-", 피드백 기여도 축은 0, 분석 카드 문장은 기여도 수치로 만든 문장으로 임시 처리
+
+---
+
+<!-- 여기서부터 추가 -->
+# ⬇️ 여기서부터 추가 (이 아래는 아직 보내지 않은 요청)
+
+---
+
+## 요청: 알림 개별 읽음 처리 + 알림에 보낸 사람·팀 정보
+- 필요한 화면: Figma 08 수신함 — 알림마다 "읽음" 버튼, 알림 아이콘(보낸 팀원 캐릭터), 오른쪽 위 프로젝트 이름
+- 원하는 API / 필드
+  - `POST /me/notifications/{id}/read` → `204` (지금은 모두 읽음만 있음)
+  - `POST /me/notifications/unread` 또는 `read` 취소 (모두 읽음 "되돌리기"용, 선택)
+  - `Notification.team_id`, `Notification.team_name`, `Notification.actor_id` (알림을 일으킨 팀원), `Notification.task_title`
+- 이유: 지금은 개별 읽음을 이 기기(localStorage)에만 기록하고, 모두 읽음은 5초 뒤에 서버로 보냄(되돌리기 가능하게). 팀 이름·할 일 제목은 알림마다 `GET /tasks/{id}`를 따로 불러와 채우는 중이라 알림이 많으면 느림. 보낸 사람이 없어서 알림 아이콘은 종류별 마스코트로 대신 표시
