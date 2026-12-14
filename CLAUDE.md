@@ -11,8 +11,8 @@
 
 ## 2. 참고 자료
 - **API 명세서**: `docs/API.md` — 모든 API 호출은 이 문서 기준. 실제 응답이 다르면 Swagger(`{BASE_URL}/docs`)가 우선
-- **디자인**: Figma https://www.figma.com/design/DXnFV9uVDBvN8PsXHDgmWk/2026-%EC%86%A6%EC%B1%8C?node-id=436-108
-  - **01~14 페이지를 그대로 구현** (색·폰트·간격·문구 Figma와 동일하게)
+- **디자인**: Figma https://www.figma.com/design/DXnFV9uVDBvN8PsXHDgmWk/2026-%EC%86%A6%EC%B1%8C (`01. Design Page`)
+  - **section 01~14 + 미톤때 확정한 화면(메인·수신함·회의·리포트·AI 비서·오프닝)을 그대로 구현** (색·폰트·간격·문구 Figma와 동일하게)
   - Figma MCP로 각 화면의 디자인 정보·스크린샷을 먼저 확인하고 구현
   - 임의로 디자인을 바꾸지 말 것. 애매하면 사용자에게 질문
 
@@ -29,6 +29,8 @@
 /assets/               # Figma에서 내보낸 이미지·아이콘
 /docs/API.md
 /docs/BACKEND_REQUESTS.md
+/docs/DESIGN_REQUESTS.md
+/docs/worklog/YYYY-MM-DD.md
 /TROUBLESHOOTING.md
 ```
 
@@ -87,12 +89,19 @@
   - 이유: 현재 명세서로는 왜 안 되는지
   ```
 
+## 8-1. 디자이너에게 요청할 것
+- 기능은 있는데 Figma에 화면·상태가 없으면 기존 화면 스타일로 임시 구현하고 **`docs/DESIGN_REQUESTS.md`에 기록**한 뒤 사용자에게 알릴 것
+
 ## 9. .gitignore (무조건 지킬 것)
 - 커밋하기 전에 **항상 `.gitignore`부터 확인**하고, 올리면 안 되는 파일은 반드시 `.gitignore`에 추가
 - 무조건 제외: `.env*`, `.vercel/`, `node_modules/`, `.claude/settings.local.json`, `CLAUDE.local.md`, OS·에디터 파일(`.DS_Store`, `Thumbs.db`), 로그 파일
 - 새로운 도구나 파일이 생기면(예: 패키지 설치) 그때마다 `.gitignore` 갱신
 - 실수로 이미 커밋된 파일은 `git rm --cached`로 추적에서 빼고 사용자에게 알릴 것
 - 프론트 코드(JS)는 배포되면 누구나 볼 수 있으니 **비밀 키·토큰은 코드에 절대 넣지 말 것** (`.gitignore`로는 막을 수 없음)
+
+## 9-1. 작업일지 (매일)
+- 그날 작업 마지막에 **`docs/worklog/YYYY-MM-DD.md`** 작성 (한 일 / 결정 사항 / 문제·메모 / 다음 할 일)
+- 그날 작업한 PR에 같이 커밋. 비밀 정보는 적지 말 것
 
 ## 10. 기타
 - 모르는 부분은 추측하지 말고 사용자에게 먼저 질문
