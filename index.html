@@ -71,9 +71,10 @@
       setTimeout(() => blink(name), 500 + i * 500);
     });
 
-    // 3초 후 메인으로 이동
+    // 3초 후 이동: 로그인했으면 메인, 아니면 로그인
     setTimeout(() => {
-      location.replace("./pages/main.html");
+      const loggedIn = !!localStorage.getItem("adoz_token");
+      location.replace(loggedIn ? "./pages/main.html" : "./pages/login.html");
     }, 3000);
   </script>
   <body>
