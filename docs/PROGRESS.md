@@ -1,7 +1,7 @@
 # 진행 상황
 
 > 새 대화를 시작하면 이 문서부터 읽기. 기능 하나가 끝날 때마다 갱신.
-> 마지막 갱신: 2026-12-14
+> 마지막 갱신: 2026-12-14 (Vercel 첫 배포)
 
 ## 완료한 기능
 
@@ -19,15 +19,20 @@
 | 메인 (내 작업·캘린더·최근 완료·팀 활동) | 543:775 | #22 | #23 |
 | 팀 관리 (이름·마감일, 팀장 위임, 내보내기, 나가기) | Figma 없음 | #24 | #25 |
 
+## 배포
+- **프론트 주소: https://adoz-frontend-iota.vercel.app** (`adoz-frontend.vercel.app`은 다른 사람이 써서 `-iota`가 붙음)
+- Vercel 프로젝트 `adoz-frontend` (GitHub `ADOZ-project/ADOZ-frontend` 연결, Production Branch = `main`, 프레임워크 Other·빌드 없음)
+- 첫 배포: 2026-12-14 릴리스 PR #27 (dev → main). 이후 main에 머지하면 자동 배포
+- CORS·구글 OAuth '승인된 JavaScript 원본'에 넣을 출처: `https://adoz-frontend-iota.vercel.app`, 로컬 `http://localhost:5500`, `http://127.0.0.1:5500`
+
 ## 진행 중
-- **다음 할 일: Vercel 배포.** dev → main 릴리스 PR을 만들고, main 머지는 사용자 허락을 받은 뒤 진행 (Vercel 프로젝트 연결은 사용자가 함: Production Branch=main, Build/Output 비움). 배포된 프론트 주소는 구글 OAuth '승인된 JavaScript 원본'과 하준 CORS 허용에 필요
 - `js/config.js`의 `API_BASE_URL`은 아직 `http://localhost:8000` → 백엔드 배포 주소를 받으면 교체하고 다시 main에 배포
 - 지금까지 PR은 모두 목 API로만 확인함. 백엔드 주소를 받으면 업로드·PDF·알림·팀 관리 실서버 테스트 (안 되면 fix 브랜치)
 - 자료 업로드(#17)는 dev에 머지됨. 서버 배포 주소를 받으면 업로드·PDF 실서버 테스트 필요 (안 되면 fix 브랜치)
 - 회의 화면 아이콘 4개(door, mic, pause, person-add)는 Figma 내보내기본으로 교체됨
 
 ## 남은 작업 (CLAUDE.md 우선순위 순)
-1. 배포 (위 '진행 중' 참고)
+1. 백엔드 배포 주소 받으면 `API_BASE_URL` 교체 → 실서버 테스트 → 다시 main 배포
 2. 마이페이지 (스크린샷 있음), Q&A (10-01~05 있음), AI 비서·챗봇 (스크린샷 있음) — API 없음 → BACKEND_REQUESTS (표시 '여기서부터 추가' 아래에 추가)
 3. 구글 로그인: 클라이언트 ID는 아직 없음 (하준과 협의 중)
 
