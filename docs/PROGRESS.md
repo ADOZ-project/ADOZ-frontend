@@ -18,6 +18,7 @@
 | 수신함 (마감 임박·알림·기여도·회의록 요약) + 공통 상단바 | 08 | #20 | #21 |
 | 메인 (내 작업·캘린더·최근 완료·팀 활동) | 543:775 | #22 | #23 |
 | 팀 관리 (이름·마감일, 팀장 위임, 내보내기, 나가기) | Figma 없음 | #24 | #25 |
+| 마이페이지 (프로필 카드·레벨·배지·기본 정보·협업 스타일·도구 연동·알림 설정) | 12 | #30 | (이번 PR) |
 
 ## 배포
 - **프론트 주소: https://adoz-frontend-iota.vercel.app** (`adoz-frontend.vercel.app`은 다른 사람이 써서 `-iota`가 붙음)
@@ -33,7 +34,7 @@
 
 ## 남은 작업 (CLAUDE.md 우선순위 순)
 1. 백엔드 배포 주소 받으면 `API_BASE_URL` 교체 → 실서버 테스트 → 다시 main 배포
-2. 마이페이지 (스크린샷 있음), Q&A (10-01~05 있음), AI 비서·챗봇 (스크린샷 있음) — API 없음 → BACKEND_REQUESTS (표시 '여기서부터 추가' 아래에 추가)
+2. Q&A (10-01~05 있음), AI 비서·챗봇 (스크린샷 있음) — API 없음 → BACKEND_REQUESTS (표시 '여기서부터 추가' 아래에 추가)
 3. 구글 로그인: 클라이언트 ID는 아직 없음 (하준과 협의 중)
 
 ## Figma 페이지별 화면과 API
@@ -52,7 +53,7 @@
 | 09 AI 업무 분배기 669:3986 | 초안 검토·룰렛·확정 | `distributor.html` | `GET /teams/{id}/meetings`, `GET /meetings/{id}`, `PATCH·POST·DELETE /tasks`, `POST /meetings/{id}/confirm` |
 | 10 팀플 전용 Q&A 669:5551 | Q&A | - | 없음 |
 | 11 공통 669:6397 | 로딩·확인 모달·토스트 | `js/ui.js` | - |
-| 12 마이페이지 682:191 | 내 정보 | (예정) | `GET /me` (수정 API 없음) |
+| 12 마이페이지 682:191 | 계정 및 프로필 설정 | `mypage.html` | `GET /me`, `GET /teams`, `GET /teams/{id}/contributions` (수정 API 없음 → localStorage `adoz_profile_{id}`) |
 | 13 프로젝트 관리 682:427 | 작업실·작업 보드·초대 모달·리포트 생성기 | `project.html` | `GET /teams/{id}`, `GET /teams/{id}/tasks`, `POST /teams/{id}/tasks`, `PATCH /tasks/{id}`, `POST /tasks/{id}/approve·reject`, `GET /teams/{id}/contributions`, (예정) `POST /teams/{id}/report` |
 | 13 메모 탭 682:5521 | 메모·팀 채팅 | - | 없음 |
 | 14 챗봇 대화 682:8760 | 챗봇 | - | 없음 |
