@@ -1,7 +1,7 @@
 // 할 일 상세·추가·수정 모달 (Figma에 없음 → 11-02 모달 스타일, DESIGN_REQUESTS.md 5·6번)
 import { api, download } from "./api.js";
 import { escapeHtml, fmtKst, fmtShortDate, daysUntil } from "./common.js";
-import { toast, confirmModal } from "./ui.js";
+import { toast, confirmModal, openShell } from "./ui.js";
 import { avatarHtml, DIFFICULTY } from "./team.js";
 import {
   columnOf,
@@ -17,36 +17,6 @@ import {
 } from "./task.js";
 
 const icon = (name) => `<span class="icon" style="--icon-url:url('/assets/icons/${name}.svg')" aria-hidden="true"></span>`;
-
-// 모달 틀: 바깥 클릭·Esc로 닫힘
-function openShell(html, labelId) {
-  const prevFocus = document.activeElement;
-  const dim = document.createElement("div");
-  dim.className = "modal-dim";
-  dim.innerHTML = html;
-  const box = dim.firstElementChild;
-  box.setAttribute("role", "dialog");
-  box.setAttribute("aria-modal", "true");
-  box.setAttribute("aria-labelledby", labelId);
-  box.tabIndex = -1;
-
-  const onKey = (e) => {
-    // 확인 모달이 위에 떠 있으면 그쪽이 먼저 닫힌다
-    if (e.key === "Escape" && document.querySelectorAll(".modal-dim").length === 1) close();
-  };
-  const close = () => {
-    document.removeEventListener("keydown", onKey);
-    dim.remove();
-    prevFocus?.focus?.();
-  };
-  dim.addEventListener("mousedown", (e) => {
-    if (e.target === dim) close();
-  });
-  document.addEventListener("keydown", onKey);
-  document.body.appendChild(dim);
-  box.focus();
-  return { dim, box, close };
-}
 
 function dueText(task) {
   if (!task.due_date) return "마감일 없음";

@@ -97,6 +97,36 @@ export function confirmModal({ title, description = "", confirmText = "확인", 
   });
 }
 
+// 모달 틀: 바깥 클릭·Esc로 닫힘
+export function openShell(html, labelId) {
+  const prevFocus = document.activeElement;
+  const dim = document.createElement("div");
+  dim.className = "modal-dim";
+  dim.innerHTML = html;
+  const box = dim.firstElementChild;
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.setAttribute("aria-labelledby", labelId);
+  box.tabIndex = -1;
+
+  const onKey = (e) => {
+    // 확인 모달이 위에 떠 있으면 그쪽이 먼저 닫힌다
+    if (e.key === "Escape" && document.querySelectorAll(".modal-dim").length === 1) close();
+  };
+  const close = () => {
+    document.removeEventListener("keydown", onKey);
+    dim.remove();
+    prevFocus?.focus?.();
+  };
+  dim.addEventListener("mousedown", (e) => {
+    if (e.target === dim) close();
+  });
+  document.addEventListener("keydown", onKey);
+  document.body.appendChild(dim);
+  box.focus();
+  return { dim, box, close };
+}
+
 // ---------- 스켈레톤 (11-01) ----------
 
 // 뼈대 한 줄. 예) bone(180, 18) → <span class="bone" style="width:180px;height:18px">
