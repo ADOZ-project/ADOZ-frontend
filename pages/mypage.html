@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>계정 및 프로필 설정 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/team.css" />
+    <link rel="stylesheet" href="/css/mypage.css" />
+  </head>
+  <body>
+    <div class="app" data-rail="my">
+      <main class="app-main my">
+        <header class="my-head">
+          <div class="my-wrap my-head-in">
+            <div>
+              <h1 class="my-title">계정 및 프로필 설정</h1>
+              <p class="my-desc">팀원들에게 공개되는 프로필 정보와 협업 성향, 알림 설정을 관리하세요.</p>
+            </div>
+            <div class="my-account" id="account"></div>
+          </div>
+        </header>
+
+        <form class="my-wrap" id="my-form" novalidate>
+          <div class="my-actions">
+            <button type="button" class="my-btn my-btn-line" id="cancel">취소</button>
+            <button type="submit" class="my-btn my-btn-primary" id="save">변경사항 저장</button>
+          </div>
+
+          <div class="my-grid">
+            <div class="my-col">
+              <section class="my-card" aria-labelledby="t-profile">
+                <div class="my-card-head">
+                  <h2 class="my-card-title" id="t-profile">내 프로필 카드</h2>
+                  <span class="my-card-note">팀원에게 공개</span>
+                </div>
+                <div class="pf-top">
+                  <div class="pf-photo">
+                    <span class="pf-char" id="pf-char"></span>
+                    <button type="button" class="pf-cam" id="pf-cam" aria-label="캐릭터 바꾸기">
+                      <span class="icon" style="--icon-url:url('/assets/icons/camera.svg')" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                  <div class="pf-who">
+                    <strong class="pf-name" id="pf-name"></strong>
+                    <span class="pf-mail" id="pf-mail"></span>
+                  </div>
+                </div>
+                <div class="pf-chips">
+                  <span class="pf-school" id="pf-school" hidden></span>
+                  <span class="pf-runner" id="pf-runner" hidden></span>
+                </div>
+                <hr class="my-line" />
+                <label class="pf-label" for="intro">한 줄 소개</label>
+                <textarea class="pf-intro" id="intro" name="intro" rows="2" maxlength="80"
+                  placeholder="팀원들에게 나를 한 줄로 소개해 보세요"></textarea>
+                <ul class="pf-tags" id="pf-tags" aria-label="관심 태그"></ul>
+              </section>
+
+              <section class="my-card" aria-labelledby="t-rank">
+                <h2 class="my-card-title" id="t-rank">내 협업 배지 및 기여도 랭크</h2>
+                <div class="rank" id="rank"></div>
+                <hr class="my-line" />
+                <ul class="badges" id="badges"></ul>
+                <p class="badge-note">꾸준한 참여와 팀원들의 인정으로 쌓은 배지예요.</p>
+              </section>
+            </div>
+
+            <div class="my-col">
+              <section class="my-card" aria-labelledby="t-basic">
+                <div class="my-card-head">
+                  <h2 class="my-card-title" id="t-basic">기본 정보 수정</h2>
+                  <span class="my-card-note">프로필에 표시되는 정보예요</span>
+                </div>
+                <div class="fields">
+                  <label class="field">
+                    <span>이름</span>
+                    <input id="f-name" name="name" readonly aria-readonly="true" />
+                  </label>
+                  <label class="field">
+                    <span>소속 학교</span>
+                    <input id="f-school" name="school" maxlength="40" placeholder="학교 이름을 입력하세요" />
+                  </label>
+                  <label class="field">
+                    <span>학과/학번</span>
+                    <input id="f-major" name="major" maxlength="40" placeholder="예: 뉴미디어디자인과 / 2606" />
+                  </label>
+                  <label class="field">
+                    <span>연락처/카카오톡 아이디</span>
+                    <input id="f-contact" name="contact" maxlength="40" placeholder="연락처 또는 카카오톡 아이디를 입력하세요" />
+                  </label>
+                </div>
+              </section>
+
+              <section class="my-card" aria-labelledby="t-style">
+                <h2 class="my-card-title" id="t-style">나의 팀플 협업 스타일 <small>인공지능 매칭용</small></h2>
+                <div class="styles" id="styles"></div>
+              </section>
+
+              <section class="my-card" aria-labelledby="t-tools">
+                <div class="my-card-head">
+                  <h2 class="my-card-title" id="t-tools">외부 협업 도구 연동</h2>
+                  <span class="my-card-note" id="tools-count"></span>
+                </div>
+                <ul class="tools" id="tools"></ul>
+              </section>
+
+              <section class="my-card" aria-labelledby="t-noti">
+                <h2 class="my-card-title" id="t-noti">캐릭터 및 마감 알림 설정</h2>
+                <div class="noti-row">
+                  <label class="sw-label">회의 시작 10분 전 알림
+                    <input type="checkbox" class="sw-input" name="notiMeeting" />
+                    <span class="sw" aria-hidden="true"></span>
+                  </label>
+                  <label class="sw-label">팀원 새 자료 업로드 알림
+                    <input type="checkbox" class="sw-input" name="notiUpload" />
+                    <span class="sw" aria-hidden="true"></span>
+                  </label>
+                </div>
+                <label class="sw-label noti-mascot">
+                  <span class="mascots" aria-hidden="true">
+                    <img src="/assets/images/characters/a-mascot.svg" alt="" />
+                    <img src="/assets/images/characters/d-mascot.svg" alt="" />
+                    <img src="/assets/images/characters/o-mascot.svg" alt="" />
+                    <img src="/assets/images/characters/z-mascot.svg" alt="" />
+                  </span>
+                  <span class="noti-mascot-text">귀여운 마스코트의 유쾌한 독촉 알림 받기</span>
+                  <input type="checkbox" class="sw-input" name="notiMascot" />
+                  <span class="sw" aria-hidden="true"></span>
+                </label>
+              </section>
+            </div>
+          </div>
+        </form>
+      </main>
+    </div>
+    <script type="module" src="/js/pages/mypage.js"></script>
+  </body>
+</html>
