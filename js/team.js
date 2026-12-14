@@ -1,6 +1,6 @@
 // 팀 공통: 글자 아바타, 초대 코드·링크, 최근 본 팀, 가장 가까운 마감
 import { escapeHtml, todayKst } from "./common.js";
-import { PAGES } from "./config.js";
+import { PAGES, SITE_URL } from "./config.js";
 import { api } from "./api.js";
 
 // 캐릭터 API가 없어서 이름 글자 아바타로 표시 (Figma 13 상단 아바타 색)
@@ -76,7 +76,9 @@ export const normalizeCode = (s = "") => s.replace(/[\s-]/g, "").toUpperCase();
 export function inviteUrl(team, inviterName) {
   const q = new URLSearchParams({ code: team.invite_code, team: team.name });
   if (inviterName) q.set("by", inviterName);
-  return `${location.origin}${PAGES.invite}?${q}`;
+  // localhost에서 복사한 링크는 다른 사람이 못 열기 때문에 배포 주소로 바꿈
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  return `${local ? SITE_URL : location.origin}${PAGES.invite}?${q}`;
 }
 
 // 마지막으로 본 팀 (프로젝트 아이콘을 눌렀을 때 열 팀)

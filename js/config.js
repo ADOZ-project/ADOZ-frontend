@@ -13,6 +13,9 @@ export const TIMEOUT_MEETING_MS = 95000;
 export const NOTIFICATION_POLL_MS = 45000;
 
 // 페이지 경로 (pages/ 기준 상대 경로가 아니라 사이트 루트 기준)
+// 배포된 프론트 주소 (로컬에서 만든 초대 링크도 팀원이 열 수 있게)
+export const SITE_URL = "https://adoz-frontend-iota.vercel.app";
+
 export const PAGES = {
   login: "/pages/login.html",
   main: "/pages/main.html",
