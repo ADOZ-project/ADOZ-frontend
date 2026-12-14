@@ -1,0 +1,452 @@
+/* 로그인·회원가입 (Figma 01, 03) */
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 100px 20px;
+  background: var(--surface);
+}
+.auth-logo {
+  position: absolute;
+  top: 60px;
+  left: 60px;
+  width: 94px;
+  height: 20px;
+}
+
+/* 바깥 회색 카드 + 안쪽 흰 카드 */
+.auth-outer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 23px;
+  width: 580px;
+  max-width: 100%;
+  padding: 15px 18px 26px;
+  border-radius: 38px;
+  background: #f5f7f9;
+}
+.auth-card {
+  width: 100%;
+  padding: 40px 42px;
+  border-radius: 26px;
+  background: var(--surface);
+}
+.auth-footer-link {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: -0.45px;
+  color: var(--icon);
+}
+.auth-footer-link.is-underline {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.auth-footer-link b {
+  margin-left: 8px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* 머리말 */
+.auth-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--text-sub);
+}
+.auth-mark {
+  width: 50px;
+  height: 29px;
+  margin-bottom: 17px;
+}
+.auth-title {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 29px;
+}
+.auth-sub {
+  margin-top: 7px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 19px;
+}
+
+/* ---------- 입력칸 ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.field-label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 17px;
+  color: var(--text-sub);
+}
+.input-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 49px;
+  padding: 0 14px 0 18px;
+  border: 1px solid #e1e7ee;
+  border-radius: 12px;
+  background: #f5f7f9;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.input-box input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+  line-height: 19px;
+  color: var(--text-strong);
+}
+.input-box input::placeholder {
+  color: #b0b8c1;
+}
+/* 테두리 1px → 1.5px 바뀌어도 글자가 움직이지 않게 box-shadow로 */
+.input-box:focus-within {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 0.5px var(--primary);
+  background: var(--surface);
+}
+.input-box.is-error {
+  border-color: var(--danger);
+  box-shadow: inset 0 0 0 0.5px var(--danger);
+  background: #fff7f8;
+}
+.input-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.input-check {
+  display: none;
+  width: 18px;
+  height: 18px;
+}
+.input-box.is-valid .input-check {
+  display: block;
+}
+.eye-btn {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: #99a2ac;
+}
+.eye-btn .icon {
+  width: 20px;
+  height: 20px;
+}
+.eye-btn[aria-pressed="true"] {
+  color: var(--primary);
+}
+
+/* 메시지 (오류 / 성공) */
+.field-msg {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.field-msg[hidden] {
+  display: none;
+}
+.field-msg.is-error {
+  color: var(--danger);
+}
+.field-msg.is-success {
+  color: var(--success);
+}
+.field-msg img {
+  width: 14px;
+  height: 14px;
+}
+.field-msg a {
+  color: var(--primary);
+  margin-left: 0;
+}
+
+/* 비밀번호 조건 */
+.rules {
+  display: flex;
+  gap: 16px;
+}
+.rules[hidden] {
+  display: none;
+}
+.rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+  color: var(--success);
+}
+.rule::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.2 5.6 9.6 11 4.4' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.2 5.6 9.6 11 4.4' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.rule.is-fail {
+  color: var(--danger);
+}
+.rule.is-fail::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 4l6 6M10 4l-6 6' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 4l6 6M10 4l-6 6' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* ---------- 버튼 ---------- */
+.auth-btn {
+  width: 100%;
+  height: 47px;
+  font-size: 16px;
+  line-height: 19px;
+}
+.auth-btn .icon {
+  width: 16px;
+  height: 16px;
+}
+/* 조건이 덜 채워진 상태 (눌러서 오류를 볼 수는 있음, 03-03) */
+.auth-btn.is-inactive {
+  background: #e8edf2;
+  color: #b0b8c1;
+}
+.auth-btn.is-inactive .icon {
+  color: #a9b2bc;
+}
+.spinner {
+  width: 18px;
+  height: 18px;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- 로그인 (01) ---------- */
+.login-card {
+  padding-top: 84px;
+}
+.login-form {
+  display: flex;
+  flex-direction: column;
+  margin-top: 37px;
+}
+.login-form .input-box {
+  border-color: #cddbea;
+}
+.login-form .input-box input::placeholder {
+  color: #99a2ac;
+}
+#password-box {
+  margin-top: 12px;
+}
+.login-form .input-box:focus-within {
+  border-color: var(--primary);
+}
+.login-form .input-box.is-error {
+  border-color: var(--danger);
+}
+.login-form .field-msg {
+  margin-top: 8px;
+}
+.login-form .auth-btn {
+  margin-top: 16px;
+  font-weight: 500;
+}
+.login-links {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 17px;
+  font-size: 14px;
+  line-height: 17px;
+  color: var(--icon);
+}
+.login-links .sep {
+  color: #cddbea;
+}
+.login-links .signup {
+  font-weight: 600;
+  color: var(--primary);
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 29px 0 19px;
+  font-size: 14px;
+  line-height: 17px;
+  color: var(--icon);
+}
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e5e9ee;
+}
+.social-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 47px;
+  border-radius: 12px;
+  background: #f5f7f9;
+  font-size: 16px;
+  line-height: 19px;
+  letter-spacing: -0.32px;
+  color: var(--icon);
+}
+.social-btn + .social-btn {
+  margin-top: 12px;
+}
+.social-btn img {
+  width: 14px;
+  height: auto;
+}
+.social-btn:hover {
+  background: #eef1f4;
+}
+/* 01-02 로그인 중: 나머지는 흐리게 */
+.login-card.is-loading .login-links,
+.login-card.is-loading .divider,
+.login-card.is-loading .social-btn {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.login-card.is-loading .auth-btn {
+  background: #8fb9ff;
+}
+
+/* ---------- 회원가입 (03) ---------- */
+.steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 5px 12px 5px 6px;
+  border-radius: 100px;
+  background: #f5f7f9;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #99a2ac;
+}
+.step-num {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: #cfd6de;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+}
+.step.is-current {
+  background: #eaf2ff;
+  color: var(--primary);
+  font-weight: 600;
+}
+.step.is-current .step-num {
+  background: var(--primary);
+}
+.step-line {
+  width: 20px;
+  height: 1px;
+  background: #cfd6de;
+}
+.signup-head .auth-sub {
+  margin-top: 6px;
+}
+.signup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 28px;
+}
+.agree {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  font-size: 14px;
+  line-height: 17px;
+  color: var(--text-sub);
+}
+.agree label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  cursor: pointer;
+}
+.agree input {
+  appearance: none;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid #c3cbd4;
+  border-radius: 5px;
+  background: #fff center / 14px no-repeat;
+  cursor: pointer;
+}
+.agree input:checked {
+  border-color: var(--primary);
+  background-color: var(--primary);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7.2 5.6 9.6 11 4.4' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.agree input.is-error {
+  border-color: var(--danger);
+}
+.agree input:focus-visible {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 2px;
+}
+.agree-view {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #99a2ac;
+}
+.agree-msg {
+  margin-top: 8px;
+}
+.signup-form + .agree + .agree-msg + .auth-btn,
+.signup-submit {
+  margin-top: 22px;
+}
+/* 03-06: 비밀번호가 일치하면 확인 칸은 체크만 표시 */
+[data-field="confirm"] .input-box.is-valid .eye-btn {
+  display: none;
+}

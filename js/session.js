@@ -1,0 +1,44 @@
+// 로그인 세션: 토큰 + 내 정보 (API.md 5.1)
+import { api, setToken, clearToken, getToken } from "./api.js";
+import { PAGES } from "./config.js";
+
+const USER_KEY = "adoz_user";
+
+export const getUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem(USER_KEY));
+  } catch {
+    return null;
+  }
+};
+const setUser = (user) => localStorage.setItem(USER_KEY, JSON.stringify(user));
+
+// 로그인 → 토큰 저장 → GET /me (login 응답엔 사용자 정보가 없음)
+export async function login(email, password) {
+  const { access_token } = await api.post("/auth/login", { email, password }, { auth: false });
+  setToken(access_token);
+  const me = await api.get("/me");
+  setUser(me);
+  return me;
+}
+
+// 내 정보 새로고침 (이름이 바뀌었을 수 있으니 화면 진입 시 호출)
+export async function refreshMe() {
+  const me = await api.get("/me");
+  setUser(me);
+  return me;
+}
+
+export function logout() {
+  clearToken();
+  localStorage.removeItem(USER_KEY);
+  location.replace(PAGES.login);
+}
+
+export const isLoggedIn = () => !!getToken();
+
+// ?next= 값이 우리 사이트 안의 경로일 때만 사용 (다른 사이트로 튕기는 것 방지)
+export function safeNext(fallback = PAGES.main) {
+  const next = new URLSearchParams(location.search).get("next");
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
+}
