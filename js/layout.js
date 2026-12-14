@@ -9,7 +9,7 @@ const ICON = (name) => `/assets/icons/${name}.svg`;
 const RAIL = [
   { key: "home", label: "홈", icon: "nav-home", href: "/pages/main.html" },
   { key: "ai", label: "AI 도구", icon: "nav-ai", href: "/pages/distributor.html" },
-  { key: "project", label: "프로젝트", icon: "nav-project", href: "/pages/projects.html" },
+  { key: "project", label: "프로젝트", icon: "nav-project", href: "/pages/project.html" },
   { key: "chat", label: "AI 비서", icon: "nav-chat", href: "/pages/assistant.html" },
   { key: "my", label: "마이페이지", icon: "nav-my", href: "/pages/mypage.html" },
 ];
@@ -61,7 +61,8 @@ export function menuHtml(items, activeKey) {
 
 /**
  * 레이아웃 붙이기
- * @param {{rail?: string, menu?: string, items?: Array}} opts  items를 주면 기본 메뉴 대신 사용 (프로젝트 목록 등)
+ * @param {{rail?: string, menu?: string, items?: Array, menuHtml?: string}} opts
+ *   items를 주면 기본 메뉴 대신 사용, menuHtml을 주면 메뉴 영역 전체를 그 HTML로 (프로젝트 목록 등)
  */
 export function mountLayout(opts = {}) {
   const app = document.querySelector(".app");
@@ -69,7 +70,8 @@ export function mountLayout(opts = {}) {
   const menu = opts.menu ?? app.dataset.menu;
   const items = opts.items ?? MENUS[rail] ?? [];
 
-  app.insertAdjacentHTML("afterbegin", railHtml(rail) + (items.length ? menuHtml(items, menu) : ""));
+  const side_ = opts.menuHtml ?? (items.length ? menuHtml(items, menu) : "");
+  app.insertAdjacentHTML("afterbegin", railHtml(rail) + side_);
 
   const side = app.querySelector(".side-menu");
   app.querySelector("[data-toggle-menu]").addEventListener("click", (e) => {

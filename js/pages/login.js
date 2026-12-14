@@ -71,3 +71,7 @@ if (params.get("email")) {
 document.querySelectorAll("[data-todo]").forEach((btn) =>
   btn.addEventListener("click", () => toast.info("아직 준비 중인 기능이에요")),
 );
+
+// 초대 링크 등에서 ?next=로 왔으면 회원가입으로 가도 이어지게
+const nextParam = params.get("next");
+if (nextParam) document.querySelector("a.signup").href += `?next=${encodeURIComponent(nextParam)}`;
