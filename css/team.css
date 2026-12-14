@@ -259,7 +259,8 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #f3f6f9;
+  border: 1.5px dashed #cfd6de;
+  background: #fff;
   color: #b0b8c1;
   font-size: 22px;
   font-weight: 700;
@@ -341,4 +342,12 @@
   .start-options {
     flex-direction: column;
   }
+}
+
+.invite-note {
+  margin-top: 14px;
+  font-size: 12px;
+  line-height: 15px;
+  text-align: center;
+  color: #a6aeb8;
 }

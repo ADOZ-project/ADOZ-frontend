@@ -496,13 +496,13 @@
   line-height: 23px;
   font-size: 15px;
 }
-.code-boxes {
+.otp-boxes {
   display: flex;
   justify-content: space-between;
   gap: 10px;
   margin-top: 30px;
 }
-.code-box {
+.otp-box {
   width: 68px;
   height: 72px;
   border: 1px solid #e1e7ee;
@@ -517,15 +517,15 @@
   outline: none;
   transition: border-color 0.15s, background-color 0.15s;
 }
-.code-box:focus {
+.otp-box:focus {
   border-color: #458cff;
   background: #fff;
 }
-.code-boxes.is-error .code-box {
+.otp-boxes.is-error .otp-box {
   border-color: #ee4558;
   background: #fff7f8;
 }
-.code-boxes.is-expired .code-box {
+.otp-boxes.is-expired .otp-box {
   color: #b4bcc6;
   background: #f0f2f5;
 }

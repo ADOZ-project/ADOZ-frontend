@@ -60,7 +60,7 @@ export const toneOf = (userId) => {
  * @param {{user_id:number, name?:string}} m
  */
 export function characterHtml(m, cls = "") {
-  const c = characterOf(m.user_id);
+  const c = characterOf(m.user_id, m.character);
   return `<span class="char ${cls}" style="--char-bg:${c.bg}" aria-hidden="true">
             <img src="/assets/images/characters/${c.key}.svg" alt="" /></span>`;
 }

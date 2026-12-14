@@ -11,6 +11,8 @@ export const NOTI = {
   approved: { tab: "contrib", mascot: "o", tag: "yellow", hint: "승인됐어요 (마감 후 제출)" },
   assigned: { tab: "meeting", mascot: "d", tag: "purple", hint: "새 할 일이 배정됐어요", action: "할 일 보기" },
   review: { tab: "team", mascot: "z", tag: "blue", hint: "승인을 기다리고 있어요", action: "승인하러 가기" },
+  invited: { tab: "team", mascot: "z", tag: "blue", hint: "팀 초대를 받았어요" },
+  invite_accepted: { tab: "team", mascot: "o", tag: "blue", hint: "초대를 수락했어요" },
   rejected: { tab: "team", mascot: "z", tag: "blue", hint: "보완 요청을 받았어요", action: "보완하러 가기" },
 };
 const FALLBACK = { tab: "team", mascot: "z", tag: "blue", hint: "" };
