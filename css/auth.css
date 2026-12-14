@@ -289,6 +289,23 @@
   font-weight: 600;
   color: var(--primary);
 }
+.login-form[hidden],
+.login-links [hidden] {
+  display: none;
+}
+.login-links button {
+  padding: 0;
+  font: inherit;
+  color: inherit;
+}
+.login-links button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.login-card .field-msg.is-success {
+  margin-bottom: 6px;
+  line-height: 1.5;
+}
 .divider {
   display: flex;
   align-items: center;
@@ -325,6 +342,18 @@
 .social-btn img {
   width: 14px;
   height: auto;
+}
+/* 구글 버튼(투명)을 우리 버튼 위에 겹침 — js/google-login.js */
+.gsi-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  overflow: hidden;
+}
+.gsi-overlay > div {
+  transform: scale(var(--sx, 1), var(--sy, 1));
 }
 .social-btn:hover {
   background: #eef1f4;
@@ -384,6 +413,17 @@
   width: 20px;
   height: 1px;
   background: #cfd6de;
+}
+.step.is-done .step-num {
+  background: var(--primary);
+}
+.step-num img {
+  width: 11px;
+  height: 11px;
+  filter: brightness(0) invert(1);
+}
+.step-line.is-done {
+  background: #a9c8ff;
 }
 .signup-head .auth-sub {
   margin-top: 6px;
@@ -449,4 +489,116 @@
 /* 03-06: 비밀번호가 일치하면 확인 칸은 체크만 표시 */
 [data-field="confirm"] .input-box.is-valid .eye-btn {
   display: none;
+}
+
+/* ---------- 이메일 인증 (04) ---------- */
+.verify-sub {
+  line-height: 23px;
+  font-size: 15px;
+}
+.otp-boxes {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 30px;
+}
+.otp-box {
+  width: 68px;
+  height: 72px;
+  border: 1px solid #e1e7ee;
+  border-radius: 12px;
+  background: #f5f7f9;
+  font: inherit;
+  font-size: 26px;
+  font-weight: 600;
+  text-align: center;
+  color: #3b4350;
+  caret-color: var(--primary);
+  outline: none;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+.otp-box:focus {
+  border-color: #458cff;
+  background: #fff;
+}
+.otp-boxes.is-error .otp-box {
+  border-color: #ee4558;
+  background: #fff7f8;
+}
+.otp-boxes.is-expired .otp-box {
+  color: #b4bcc6;
+  background: #f0f2f5;
+}
+.code-msg {
+  margin-top: 10px;
+}
+.code-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0 22px;
+  font-size: 13px;
+  line-height: 16px;
+  color: #99a2ac;
+}
+.code-meta b {
+  margin-left: 4px;
+  font-weight: 700;
+  color: #458cff;
+}
+.code-meta b.is-red {
+  color: #ee4558;
+}
+.code-meta .resend {
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: #458cff;
+}
+.code-meta .resend:disabled {
+  color: #b4bcc6;
+  cursor: default;
+}
+.auth-footer-text {
+  font-size: 14px;
+  line-height: 17px;
+  color: var(--icon);
+}
+.auth-footer-text a {
+  margin-left: 6px;
+  font-weight: 600;
+  color: var(--primary);
+}
+.auth-footer-text[hidden],
+.verify-done[hidden],
+#view-code[hidden] {
+  display: none;
+}
+.verify-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: var(--text-sub);
+}
+.done-check {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: 26px 0 22px;
+  border-radius: 50%;
+  background: #e5f7ee;
+}
+.verify-done .auth-sub {
+  line-height: 23px;
+  font-size: 15px;
+}
+.verify-done .auth-btn {
+  margin-top: 30px;
+}
+.auto-note {
+  margin-top: 14px;
+  font-size: 12px;
+  color: #b4bcc6;
 }

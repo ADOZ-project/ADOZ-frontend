@@ -1,5 +1,6 @@
 // 07-02 팀 시작하기: 새 팀 만들기(POST /teams) / 초대 코드로 들어가기(POST /teams/join)
 import { api, requireLogin } from "../api.js";
+import { mountReceivedInvites } from "../received-invites.js";
 import { getUser } from "../session.js";
 import { PAGES } from "../config.js";
 import { toast } from "../ui.js";
@@ -148,3 +149,6 @@ $("join-form").addEventListener("submit", async (e) => {
 // ?code= 로 들어오면 코드 칸 채우기 (초대 링크 → "초대 코드로 들어가기")
 const preset = new URLSearchParams(location.search).get("code");
 if (preset) fillFrom(0, preset);
+
+// 받은 초대 (사용자 검색으로 초대받은 경우, API.md 5.4)
+mountReceivedInvites(document.getElementById("recv-invites"));

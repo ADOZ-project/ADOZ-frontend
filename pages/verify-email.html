@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>이메일 인증 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/auth.css" />
+  </head>
+  <body>
+    <main class="auth-page">
+      <a href="/index.html" aria-label="ADOZ 처음으로"><img class="auth-logo" src="/assets/images/logo.svg" alt="ADOZ" /></a>
+
+      <div class="auth-outer">
+        <section class="auth-card" id="card">
+          <ol class="steps" aria-label="가입 단계">
+            <li class="step is-done"><span class="step-num"><img src="/assets/icons/check.svg" alt="" /></span>계정 만들기</li>
+            <li class="step-line is-done" aria-hidden="true"></li>
+            <li class="step is-current" id="step2" aria-current="step"><span class="step-num">2</span>이메일 인증</li>
+            <li class="step-line" id="line2" aria-hidden="true"></li>
+            <li class="step"><span class="step-num">3</span>캐릭터 만들기</li>
+          </ol>
+
+          <!-- 04-01 ~ 04-04 코드 입력 -->
+          <div id="view-code">
+            <div class="auth-head signup-head">
+              <h1 class="auth-title">이메일 인증</h1>
+              <p class="auth-sub verify-sub"><span id="mail"></span>로 6자리 인증 코드를 보냈어요.<br />메일함에서 코드를 확인해 입력해 주세요.</p>
+            </div>
+
+            <form id="form" novalidate>
+              <div class="otp-boxes" id="boxes" role="group" aria-label="인증 코드 6자리"></div>
+              <p class="field-msg is-error code-msg" id="msg" role="alert" hidden>
+                <img src="/assets/icons/error.svg" alt="" /><span></span>
+              </p>
+              <div class="code-meta">
+                <span class="left">남은 시간 <b id="left">10:00</b></span>
+                <button type="button" id="resend" class="resend">코드 다시 보내기</button>
+              </div>
+              <button class="btn btn-primary auth-btn is-inactive" id="submit" type="submit">인증하기</button>
+            </form>
+          </div>
+
+          <!-- 04-05 가입 완료 -->
+          <div id="view-done" class="verify-done" hidden>
+            <span class="done-check"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M6 14.5l5.5 5.5L22 9" stroke="#1FB26B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h1 class="auth-title">가입이 끝났어요</h1>
+            <p class="auth-sub"><span id="who"></span>환영해요! 이제 팀원들에게 보일<br />나만의 캐릭터를 만들어 볼까요?</p>
+            <button class="btn btn-primary auth-btn" id="go" type="button">캐릭터 만들기</button>
+            <p class="auto-note"><span id="count">3</span>초 뒤에 자동으로 넘어가요</p>
+          </div>
+        </section>
+
+        <p class="auth-footer-text" id="change-mail">메일 주소를 잘못 썼나요? <a href="/pages/signup.html">이메일 바꾸기</a></p>
+      </div>
+    </main>
+
+    <script type="module" src="/js/pages/verify-email.js"></script>
+  </body>
+</html>

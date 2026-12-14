@@ -27,9 +27,9 @@ export function mountTopbar(host, { me, teams = [], tasks = [], avatar = "char" 
     </div>
     <a class="top-icon" href="${PAGES.inbox}" aria-label="수신함">${icon("mail")}<i class="top-dot" hidden></i></a>
     <button type="button" class="top-icon" data-soon aria-label="설정">${icon("settings")}</button>
-    <button type="button" class="top-avatar" data-soon aria-label="내 프로필">
+    <a class="top-avatar" href="${PAGES.mypage}" aria-label="내 프로필">
       ${avatar === "char" ? characterHtml(who) : avatarHtml(who, "avatar-34")}
-    </button>`;
+    </a>`;
 
   host.querySelectorAll("[data-soon]").forEach((b) => b.addEventListener("click", () => toast.info(SOON)));
 

@@ -2,6 +2,7 @@
 import { api } from "../api.js";
 import { login, isLoggedIn, safeNext } from "../session.js";
 import { PAGES } from "../config.js";
+import { keepPendingLogin } from "../pending-login.js";
 import { toast, confirmModal } from "../ui.js";
 import { escapeHtml } from "../common.js";
 
@@ -157,11 +158,12 @@ form.addEventListener("submit", async (e) => {
   submit.disabled = true;
   try {
     await api.post("/auth/register", body, { auth: false });
-    await login(body.email, body.password);
     leaving = true;
-    // 이메일 인증(04)·캐릭터(06)는 API가 없어 건너뜀 → docs/BACKEND_REQUESTS.md
-    // Figma 흐름: 가입 → (이메일 인증·캐릭터는 API 없음) → 07-02 팀 시작하기
-    location.replace(safeNext(PAGES.teamStart));
+    // 가입 → 이메일 인증번호 발송 → 인증(04) → 로그인 → 07-02 팀 시작하기 (캐릭터 06은 API 연결 전이라 건너뜀)
+    keepPendingLogin(body.email, body.password);
+    // 발송에 실패해도 인증 화면의 '다시 받기'로 이어갈 수 있으니 가입은 성공으로 처리
+    await api.post("/auth/email-code", { email: body.email }, { auth: false }).catch(() => {});
+    location.replace(`${PAGES.verifyEmail}?email=${encodeURIComponent(body.email)}${nextQuery}`);
   } catch (err) {
     submit.disabled = false;
     if (err.status === 409) {

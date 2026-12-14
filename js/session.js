@@ -22,6 +22,16 @@ export async function login(email, password) {
   return me;
 }
 
+// 구글 로그인: 구글이 준 ID 토큰 → POST /auth/oauth/google → 토큰 저장 → GET /me (API.md 5.1)
+// 처음 보는 구글 계정이면 서버가 가입시키고 is_new: true
+export async function loginWithGoogle(idToken) {
+  const { access_token, is_new } = await api.post("/auth/oauth/google", { id_token: idToken }, { auth: false });
+  setToken(access_token);
+  const me = await api.get("/me");
+  setUser(me);
+  return { me, isNew: !!is_new };
+}
+
 // 내 정보 새로고침 (이름이 바뀌었을 수 있으니 화면 진입 시 호출)
 export async function refreshMe() {
   const me = await api.get("/me");

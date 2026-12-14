@@ -3,7 +3,7 @@ import { api, requireLogin } from "../api.js";
 import { getUser, refreshMe } from "../session.js";
 import { PAGES } from "../config.js";
 import { mountLayout } from "../layout.js";
-import { escapeHtml, getQuery, daysUntil, fmtShortDate, todayKst } from "../common.js";
+import { escapeHtml, fmtRelative, getQuery, daysUntil, fmtShortDate, todayKst } from "../common.js";
 import { toast } from "../ui.js";
 import { avatarHtml, getLastTeamId, setLastTeamId, projectUrl, reportUrl } from "../team.js";
 import { openInviteModal } from "../invite-modal.js";
@@ -130,6 +130,7 @@ function cardHtml(t, col) {
       </div>
       <div class="card-foot" style="--st:${col.color}">
         <span class="card-points">${icon(done ? "circle-check" : "zap")}기여도 +${pointsOf(t)}점${done ? " 인정" : ""}</span>
+        ${t.comment_count ? `<span class="card-comments" title="코멘트 ${t.comment_count}개">${icon("message-square")}${t.comment_count}</span>` : ""}
       </div>
       ${canReview(t, me) ? `<button type="button" class="feedback-btn" data-open>${icon("edit")}피드백 작성</button>` : ""}
     </article>`;
@@ -304,9 +305,22 @@ function bindTools() {
     sessionStorage.setItem(COACH_KEY, String(state.team.id));
     $("coach").hidden = true;
   });
-  $("comment-form").addEventListener("submit", (e) => {
+  $("comment-form").addEventListener("submit", async (e) => {
     e.preventDefault();
-    toast.info(SOON);
+    const input = $("comment-input");
+    const content = input.value.trim();
+    if (!content) return;
+    const btn = e.currentTarget.querySelector("button");
+    btn.disabled = true;
+    try {
+      comments.unshift(await api.post(`/teams/${state.team.id}/comments`, { content }));
+      input.value = "";
+      renderComments();
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      btn.disabled = false;
+    }
   });
 }
 
@@ -443,6 +457,38 @@ async function loadFiles() {
   );
 }
 
+// ---------- 팀 코멘트 (API.md 5.6) ----------
+let comments = [];
+function renderComments() {
+  const list = $("comment-list");
+  if (!comments.length) {
+    list.innerHTML = `<li class="comment-empty">아직 남긴 코멘트가 없어요.<br />팀원에게 한마디 남겨 보세요!</li>`;
+    return;
+  }
+  const taskTitle = (id) => state.tasks.find((t) => t.id === id)?.title;
+  list.innerHTML = [...comments] // 서버는 최신순 → 오래된 것부터
+    .reverse()
+    .map(
+      (c) => `<li class="comment-item">
+        ${avatarHtml({ user_id: c.user_id, name: c.name, character: c.character }, "avatar-24")}
+        <div class="comment-body">
+          <div class="comment-meta"><b>${escapeHtml(c.name)}</b>${fmtRelative(c.created_at)}${c.task_id && taskTitle(c.task_id) ? `<span class="comment-task" title="${escapeHtml(taskTitle(c.task_id))}">${escapeHtml(taskTitle(c.task_id))}</span>` : ""}</div>
+          <p class="comment-text">${escapeHtml(c.content)}</p>
+        </div>
+      </li>`,
+    )
+    .join("");
+  list.scrollTop = list.scrollHeight;
+}
+async function loadComments() {
+  try {
+    comments = await api.get(`/teams/${state.team.id}/comments`);
+    renderComments();
+  } catch {
+    /* 못 불러와도 보드는 계속 쓸 수 있게 */
+  }
+}
+
 async function load({ announce = false } = {}) {
   try {
     const [team, tasks, scores] = await Promise.all([
@@ -452,6 +498,7 @@ async function load({ announce = false } = {}) {
     ]);
     Object.assign(state, { team, tasks, scores });
     await loadFiles();
+    loadComments();
     renderFilter();
     renderAll();
     if (announce) toast.success("최신 내용으로 바꿨어요");
