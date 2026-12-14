@@ -22,6 +22,7 @@ const MAX_TEXT = 60000;
 const state = {
   team: null,
   lines: [], // {name, text, time}
+  preview: null, // 서버 미리보기 {tasks, share} (POST /meetings/preview), 실패하면 null → 화면에서 계산
   startedAt: Date.now(),
   pausedMs: 0,
   pausedAt: null,
@@ -80,6 +81,7 @@ const nowTime = () =>
 // ---------- 할 일 감지 (화면 미리보기용 간단 규칙. 실제 할 일은 회의 종료 후 AI가 뽑음) ----------
 const PROMISE_RE = /(할게요|할께요|하겠습니다|할 ?게요|드릴게요|올릴게요|만들게요|맡을게요|끝낼게요|정리할게요|작성할게요|진행할게요|공유할게요|잡을게요|해 ?둘게요|해 ?올게요|볼게요)/;
 function detectTasks() {
+  if (state.preview) return state.preview.tasks.map((t) => `${t.assignee_name}: ${t.title.length > 22 ? `${t.title.slice(0, 22)}…` : t.title}`);
   const found = [];
   for (const l of state.lines) {
     for (const sentence of l.text.split(/(?<=[.!?。])\s+|\n/)) {
@@ -129,6 +131,10 @@ function renderLines() {
 // 화자별 글자 수
 function shareBy() {
   const counts = new Map((state.team?.members ?? []).map((m) => [m.user_id, 0]));
+  if (state.preview) {
+    for (const s of state.preview.share) if (s.user_id != null && counts.has(s.user_id)) counts.set(s.user_id, s.ratio);
+    return counts;
+  }
   for (const l of state.lines) {
     const m = matchMember(l.name);
     if (m) counts.set(m.user_id, (counts.get(m.user_id) || 0) + l.text.replace(/\s/g, "").length);
@@ -177,6 +183,32 @@ function renderSide() {
 function render() {
   renderLines();
   renderSide();
+  schedulePreview();
+}
+
+// 서버 미리보기: 입력이 바뀔 때마다 부르되 2.5초 디바운스 (API.md 5.5, 저장 안 함)
+let previewTimer = null;
+let previewSeq = 0;
+function schedulePreview() {
+  clearTimeout(previewTimer);
+  state.preview = null; // 입력이 바뀌었으니 새 결과가 올 때까지는 화면 계산
+  if (!state.lines.length || !state.team) {
+    state.preview = null;
+    return;
+  }
+  previewTimer = setTimeout(async () => {
+    const mine = ++previewSeq;
+    const raw_text = state.lines.map((l) => `${l.name}: ${l.text.replace(/\n/g, " ")}`).join("\n").slice(0, 60000);
+    try {
+      const r = await api.post("/meetings/preview", { raw_text, team_id: state.team.id });
+      if (mine !== previewSeq) return;
+      state.preview = r;
+    } catch {
+      if (mine !== previewSeq) return;
+      state.preview = null; // 서버가 안 되면 화면 계산으로
+    }
+    renderSide();
+  }, 2500);
 }
 
 // ---------- 입력 ----------

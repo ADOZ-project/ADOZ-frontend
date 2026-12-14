@@ -713,3 +713,17 @@
   text-align: center;
   color: var(--text-sub);
 }
+
+/* 배분 동의 상태 (09-05) */
+.agree-pill {
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: #eef1f5;
+  font-size: 11px;
+  font-weight: 600;
+  color: #8a94a1;
+}
+.agree-pill.is-on {
+  background: #e9f8ee;
+  color: #177454;
+}

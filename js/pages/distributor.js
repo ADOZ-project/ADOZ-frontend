@@ -33,6 +33,8 @@ const state = {
   rotation: 0,
   missing: new Set(), // 확정 409로 강조할 task id
   confirmedAt: null,
+  agreed: [], // 배분에 동의한 팀원 id (POST /meetings/{id}/agree)
+  sig: "", // 배분 내용이 바뀌면 동의가 초기화되므로 비교용
 };
 
 // 할 일마다 다시 돌리기 1번 (새로고침해도 유지)
@@ -49,6 +51,10 @@ const isDraft = () => state.meeting && !state.meeting.confirmed;
 const drafts = () => state.tasks.filter((t) => t.status === "DRAFT");
 const unassigned = () => drafts().filter((t) => !t.assignee_id);
 const current = () => (isDraft() ? unassigned()[0] || null : null);
+// 모든 할 일에 담당자가 정해져서 동의를 받을 수 있는 단계인가
+const voting = () => isDraft() && drafts().length > 0 && unassigned().length === 0;
+const allAgreed = () => members().length > 0 && members().every((m) => state.agreed.includes(m.user_id));
+const iAgreed = () => state.agreed.includes(me?.id);
 const memberName = (id) => members().find((m) => m.user_id === id)?.name ?? "";
 
 // ---------- 포인트 계산 ----------
@@ -262,6 +268,7 @@ function renderPoints() {
           <div class="mp-top">
             ${characterHtml(m)}
             <span class="mp-name">${escapeHtml(m.name)}${m.user_id === me?.id ? " (나)" : ""}</span>
+            ${voting() ? `<span class="agree-pill${state.agreed.includes(m.user_id) ? " is-on" : ""}">${state.agreed.includes(m.user_id) ? "동의함" : "동의 대기"}</span>` : ""}
             <span class="mp-points">${p}P</span>
             ${done ? `<span class="pill pill-ok">목표 달성</span>` : ""}
           </div>
@@ -293,17 +300,39 @@ function renderPoints() {
     btn.textContent = "칸반 보드로 이동";
     btn.disabled = false;
     note.textContent = state.confirmedAt ? `${state.confirmedAt}에 확정됐어요` : "확정된 회의록이에요";
+  } else if (voting() && !allAgreed()) {
+    // 09-05: 모든 팀원이 동의해야 확정할 수 있어요
+    const wait = members().filter((m) => !state.agreed.includes(m.user_id));
+    btn.className = "round-btn dark";
+    btn.disabled = state.spinning;
+    if (iAgreed()) {
+      btn.textContent = `팀원 동의 기다리는 중 (${state.agreed.length}/${members().length})`;
+      btn.disabled = true;
+      note.textContent = `${wait.map((m) => m.name).join(", ")} 님이 동의하면 확정할 수 있어요`;
+    } else {
+      btn.textContent = "이 배분에 동의하기";
+      note.textContent = `동의한 팀원 ${state.agreed.length}/${members().length} · 모두 동의하면 확정할 수 있어요`;
+    }
   } else {
     btn.className = "round-btn dark";
     btn.textContent = "배분 확정하고 칸반에 추가";
     btn.disabled = !state.tasks.length || state.spinning;
-    note.textContent = state.tasks.length
-      ? "할 일마다 다시 돌리기 1번 가능 · 확정하면 담당자에게 알림이 가요"
-      : "할 일을 먼저 추가해 주세요";
+    note.textContent = !state.tasks.length
+      ? "할 일을 먼저 추가해 주세요"
+      : voting()
+        ? "모두 동의했어요 · 확정하면 담당자에게 알림이 가요"
+        : "할 일마다 다시 돌리기 1번 가능 · 확정하면 담당자에게 알림이 가요";
   }
 }
 
+const sigOf = () => JSON.stringify(drafts().map((t) => [t.id, t.title, t.assignee_id, t.difficulty, t.due_date]));
+
 function render() {
+  const sig = sigOf();
+  if (sig !== state.sig) {
+    state.sig = sig;
+    state.agreed = []; // 배분이 바뀌면 서버도 동의를 초기화해요
+  }
   renderHeader();
   renderTasks();
   renderWheel();
@@ -548,6 +577,16 @@ async function confirmAll() {
   }
   const btn = $("confirm-btn");
   btn.disabled = true;
+  if (voting() && !allAgreed()) {
+    try {
+      const r = await api.post(`/meetings/${state.meeting.id}/agree`);
+      state.agreed = r.agreed_user_ids;
+      toast.success(allAgreed() ? "모두 동의했어요! 이제 확정할 수 있어요" : "동의했어요. 다른 팀원을 기다려요");
+    } catch (err) {
+      toast.error(err.message);
+    }
+    return render();
+  }
   try {
     const m = await api.post(`/meetings/${state.meeting.id}/confirm`);
     state.meeting = { ...state.meeting, ...m };
@@ -591,6 +630,8 @@ async function init() {
       state.meeting = m;
       state.tasks = m.tasks;
       state.meeting.tasks_from_ai = m.tasks.length;
+      state.agreed = m.agreed_user_ids ?? [];
+      state.sig = sigOf();
     }
   } catch (err) {
     toast.error(err.message);
@@ -608,5 +649,22 @@ $("task-list").addEventListener("click", (e) => {
 $("spin-btn").addEventListener("click", () => spin());
 $("auto-btn").addEventListener("click", autoDistribute);
 $("confirm-btn").addEventListener("click", confirmAll);
+
+// 다른 팀원의 동의를 5초마다 확인 (동의 대기 중일 때만)
+setInterval(async () => {
+  if (document.hidden || state.spinning || !state.meeting || !voting() || allAgreed()) return;
+  try {
+    const m = await api.get(`/meetings/${state.meeting.id}`);
+    if (m.confirmed) {
+      state.meeting = { ...state.meeting, ...m };
+      state.tasks = m.tasks;
+    } else if (JSON.stringify(m.agreed_user_ids) !== JSON.stringify(state.agreed)) {
+      state.agreed = m.agreed_user_ids ?? [];
+    } else return;
+    render();
+  } catch {
+    /* 다음 주기에 다시 */
+  }
+}, 5000);
 
 init();
