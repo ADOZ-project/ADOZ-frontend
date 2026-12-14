@@ -1,10 +1,16 @@
 // 회원가입 (Figma 03-01 ~ 03-08, 11-02 나가기 확인)
 import { api } from "../api.js";
 import { login, isLoggedIn, safeNext } from "../session.js";
+import { PAGES } from "../config.js";
 import { toast, confirmModal } from "../ui.js";
 import { escapeHtml } from "../common.js";
 
 if (isLoggedIn()) location.replace(safeNext());
+
+// 초대 링크 등에서 ?next=로 왔으면 로그인으로 가도 이어지게
+const nextRaw = new URLSearchParams(location.search).get("next");
+const nextQuery = nextRaw ? `&next=${encodeURIComponent(nextRaw)}` : "";
+if (nextRaw) document.querySelector(".auth-footer-link").href += `?next=${encodeURIComponent(nextRaw)}`;
 
 const $ = (id) => document.getElementById(id);
 const form = $("form");
@@ -65,7 +71,7 @@ function render(key, force = false) {
     msg.innerHTML =
       `<img src="/assets/icons/error.svg" alt="" />` +
       (r.error === "duplicate"
-        ? `이미 가입된 이메일이에요 <a href="/pages/login.html?email=${encodeURIComponent(inputs.email.value.trim())}&exists=1" data-skip-leave>로그인하기</a>`
+        ? `이미 가입된 이메일이에요 <a href="/pages/login.html?email=${encodeURIComponent(inputs.email.value.trim())}&exists=1${nextQuery}" data-skip-leave>로그인하기</a>`
         : escapeHtml(r.error));
     msg.hidden = false;
   } else if (r.ok && r.success) {
@@ -154,7 +160,8 @@ form.addEventListener("submit", async (e) => {
     await login(body.email, body.password);
     leaving = true;
     // 이메일 인증(04)·캐릭터(06)는 API가 없어 건너뜀 → docs/BACKEND_REQUESTS.md
-    location.replace(safeNext());
+    // Figma 흐름: 가입 → (이메일 인증·캐릭터는 API 없음) → 07-02 팀 시작하기
+    location.replace(safeNext(PAGES.teamStart));
   } catch (err) {
     submit.disabled = false;
     if (err.status === 409) {

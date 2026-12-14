@@ -12,4 +12,11 @@ export const NOTIFICATION_POLL_MS = 45000;
 export const PAGES = {
   login: "/pages/login.html",
   main: "/pages/main.html",
+  teamStart: "/pages/team-start.html",
+  teamJoined: "/pages/team-joined.html",
+  project: "/pages/project.html",
+  invite: "/pages/invite.html",
 };
+
+// 팀 최대 인원 (Figma 13 초대 모달 "최대 8명". 서버 제한은 없음)
+export const TEAM_MAX = 8;

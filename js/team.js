@@ -1,0 +1,88 @@
+// 팀 공통: 글자 아바타, 초대 코드·링크, 최근 본 팀, 가장 가까운 마감
+import { escapeHtml, todayKst } from "./common.js";
+import { PAGES } from "./config.js";
+
+// 캐릭터 API가 없어서 이름 글자 아바타로 표시 (Figma 13 상단 아바타 색)
+const AVATAR_COLORS = [
+  { bg: "#FFF1CA", fg: "#EBA646", line: "#F2D27A" },
+  { bg: "#D7F7D8", fg: "#4CC460", line: "#B9E5C8" },
+  { bg: "#E5E4FF", fg: "#8078E9", line: "#CDD1FA" },
+  { bg: "#D4E7FF", fg: "#4B90E9", line: "#BCD6F7" },
+];
+
+// "맹제우" → "제" (Figma처럼 이름 첫 글자). 두 글자 이하면 첫 글자
+export const initialOf = (name = "") => {
+  const n = name.trim();
+  return n.length >= 3 ? n[1] : n[0] || "?";
+};
+
+export const avatarColor = (userId) => AVATAR_COLORS[Math.abs(Number(userId) || 0) % AVATAR_COLORS.length];
+
+/**
+ * 글자 아바타
+ * @param {{user_id:number, name:string}} m
+ * @param {string} cls 크기·모양 클래스 (예: "avatar-34")
+ */
+export function avatarHtml(m, cls = "") {
+  const c = avatarColor(m.user_id);
+  return `<span class="avatar ${cls}" style="--av-bg:${c.bg};--av-fg:${c.fg};--av-line:${c.line}"
+            title="${escapeHtml(m.name)}" aria-hidden="true">${escapeHtml(initialOf(m.name))}</span>`;
+}
+
+// 캐릭터 (Figma avatar/A·D·O·Z). 캐릭터 고르기(06) API가 없어서 user_id로 자동 배정
+const CHARACTERS = [
+  { key: "a", bg: "#FFE9EE" },
+  { key: "d", bg: "#FFF4DC" },
+  { key: "o", bg: "#F1E9FF" },
+  { key: "z", bg: "#E5F0FF" },
+];
+export const characterOf = (userId) => CHARACTERS[Math.abs(Number(userId) || 0) % CHARACTERS.length];
+
+/**
+ * 캐릭터 아바타 (원 배경 + 캐릭터)
+ * @param {{user_id:number, name?:string}} m
+ */
+export function characterHtml(m, cls = "") {
+  const c = characterOf(m.user_id);
+  return `<span class="char ${cls}" style="--char-bg:${c.bg}" aria-hidden="true">
+            <img src="/assets/images/characters/${c.key}.svg" alt="" /></span>`;
+}
+
+// "K2K3R7" → "K2K-3R7" (Figma "ADZ-829"처럼 3자리씩)
+export const fmtCode = (code = "") => (code.length === 6 ? `${code.slice(0, 3)}-${code.slice(3)}` : code);
+
+// 사용자가 붙여넣은 코드 정리: 공백·하이픈 제거 + 대문자
+export const normalizeCode = (s = "") => s.replace(/[\s-]/g, "").toUpperCase();
+
+/**
+ * 초대 링크. 팀 이름·초대한 사람은 받는 사람 화면(02-01)에 보여주려고 같이 넣는다
+ * (로그인 전에는 팀 정보를 볼 API가 없음 → BACKEND_REQUESTS.md)
+ */
+export function inviteUrl(team, inviterName) {
+  const q = new URLSearchParams({ code: team.invite_code, team: team.name });
+  if (inviterName) q.set("by", inviterName);
+  return `${location.origin}${PAGES.invite}?${q}`;
+}
+
+// 마지막으로 본 팀 (프로젝트 아이콘을 눌렀을 때 열 팀)
+const LAST_TEAM_KEY = "adoz_last_team";
+export const getLastTeamId = () => Number(localStorage.getItem(LAST_TEAM_KEY)) || null;
+export const setLastTeamId = (id) => localStorage.setItem(LAST_TEAM_KEY, String(id));
+
+export const projectUrl = (teamId, extra = {}) => `${PAGES.project}?${new URLSearchParams({ team: teamId, ...extra })}`;
+
+/**
+ * 끝나지 않은 할 일 중 마감이 가장 가까운 것 (오늘 이후)
+ * @param {Array} tasks GET /teams/{id}/tasks
+ */
+export function nearestTask(tasks = []) {
+  const today = todayKst();
+  return (
+    tasks
+      .filter((t) => t.due_date && t.status !== "DONE" && t.status !== "DRAFT" && t.due_date >= today)
+      .sort((a, b) => a.due_date.localeCompare(b.due_date))[0] || null
+  );
+}
+
+// 사람 이름 나열: ["이하준","국다인"] → "이하준, 국다인"
+export const joinNames = (names) => names.join(", ");
