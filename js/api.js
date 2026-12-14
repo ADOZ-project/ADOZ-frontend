@@ -1,0 +1,131 @@
+// fetch 래퍼: 토큰, 타임아웃, 에러 처리 (API.md 1.2, 1.4)
+import { API_BASE_URL, TIMEOUT_DEFAULT_MS, PAGES } from "./config.js";
+import { filenameFromDisposition, saveBlob } from "./common.js";
+
+const TOKEN_KEY = "adoz_token";
+
+export const getToken = () => localStorage.getItem(TOKEN_KEY);
+export const setToken = (token) => localStorage.setItem(TOKEN_KEY, token);
+export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
+
+// 로그인 안 했으면 로그인 화면으로 (로그인이 필요한 페이지 맨 위에서 호출)
+export function requireLogin() {
+  if (!getToken()) {
+    goLogin();
+    return false;
+  }
+  return true;
+}
+
+function goLogin() {
+  const next = encodeURIComponent(location.pathname + location.search);
+  location.replace(`${PAGES.login}?next=${next}`);
+}
+
+// API 에러. message는 화면에 그대로 보여줄 수 있는 문장
+export class ApiError extends Error {
+  constructor(status, detail) {
+    super(detailToMessage(status, detail));
+    this.status = status;
+    this.detail = detail;
+    // 회의록 확정 409: {message, task_ids}
+    this.taskIds = detail && typeof detail === "object" && !Array.isArray(detail)
+      ? detail.task_ids ?? [] : [];
+    // 422: 필드명 → 메시지
+    this.fields = Array.isArray(detail)
+      ? Object.fromEntries(detail.map((e) => [e.loc?.[e.loc.length - 1], e.msg]))
+      : {};
+  }
+}
+
+// detail: 문자열 / 422는 배열 / 회의록 확정 409는 객체
+function detailToMessage(status, detail) {
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) return "입력한 내용을 다시 확인해 주세요.";
+  if (detail && typeof detail === "object" && detail.message) return detail.message;
+  if (status === 0) return "서버에 연결하지 못했어요. 잠시 후 다시 시도해 주세요.";
+  if (status === 408) return "응답이 너무 오래 걸려요. 잠시 후 다시 시도해 주세요.";
+  if (status >= 500) return "서버에 문제가 생겼어요. 잠시 후 다시 시도해 주세요.";
+  return "요청을 처리하지 못했어요. 다시 시도해 주세요.";
+}
+
+/**
+ * 공통 요청
+ * @param {string} path  "/teams" 처럼 API 경로
+ * @param {object} opts  method, body(JSON 또는 FormData), query, timeout, raw(응답을 그대로 반환), auth
+ */
+export async function request(path, opts = {}) {
+  const { method = "GET", body, query, timeout = TIMEOUT_DEFAULT_MS, raw = false, auth = true } = opts;
+
+  const url = new URL(API_BASE_URL + path);
+  if (query) {
+    Object.entries(query).forEach(([k, v]) => {
+      if (v !== undefined && v !== null) url.searchParams.set(k, v);
+    });
+  }
+
+  const headers = {};
+  const token = getToken();
+  if (auth && token) headers.Authorization = `Bearer ${token}`;
+
+  let payload;
+  if (body instanceof FormData) {
+    payload = body; // Content-Type은 브라우저가 boundary 포함해서 설정
+  } else if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    payload = JSON.stringify(body);
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+
+  let res;
+  try {
+    res = await fetch(url, { method, headers, body: payload, signal: controller.signal });
+  } catch (e) {
+    throw new ApiError(e.name === "AbortError" ? 408 : 0, null);
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (res.status === 401 && auth) {
+    clearToken();
+    goLogin();
+    throw new ApiError(401, "로그인이 필요해요.");
+  }
+
+  if (!res.ok) {
+    let detail = null;
+    try {
+      detail = (await res.json()).detail;
+    } catch {
+      /* 본문이 JSON이 아님 */
+    }
+    throw new ApiError(res.status, detail);
+  }
+
+  if (raw) return res;
+  if (res.status === 204) return null;
+  return res.json();
+}
+
+export const api = {
+  get: (path, query, opts) => request(path, { ...opts, query }),
+  post: (path, body, opts) => request(path, { ...opts, method: "POST", body }),
+  put: (path, body, opts) => request(path, { ...opts, method: "PUT", body }),
+  patch: (path, body, opts) => request(path, { ...opts, method: "PATCH", body }),
+  del: (path, opts) => request(path, { ...opts, method: "DELETE" }),
+  upload: (path, file, opts) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    return request(path, { ...opts, method: "POST", body: fd });
+  },
+};
+
+// PDF·파일 다운로드: fetch + Blob (리포트는 POST)
+export async function download(path, { method = "GET", fallbackName = "download", timeout = 60000 } = {}) {
+  const res = await request(path, { method, raw: true, timeout });
+  const name = filenameFromDisposition(res.headers.get("Content-Disposition"), fallbackName);
+  saveBlob(await res.blob(), name);
+  return name;
+}

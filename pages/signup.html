@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>회원가입 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/auth.css" />
+  </head>
+  <body>
+    <main class="auth-page">
+      <a href="/index.html" aria-label="ADOZ 처음으로"><img class="auth-logo" src="/assets/images/logo.svg" alt="ADOZ" /></a>
+
+      <div class="auth-outer">
+        <section class="auth-card">
+          <ol class="steps" aria-label="가입 단계">
+            <li class="step is-current" aria-current="step"><span class="step-num">1</span>계정 만들기</li>
+            <li class="step-line" aria-hidden="true"></li>
+            <li class="step"><span class="step-num">2</span>이메일 인증</li>
+            <li class="step-line" aria-hidden="true"></li>
+            <li class="step"><span class="step-num">3</span>캐릭터 만들기</li>
+          </ol>
+
+          <div class="auth-head signup-head">
+            <h1 class="auth-title">계정 만들기</h1>
+            <p class="auth-sub">이메일로 가입하고 나만의 팀플 캐릭터를 만들어 보세요</p>
+          </div>
+
+          <form id="form" novalidate>
+            <div class="signup-form">
+              <div class="field" data-field="name">
+                <label class="field-label" for="name">이름</label>
+                <div class="input-box">
+                  <input id="name" type="text" placeholder="이름 입력하기" maxlength="30" autocomplete="name" />
+                </div>
+                <p class="field-msg is-error" role="alert" hidden></p>
+              </div>
+
+              <div class="field" data-field="email">
+                <label class="field-label" for="email">이메일</label>
+                <div class="input-box">
+                  <input id="email" type="email" placeholder="이메일 입력하기" autocomplete="email" />
+                  <img class="input-check" src="/assets/icons/check-circle.svg" alt="" />
+                </div>
+                <p class="field-msg is-error" role="alert" hidden></p>
+              </div>
+
+              <div class="field" data-field="password">
+                <label class="field-label" for="password">비밀번호</label>
+                <div class="input-box">
+                  <input id="password" type="password" placeholder="영문, 숫자 포함 8자 이상" maxlength="128" autocomplete="new-password" />
+                  <button type="button" class="eye-btn" aria-label="비밀번호 보기" aria-pressed="false" data-eye="password">
+                    <span class="icon" style="--icon-url: url('/assets/icons/eye.svg')"></span>
+                  </button>
+                </div>
+                <div class="rules" id="rules" hidden>
+                  <span class="rule" data-rule="letter">영문 포함</span>
+                  <span class="rule" data-rule="number">숫자 포함</span>
+                  <span class="rule" data-rule="length">8자 이상</span>
+                </div>
+                <p class="field-msg is-error" role="alert" hidden></p>
+              </div>
+
+              <div class="field" data-field="confirm">
+                <label class="field-label" for="confirm">비밀번호 확인</label>
+                <div class="input-box">
+                  <input id="confirm" type="password" placeholder="비밀번호 한 번 더 입력하기" maxlength="128" autocomplete="new-password" />
+                  <img class="input-check" src="/assets/icons/check-circle.svg" alt="" />
+                  <button type="button" class="eye-btn" aria-label="비밀번호 확인 보기" aria-pressed="false" data-eye="confirm">
+                    <span class="icon" style="--icon-url: url('/assets/icons/eye.svg')"></span>
+                  </button>
+                </div>
+                <p class="field-msg is-error" role="alert" hidden></p>
+              </div>
+            </div>
+
+            <div class="agree">
+              <label>
+                <input type="checkbox" id="agree" />
+                (필수) 이용약관 및 개인정보 처리방침에 동의해요
+              </label>
+              <button type="button" class="agree-view" data-todo="약관">보기</button>
+            </div>
+            <p class="field-msg is-error agree-msg" id="agree-msg" role="alert" hidden></p>
+
+            <button class="btn btn-primary auth-btn signup-submit is-inactive" id="submit" type="submit">
+              가입하고 이메일 인증하기
+              <span class="icon" style="--icon-url: url('/assets/icons/arrow-right.svg')"></span>
+            </button>
+          </form>
+        </section>
+
+        <a class="auth-footer-link" href="/pages/login.html">이미 계정이 있나요?<b>로그인</b></a>
+      </div>
+    </main>
+
+    <script type="module" src="/js/pages/signup.js"></script>
+  </body>
+</html>

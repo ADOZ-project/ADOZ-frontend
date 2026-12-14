@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>수신함 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/team.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/inbox.css" />
+  </head>
+  <body>
+    <div class="app" data-rail="home" data-menu="inbox">
+      <main class="app-main home">
+        <header class="home-head">
+          <div class="head-left">
+            <h1 class="home-title">마감 임박</h1>
+            <div class="due-says" id="due-says" hidden></div>
+          </div>
+          <div id="topbar"></div>
+        </header>
+
+        <div class="inbox-grid">
+          <section class="due-card" id="due-card" aria-label="마감 임박"></section>
+          <section class="check-card" id="check-card" aria-label="제출 체크리스트"></section>
+
+          <section class="inbox-left">
+            <h2 class="home-sub">알림</h2>
+            <div class="noti-card">
+              <div class="noti-bar">
+                <div class="noti-tabs" id="tabs" role="tablist"></div>
+                <button type="button" class="read-all" id="read-all">모두 읽음 처리</button>
+              </div>
+              <div id="noti-list" class="noti-list"></div>
+            </div>
+          </section>
+
+          <div class="inbox-col">
+            <section>
+              <h2 class="home-sub">이번 주 기여도</h2>
+              <div class="side-card" id="contrib-card"></div>
+            </section>
+            <section>
+              <h2 class="home-sub">AI 회의록 요약</h2>
+              <div class="side-card" id="summary-card"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/js/pages/inbox.js"></script>
+  </body>
+</html>

@@ -1,0 +1,61 @@
+# 진행 상황
+
+> 새 대화를 시작하면 이 문서부터 읽기. 기능 하나가 끝날 때마다 갱신.
+> 마지막 갱신: 2026-12-14
+
+## 완료한 기능
+
+| 기능 | Figma | 이슈 | PR |
+| --- | --- | --- | --- |
+| 프로젝트 초기 세팅, 작업 규칙 | - | #1, #3 | #2, #4 |
+| 공통 (api.js, common.js, ui.js, layout.js, common.css) | 11 | #5 | #6 |
+| 로그인·회원가입·오프닝 | 01, 03, 11-02, 오프닝 | #7 | #8 |
+| 팀 시작·초대 링크·팀 입장, 프로젝트 작업실 틀, 초대 모달 | 07, 02, 13 | #9 | #10 |
+| 회의 화면 → AI 분석 → AI 업무 분배기(초안 검토·확정) | 543:142, 09 | #11 | #12 |
+| 작업 보드(칸반), 상태 변경·완료 제출·승인·보완 요청, 진행률 패널 | 13 | #13 | #14 |
+| 할 일 자료 업로드·목록·다운로드 | 13 (Figma 없음) | #15 | #17 |
+| 리포트 생성기 (프로젝트 정보·5각형·막대·표·분석 카드·PDF) | 리포트생성기 | #18 | #19 |
+| 수신함 (마감 임박·알림·기여도·회의록 요약) + 공통 상단바 | 08 | #20 | #21 |
+| 메인 (내 작업·캘린더·최근 완료·팀 활동) | 543:775 | #22 | #23 |
+| 팀 관리 (이름·마감일, 팀장 위임, 내보내기, 나가기) | Figma 없음 | #24 | #25 |
+
+## 진행 중
+- **다음 할 일: Vercel 배포.** dev → main 릴리스 PR을 만들고, main 머지는 사용자 허락을 받은 뒤 진행 (Vercel 프로젝트 연결은 사용자가 함: Production Branch=main, Build/Output 비움). 배포된 프론트 주소는 구글 OAuth '승인된 JavaScript 원본'과 하준 CORS 허용에 필요
+- `js/config.js`의 `API_BASE_URL`은 아직 `http://localhost:8000` → 백엔드 배포 주소를 받으면 교체하고 다시 main에 배포
+- 지금까지 PR은 모두 목 API로만 확인함. 백엔드 주소를 받으면 업로드·PDF·알림·팀 관리 실서버 테스트 (안 되면 fix 브랜치)
+- 자료 업로드(#17)는 dev에 머지됨. 서버 배포 주소를 받으면 업로드·PDF 실서버 테스트 필요 (안 되면 fix 브랜치)
+- 회의 화면 아이콘 4개(door, mic, pause, person-add)는 Figma 내보내기본으로 교체됨
+
+## 남은 작업 (CLAUDE.md 우선순위 순)
+1. 배포 (위 '진행 중' 참고)
+2. 마이페이지 (스크린샷 있음), Q&A (10-01~05 있음), AI 비서·챗봇 (스크린샷 있음) — API 없음 → BACKEND_REQUESTS (표시 '여기서부터 추가' 아래에 추가)
+3. 구글 로그인: 클라이언트 ID는 아직 없음 (하준과 협의 중)
+
+## Figma 페이지별 화면과 API
+
+| Figma | 화면 | 파일 | 쓰는 API |
+| --- | --- | --- | --- |
+| 오프닝 543:1355 | 첫 화면 → 로그인/메인 | `index.html` | - (토큰 유무) |
+| 01 로그인 669:153 | 로그인, 비밀번호 찾기 | `login.html` | `POST /auth/login`, `GET /me` (재설정 API 없음) |
+| 02 팀 초대 링크 669:366 | 초대 링크 (로그인 전/후·만료·꽉 참) | `invite.html` | `POST /teams/join` (미리보기 API 없음) |
+| 03 회원가입 669:479 | 회원가입 | `signup.html` | `POST /auth/register` |
+| 04 이메일 인증 669:1117 | 인증 코드 | - | 없음 (건너뜀) |
+| 05 구글·애플 가입 669:1375 | 간편 가입 | - | 없음 ("준비 중") |
+| 06 나만의 캐릭터 669:1503 | 캐릭터 고르기 | - | 없음 (user_id로 자동 배정) |
+| 07 팀 합류 669:2835 | 팀 시작하기·입장 완료 | `team-start.html`, `team-joined.html` | `POST /teams`, `POST /teams/join`, `GET /teams` |
+| 08 수신함 669:2916 | 알림 목록 | `inbox.html` | `GET /me/notifications`, `POST /me/notifications/read` |
+| 09 AI 업무 분배기 669:3986 | 초안 검토·룰렛·확정 | `distributor.html` | `GET /teams/{id}/meetings`, `GET /meetings/{id}`, `PATCH·POST·DELETE /tasks`, `POST /meetings/{id}/confirm` |
+| 10 팀플 전용 Q&A 669:5551 | Q&A | - | 없음 |
+| 11 공통 669:6397 | 로딩·확인 모달·토스트 | `js/ui.js` | - |
+| 12 마이페이지 682:191 | 내 정보 | (예정) | `GET /me` (수정 API 없음) |
+| 13 프로젝트 관리 682:427 | 작업실·작업 보드·초대 모달·리포트 생성기 | `project.html` | `GET /teams/{id}`, `GET /teams/{id}/tasks`, `POST /teams/{id}/tasks`, `PATCH /tasks/{id}`, `POST /tasks/{id}/approve·reject`, `GET /teams/{id}/contributions`, (예정) `POST /teams/{id}/report` |
+| 13 메모 탭 682:5521 | 메모·팀 채팅 | - | 없음 |
+| 14 챗봇 대화 682:8760 | 챗봇 | - | 없음 |
+| 회의 543:142 | 회의 대화 입력 → AI 분석 | `meetings.html` | `POST /teams/{id}/meetings` (타임아웃 95초) |
+| 메인 543:775 | 메인 대시보드 | `main.html` | `GET /me/tasks`, `GET /teams`, `GET /teams/{id}/tasks` |
+| 리포트 543:388 | 리포트 생성기 | `report.html` | `GET /teams/{id}/contributions(/history)`, `POST /teams/{id}/report` |
+| AI 비서 543:1361 | (예정) | - | 없음 |
+
+## 테스트 방법 메모
+- 로컬 백엔드(SQLite)를 `uvicorn app.main:app --port 8000`으로 띄우고, 헤드리스 Chrome(CDP) 스크립트로 실제 API 테스트
+- 프론트: `python -m http.server 5500` 또는 Live Server(5500)

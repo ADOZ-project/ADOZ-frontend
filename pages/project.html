@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>프로젝트 작업실 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/team.css" />
+    <link rel="stylesheet" href="/css/project.css" />
+    <link rel="stylesheet" href="/css/board.css" />
+  </head>
+  <body>
+    <div class="app" data-rail="project">
+      <div class="project-wrap">
+        <nav class="crumbs" aria-label="현재 위치">
+          <span class="crumb-root"><span class="icon" style="--icon-url: url('/assets/icons/folder.svg')" aria-hidden="true"></span>프로젝트 작업실</span>
+          <span class="icon crumb-sep" style="--icon-url: url('/assets/icons/chevron-right.svg')" aria-hidden="true"></span>
+          <span class="crumb-current" id="crumb-team"></span>
+        </nav>
+
+        <main class="project-main">
+          <header class="project-head">
+            <div class="project-info">
+              <h1 class="project-title" id="team-name"><span class="bone" style="width: 260px; height: 31px"></span></h1>
+              <div class="project-status" id="team-status"><span class="bone" style="width: 220px; height: 26px"></span></div>
+            </div>
+            <div class="project-actions">
+              <div class="project-people">
+                <div class="avatar-stack" id="avatar-stack"></div>
+                <button type="button" class="pill-btn" id="invite-btn">+ 초대</button>
+                <button type="button" class="pill-btn" id="manage-btn">팀 관리</button>
+              </div>
+              <button type="button" class="report-btn" id="report-btn">
+                <span class="icon" style="--icon-url: url('/assets/icons/award.svg')" aria-hidden="true"></span>최종 기여도 리포트 생성하기
+              </button>
+            </div>
+          </header>
+
+          <!-- 아티의 오늘의 한마디 -->
+          <aside class="coach" id="coach" hidden>
+            <img class="coach-mascot" src="/assets/mascot/A-ti_open.png" alt="" />
+            <div class="coach-text">
+              <span class="coach-label">아티의 오늘의 한마디</span>
+              <p id="coach-msg"></p>
+            </div>
+            <button type="button" class="coach-close" id="coach-close" aria-label="오늘의 한마디 닫기">
+              <span class="icon" style="--icon-url: url('/assets/icons/close.svg')" aria-hidden="true"></span>
+            </button>
+          </aside>
+
+          <div class="workspace">
+            <section class="board-area" aria-labelledby="board-title">
+              <div class="board-bar">
+                <div class="board-heading">
+                  <h2 id="board-title">작업 보드</h2>
+                  <span id="board-count"></span>
+                </div>
+                <div class="board-tools">
+                  <label class="mine-toggle">
+                    <input type="checkbox" id="mine-only" />
+                    <span class="switch" aria-hidden="true"></span>
+                    내 작업만 보기
+                  </label>
+                  <div class="tool-wrap">
+                    <button type="button" class="tool-btn" id="filter-btn" aria-expanded="false" aria-controls="filter-pop">
+                      <span class="icon" style="--icon-url: url('/assets/icons/sliders.svg')" aria-hidden="true"></span>필터<b id="filter-count" hidden></b>
+                    </button>
+                    <div class="filter-pop" id="filter-pop" hidden></div>
+                  </div>
+                  <label class="tool-btn sort-btn">
+                    <span class="icon" style="--icon-url: url('/assets/icons/chevron-down.svg')" aria-hidden="true"></span>
+                    <span id="sort-label">마감일순</span>
+                    <select id="sort" aria-label="정렬">
+                      <option value="due">마감일순</option>
+                      <option value="diff">난이도순</option>
+                      <option value="new">최근 추가순</option>
+                    </select>
+                  </label>
+                  <button type="button" class="add-btn" id="add-btn">
+                    <span class="icon" style="--icon-url: url('/assets/icons/plus.svg')" aria-hidden="true"></span>새 작업 추가
+                  </button>
+                </div>
+              </div>
+              <div class="board" id="board"></div>
+              <footer class="board-foot">
+                <span><span class="icon" style="--icon-url: url('/assets/icons/info.svg')" aria-hidden="true"></span>작은 완료가 모여, 우리 팀의 큰 성과가 돼요.</span>
+                <span id="updated-at"></span>
+              </footer>
+            </section>
+
+            <aside class="live-panel" aria-label="프로젝트 현황">
+              <section class="live-card progress-card">
+                <div class="live-head">
+                  <h3>프로젝트 전체 진행률</h3>
+                  <button type="button" class="live-refresh" id="refresh-btn" aria-label="새로고침">
+                    <span class="icon" style="--icon-url: url('/assets/icons/refresh.svg')" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <div class="progress-num"><strong id="progress-pct">0%</strong><span>목표까지 차근차근!</span></div>
+                <div class="progress-track"><i id="progress-bar"></i></div>
+                <p class="progress-cap" id="progress-cap"></p>
+                <h3 class="live-sub">실시간 팀 기여도</h3>
+                <ul class="contrib-list" id="contrib-list"></ul>
+              </section>
+
+              <section class="live-card comment-card">
+                <div class="live-head">
+                  <h3>팀 퀵 피드백 &amp; 코멘트</h3>
+                </div>
+                <span class="comment-date" id="comment-date"></span>
+                <p class="comment-empty">아직 남긴 코멘트가 없어요.<br />코멘트 기능은 곧 열려요!</p>
+                <form class="comment-input" id="comment-form">
+                  <input type="text" placeholder="코멘트 남기기" aria-label="코멘트 남기기" maxlength="200" />
+                  <button type="submit" aria-label="보내기">
+                    <span class="icon" style="--icon-url: url('/assets/icons/arrow-up.svg')" aria-hidden="true"></span>
+                  </button>
+                </form>
+              </section>
+            </aside>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script type="module" src="/js/pages/project.js"></script>
+  </body>
+</html>

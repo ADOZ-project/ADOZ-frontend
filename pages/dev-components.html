@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>공통 컴포넌트 미리보기 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <style>
+      /* 이 페이지는 개발용 미리보기 (Figma 11 공통) */
+      .preview-grid {
+        display: grid;
+        grid-template-columns: 816fr 678fr;
+        gap: 20px;
+        max-width: 1514px;
+      }
+      .preview-card {
+        padding: 22px 20px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .col {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .demo-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 24px 0 12px;
+      }
+      .demo-buttons .btn {
+        height: 40px;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app" data-rail="home" data-menu="inbox">
+      <main class="app-main">
+        <div class="row" style="justify-content: space-between; margin-bottom: 34px">
+          <span class="bone" style="width: 120px; height: 24px"></span>
+          <span class="bone" style="width: 600px; height: 45px; border-radius: 22px"></span>
+        </div>
+
+        <div class="preview-grid">
+          <section class="card preview-card row" style="justify-content: space-between">
+            <div class="col">
+              <span class="bone" style="width: 180px; height: 18px"></span>
+              <span class="bone" style="width: 240px; height: 14px"></span>
+            </div>
+            <span class="bone" style="width: 370px; height: 76px; border-radius: 14px"></span>
+          </section>
+          <section class="card preview-card col">
+            <span class="bone" style="width: 110px; height: 16px"></span>
+            <span class="bone" style="width: 60%; height: 12px"></span>
+            <span class="bone" style="width: 60%; height: 12px"></span>
+          </section>
+        </div>
+
+        <div class="demo-buttons">
+          <button class="btn btn-primary" data-demo="success">토스트: 성공</button>
+          <button class="btn btn-primary" data-demo="error">토스트: 실패</button>
+          <button class="btn btn-primary" data-demo="info">토스트: 안내</button>
+          <button class="btn btn-primary" data-demo="undo">토스트: 되돌리기</button>
+          <button class="btn btn-gray" data-demo="modal">확인 모달: 기본</button>
+          <button class="btn btn-danger" data-demo="modal-danger">확인 모달: 위험</button>
+        </div>
+        <p id="result" style="font-size: 14px; color: var(--text-muted)"></p>
+      </main>
+    </div>
+
+    <script type="module">
+      import { mountLayout } from "/js/layout.js";
+      import { toast, confirmModal } from "/js/ui.js";
+
+      mountLayout();
+
+      const result = document.getElementById("result");
+      const demos = {
+        success: () => toast.success("저장했어요"),
+        error: () => toast.error("저장하지 못했어요. 다시 시도해 주세요", { action: "다시 시도", onAction: () => toast.success("저장했어요") }),
+        info: () => toast.info("팀원 2명이 아직 동의하지 않았어요"),
+        undo: () => toast("알림 3개를 읽음 처리했어요", { type: "plain", action: "되돌리기" }),
+        modal: async () => {
+          const ok = await confirmModal({
+            title: "캐릭터를 나중에 꾸밀까요?",
+            description: "기본 캐릭터 아티로 먼저 시작해요.\n설정에서 언제든 바꿀 수 있어요.",
+            confirmText: "나중에 꾸밀게요",
+          });
+          result.textContent = `결과: ${ok}`;
+        },
+        "modal-danger": async () => {
+          const ok = await confirmModal({
+            title: "작성 중인 내용이 사라져요",
+            description: "지금 나가면 입력한 정보가 저장되지 않아요.\n정말 나갈까요?",
+            confirmText: "나가기",
+            danger: true,
+          });
+          result.textContent = `결과: ${ok}`;
+        },
+      };
+      document.querySelectorAll("[data-demo]").forEach((b) => b.addEventListener("click", () => demos[b.dataset.demo]()));
+
+      // ?demo=success,error,info,undo 처럼 주소로 바로 띄우기 (캡처용)
+      const auto = new URLSearchParams(location.search).get("demo");
+      auto?.split(",").forEach((k) => demos[k]?.());
+    </script>
+  </body>
+</html>

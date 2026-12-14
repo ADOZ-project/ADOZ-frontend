@@ -1,0 +1,486 @@
+/* ADOZ 공통 스타일 — 값은 Figma(11 공통, 메인) 기준 */
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
+@import url("https://cdn.jsdelivr.net/gh/sun-typeface/SUITE@2/fonts/static/woff2/SUITE.css");
+
+:root {
+  /* 브랜드 */
+  --primary: #458cff;
+  --primary-light: #7fb0ff;
+  --primary-bg: #f7f9fa;
+  --danger: #f04452;
+  --deadline: #ff565f;
+  --success: #20b26b;
+
+  /* 글자 */
+  --text-strong: #393939;
+  --text: #4e535e;
+  --text-sub: #5b5d62;
+  --text-muted: #8a929a;
+  --text-weak: #9ea6ae;
+  --text-disabled: #b1bcc6;
+  --icon: #7f8fa3;
+
+  /* 배경·선 */
+  --bg: #f7f9fa;
+  --surface: #ffffff;
+  --border: #dbe5eb;
+  --btn-gray: #eef1f4;
+  --dim: rgba(29, 36, 48, 0.45);
+  --toast-bg: #393939;
+  --skeleton-1: #eceff3;
+  --skeleton-2: #f5f7f9;
+
+  /* 모양 */
+  --radius-card: 20px;
+  --radius-btn: 12px;
+  --radius-menu: 8px;
+  --shadow-card: 0 4px 16px rgba(26, 38, 64, 0.06);
+  --shadow-modal: 0 20px 60px rgba(0, 0, 0, 0.18);
+  --shadow-toast: 0 6px 20px rgba(0, 0, 0, 0.12);
+
+  /* 레이아웃 */
+  --rail-w: 80px;
+  --menu-w: 226px;
+
+  --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --font-suite: "SUITE", var(--font);
+}
+
+/* ---------- 리셋 ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: var(--font);
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, p, ul, ol {
+  margin: 0;
+  padding: 0;
+}
+ul, ol {
+  list-style: none;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+}
+img {
+  display: block;
+  max-width: 100%;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- 아이콘 (SVG를 마스크로 써서 색을 CSS로 바꿈) ---------- */
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: currentColor;
+  -webkit-mask: var(--icon-url) center / contain no-repeat;
+  mask: var(--icon-url) center / contain no-repeat;
+}
+
+/* ---------- 버튼 ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 47px;
+  padding: 0 20px;
+  border-radius: var(--radius-btn);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 19px;
+  transition: filter 0.15s, background-color 0.15s;
+}
+.btn:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+.btn:focus-visible,
+.rail-link:focus-visible,
+.side-link:focus-visible {
+  outline: 2px solid var(--primary-light);
+  outline-offset: 2px;
+}
+.modal:focus {
+  outline: none;
+}
+.btn:disabled {
+  cursor: default;
+  background: var(--btn-gray);
+  color: var(--text-disabled);
+}
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+}
+.btn-gray {
+  background: var(--btn-gray);
+  color: var(--text-sub);
+}
+.btn-danger {
+  background: var(--danger);
+  color: #fff;
+}
+.btn-block {
+  width: 100%;
+}
+
+/* ---------- 카드 ---------- */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+.section-title {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--text);
+}
+
+/* ---------- 레이아웃: 아이콘 바(80) + 메뉴(226) + 본문 ---------- */
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+.app-main {
+  flex: 1;
+  min-width: 0;
+  padding: 35px 50px 60px;
+}
+
+.rail {
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: var(--rail-w);
+  height: 100vh;
+  padding: 23px 0 29px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+}
+.rail-toggle {
+  width: 44px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  color: var(--icon);
+}
+.rail-toggle .icon {
+  width: 20px;
+  height: 16px;
+}
+.rail-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  margin-top: 59px;
+}
+.rail-link {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--icon);
+  transition: background-color 0.15s, color 0.15s;
+}
+.rail-link:hover {
+  background: var(--bg);
+}
+.rail-link.is-active {
+  background: var(--primary);
+  color: #fff;
+}
+.rail-link .icon {
+  width: 20px;
+  height: 20px;
+}
+.rail-help {
+  margin-top: auto;
+  width: 22px;
+  height: 22px;
+  color: var(--icon);
+}
+.rail-help .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.side-menu {
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
+  width: var(--menu-w);
+  height: 100vh;
+  padding: 47px 14px 24px;
+  background: var(--surface);
+  overflow-y: auto;
+}
+.side-menu.is-hidden {
+  display: none;
+}
+.side-logo {
+  display: block;
+  width: 114px;
+  height: 24px;
+  margin: 0 0 43px 42px;
+}
+.side-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.side-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 199px;
+  height: 40px;
+  padding: 12px;
+  border-radius: var(--radius-menu);
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--text-strong);
+}
+.side-link:hover {
+  background: var(--bg);
+}
+.side-link.is-active {
+  background: var(--bg);
+  color: var(--primary);
+  font-weight: 600;
+}
+.side-link .icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* ---------- 11-01 불러오는 중 (스켈레톤) ---------- */
+.bone {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--skeleton-1) 0%, var(--skeleton-2) 50%, var(--skeleton-1) 100%);
+  background-size: 200% 100%;
+  animation: bone-shine 1.4s ease-in-out infinite;
+}
+@keyframes bone-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* ---------- 11-03 토스트 ---------- */
+.toast-stack {
+  position: fixed;
+  left: 50%;
+  top: 32px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 13px 20px 13px 18px;
+  border-radius: 100px;
+  background: var(--toast-bg);
+  box-shadow: var(--shadow-toast);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 18px;
+  pointer-events: auto;
+  animation: toast-in 0.2s ease-out;
+}
+.toast.is-leaving {
+  animation: toast-out 0.2s ease-in forwards;
+}
+.toast-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.toast-action {
+  font-weight: 600;
+  color: var(--primary-light);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* ---------- 11-02 확인 모달 ---------- */
+.modal-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  background: var(--dim);
+  animation: fade-in 0.15s ease-out;
+}
+.modal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 420px;
+  max-width: calc(100vw - 40px);
+  padding: 30px 28px 24px;
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow-modal);
+}
+.modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--text-strong);
+}
+.modal-desc {
+  font-size: 15px;
+  line-height: 23px;
+  color: var(--text-sub);
+  white-space: pre-line;
+}
+.modal-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.modal-buttons .btn {
+  flex: 1;
+  padding: 0;
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- 입력 모달 (할 일 추가·수정 등, Figma에 없음 → 11-02 모달 스타일) ---------- */
+.edit-modal {
+  width: 460px;
+  gap: 14px;
+}
+.edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+.edit-field input,
+.edit-field select {
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #e1e7ee;
+  border-radius: 10px;
+  background: #f5f7f9;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text-strong);
+  outline: none;
+}
+.edit-field input:focus,
+.edit-field select:focus {
+  border-color: var(--primary);
+  background: #fff;
+}
+.edit-field.is-error input {
+  border-color: var(--danger);
+}
+.diff-group {
+  display: flex;
+  gap: 8px;
+}
+.diff-group label {
+  flex: 1;
+}
+.diff-group input {
+  position: absolute;
+  opacity: 0;
+}
+.diff-group span {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  border: 1px solid #e1e7ee;
+  border-radius: 10px;
+  background: #f5f7f9;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-sub);
+  cursor: pointer;
+}
+.diff-group input:checked + span {
+  border-color: var(--primary);
+  background: #eaf2ff;
+  color: var(--primary);
+}
+.diff-group input:focus-visible + span {
+  outline: 2px solid var(--primary-light);
+}
+.edit-hint {
+  font-size: 12px;
+  font-weight: 400;
+  color: #7f8fa3;
+}
+.edit-delete {
+  margin-right: auto;
+  color: var(--danger);
+  font-size: 14px;
+  font-weight: 600;
+}

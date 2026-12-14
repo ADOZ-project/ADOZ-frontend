@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>팀 입장 완료 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/auth.css" />
+    <link rel="stylesheet" href="/css/team.css" />
+  </head>
+  <body>
+    <main class="auth-page">
+      <a href="/pages/main.html" aria-label="ADOZ 메인으로"><img class="auth-logo" src="/assets/images/logo.svg" alt="ADOZ" /></a>
+
+      <div class="auth-outer team-outer">
+        <section class="team-card" aria-live="polite">
+          <div class="joined-team" id="members">
+            <span class="bone" style="width: 360px; height: 108px"></span>
+          </div>
+          <h1 class="team-title" id="title"><span class="bone" style="display: inline-block; width: 320px; height: 28px"></span></h1>
+          <p class="team-desc" id="desc"></p>
+          <a class="btn btn-primary auth-btn" id="go" href="/pages/project.html">팀 대시보드로 가기</a>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/js/pages/team-joined.js"></script>
+  </body>
+</html>

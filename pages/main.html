@@ -1,11 +1,62 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <title>메인 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/team.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/main.css" />
   </head>
   <body>
-    <p>아직 미완성입니다</p>
+    <div class="app" data-rail="home" data-menu="main">
+      <main class="app-main home">
+        <header class="home-head">
+          <div class="greet">
+            <img src="/assets/images/characters/a-mascot.svg" alt="" />
+            <p id="greet-text"><span class="bone" style="width: 240px; height: 18px"></span></p>
+          </div>
+          <div id="topbar"></div>
+        </header>
+
+        <div class="main-grid">
+          <section class="area-work">
+            <h2 class="home-sub">내 작업</h2>
+            <div class="m-card work-card">
+              <div class="work-tabs" id="work-tabs" role="tablist">
+                <button type="button" role="tab" class="is-active" data-range="recent">최근</button>
+                <button type="button" role="tab" data-range="week">이번주</button>
+                <button type="button" role="tab" data-range="next">다음주</button>
+              </div>
+              <div class="work-list" id="work-list"></div>
+            </div>
+          </section>
+
+          <section class="area-cal">
+            <h2 class="home-sub">캘린더</h2>
+            <div class="m-card cal-card" id="calendar"></div>
+          </section>
+
+          <section class="area-day">
+            <div class="m-card day-card" id="day-card"></div>
+          </section>
+
+          <section class="area-done">
+            <h2 class="home-sub">최근 완료</h2>
+            <div class="m-card done-card" id="done-card"></div>
+          </section>
+
+          <section class="area-team">
+            <h2 class="home-sub">팀 활동</h2>
+            <div class="team-cards">
+              <div class="m-card now-card" id="now-card"></div>
+              <div class="m-card feed-card" id="feed-card"></div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/js/pages/main.js"></script>
   </body>
 </html>

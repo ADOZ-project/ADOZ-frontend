@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>팀 시작하기 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/auth.css" />
+    <link rel="stylesheet" href="/css/team.css" />
+  </head>
+  <body>
+    <main class="auth-page">
+      <a href="/pages/main.html" aria-label="ADOZ 메인으로"><img class="auth-logo" src="/assets/images/logo.svg" alt="ADOZ" /></a>
+
+      <div class="start">
+        <span class="start-me" id="me-avatar" aria-hidden="true"></span>
+        <h1 class="start-title">이제 팀을 시작해 볼까요?</h1>
+        <p class="start-sub">새 팀을 만들거나, 받은 초대 코드로 들어갈 수 있어요</p>
+
+        <div class="start-options">
+          <!-- 새 팀 만들기: POST /teams -->
+          <form class="start-option" id="create-form" novalidate>
+            <h2 class="option-title">새 팀 만들기</h2>
+            <p class="option-sub">팀 이름을 정하고 팀원을 초대해요</p>
+            <div class="option-body">
+              <label class="sr-only" for="team-name">팀 이름</label>
+              <div class="input-box team-input" id="name-box">
+                <input id="team-name" name="name" type="text" maxlength="100" placeholder="팀 이름 입력하기" autocomplete="off" />
+              </div>
+              <p class="field-msg" id="name-msg" role="alert"></p>
+            </div>
+            <button type="submit" class="btn btn-primary auth-btn" id="create-btn">팀 만들기</button>
+          </form>
+
+          <!-- 초대 코드로 들어가기: POST /teams/join -->
+          <form class="start-option" id="join-form" novalidate>
+            <h2 class="option-title">초대 코드로 들어가기</h2>
+            <p class="option-sub">팀장에게 받은 6자리 코드를 입력해요</p>
+            <div class="option-body">
+              <div class="code-boxes" id="code-boxes" role="group" aria-label="6자리 초대 코드"></div>
+              <p class="field-msg" id="code-msg" role="alert"></p>
+            </div>
+            <button type="submit" class="btn auth-btn btn-soft" id="join-btn">들어가기</button>
+          </form>
+        </div>
+
+        <a class="start-later" href="/pages/main.html">나중에 할게요 · 혼자 둘러보기</a>
+      </div>
+    </main>
+    <script type="module" src="/js/pages/team-start.js"></script>
+  </body>
+</html>

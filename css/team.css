@@ -1,0 +1,344 @@
+/* 팀 시작·입장·초대 링크 (Figma 07, 02) — auth.css 위에 얹어서 사용 */
+
+/* ---------- 글자 아바타 (캐릭터 API가 없어서 임시) ---------- */
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--av-bg);
+  color: var(--av-fg);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 17px;
+}
+
+/* ---------- 캐릭터 아바타 (Figma avatar/A·D·O·Z) ---------- */
+.char {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--char-bg);
+  overflow: hidden;
+}
+.char img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 보조 버튼 (Figma Button/Secondary: #EEF3F9 + 파란 글자) */
+.btn-soft {
+  background: #eef3f9;
+  color: var(--primary);
+}
+
+/* ---------- 07-02 팀 시작하기 ---------- */
+.start {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 904px;
+  max-width: 100%;
+}
+.start-me .char {
+  width: 72px;
+  height: 72px;
+  border: 3px solid var(--primary);
+}
+.start-me {
+  min-height: 72px;
+}
+.start-title {
+  margin-top: 18px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 33px;
+  color: var(--text-strong);
+}
+.start-sub {
+  margin-top: 8px;
+  font-size: 16px;
+  line-height: 19px;
+  color: #7f8fa3;
+}
+.start-options {
+  display: flex;
+  gap: 24px;
+  width: 100%;
+  margin-top: 40px;
+}
+.start-option {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 32px;
+  border: 1px solid #e6ebf1;
+  border-radius: 24px;
+  background: var(--surface);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+/* 선택한(입력 중인) 쪽은 파란 2px 테두리 */
+.start-option:focus-within {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.option-title {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 24px;
+  color: var(--text-strong);
+}
+.option-sub {
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 17px;
+  color: #7f8fa3;
+}
+.option-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 24px 0;
+}
+.option-body .field-msg:empty {
+  display: none;
+}
+.team-input {
+  height: 49px;
+}
+
+/* 6자리 코드 칸 */
+.code-boxes {
+  display: flex;
+  gap: 8px;
+}
+.code-box {
+  flex: 1;
+  min-width: 0;
+  max-width: 56px;
+  height: 50px;
+  border: 1px solid #e1e7ee;
+  border-radius: 10px;
+  background: #f5f7f9;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-strong);
+  text-transform: uppercase;
+  outline: none;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.code-box:focus {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 0.5px var(--primary);
+  background: var(--surface);
+}
+.code-boxes.is-error .code-box {
+  border-color: var(--danger);
+  background: #fff7f8;
+}
+.start-later {
+  margin-top: 28px;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #99a2ac;
+}
+.start-later:hover {
+  color: var(--text-sub);
+}
+
+/* ---------- 07-01 팀 입장 완료 / 02 초대 링크 (공통 카드) ---------- */
+.team-outer {
+  width: 596px;
+  padding: 15px 18px 22px;
+}
+.team-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 40px 42px 42px;
+  border-radius: 26px;
+  background: var(--surface);
+  text-align: center;
+}
+.team-title {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 36px;
+  color: var(--text-strong);
+  white-space: pre-line;
+  word-break: keep-all;
+}
+.team-desc {
+  margin-top: 8px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--text-sub);
+  white-space: pre-line;
+  word-break: keep-all;
+}
+.team-card .auth-btn {
+  margin-top: 28px;
+}
+.team-card .auth-btn + .auth-btn {
+  margin-top: 10px;
+}
+
+/* 07-01 팀원 줄 */
+.joined-team {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.joined-member {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 84px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  color: #7f8fa3;
+}
+.joined-member .char {
+  width: 84px;
+  height: 84px;
+  border: 3px solid #fff;
+}
+.joined-member.is-me {
+  font-weight: 600;
+  color: var(--primary);
+}
+.joined-member.is-me .char {
+  border-color: var(--primary);
+}
+/* 축하 색종이 (Figma confetti) */
+.confetti {
+  position: absolute;
+  inset: -18px -28px 0;
+  pointer-events: none;
+}
+.confetti i {
+  position: absolute;
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.confetti i.bar {
+  width: 11px;
+  height: 5px;
+  border-radius: 3px;
+}
+
+/* 02 초대 링크 */
+.invite-avatars {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+.invite-avatars .char,
+.invite-avatars .avatar-unknown {
+  width: 64px;
+  height: 64px;
+  margin: 0 -8px;
+  border: 3px solid #fff;
+}
+.invite-avatars .avatar-unknown {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f3f6f9;
+  color: #b0b8c1;
+  font-size: 22px;
+  font-weight: 700;
+}
+.chips {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.chip {
+  padding: 6px 12px;
+  border-radius: 100px;
+  background: #f3f6f9;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--text-sub);
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 26px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f5f7f9;
+  text-align: left;
+}
+.account .char {
+  width: 40px;
+  height: 40px;
+}
+.account-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.account-name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--text-strong);
+}
+.account-email {
+  font-size: 13px;
+  line-height: 16px;
+  color: #7f8fa3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.account-switch {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--primary);
+}
+.hint {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 16px;
+  color: #99a2ac;
+}
+.account + .hint + .auth-btn {
+  margin-top: 22px;
+}
+/* 02-03 만료: 캐릭터만 크게 */
+.invite-icon {
+  width: 86px;
+  height: 90px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 760px) {
+  .start-options {
+    flex-direction: column;
+  }
+}
