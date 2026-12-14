@@ -72,7 +72,7 @@
 .avatar.avatar-24 { width: 24px; height: 24px; border: 1px solid var(--av-line, transparent); font-size: 9px; font-weight: 600; }
 .card-due { font-size: 12px; color: #9296a5; white-space: nowrap; }
 .due-chip { padding: 3px 12px; border: 1px solid rgba(255, 37, 37, 0.5); border-radius: 19px; background: #fff0ef; font-size: 12px; line-height: 19px; color: #ff3d33; white-space: nowrap; }
-.card-foot { padding-top: 10px; border-top: 1px solid #f0f1f5; }
+.card-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 10px; border-top: 1px solid #f0f1f5; }
 .card-points { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; color: var(--st); }
 .card-points .icon { width: 13px; height: 13px; }
 .feedback-btn { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; height: 31px; padding: 0 12px; border: 1px solid #e5e7ed; border-radius: 35px; background: #fff; font-size: 10.4px; font-weight: 700; color: #4e535e; }
@@ -171,3 +171,6 @@
 .member-tools { display: flex; gap: 12px; flex: none; }
 .member-tools .task-edit-btn { font-size: 12px; }
 .manage-leave { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 16px; border-top: 1px solid #f0f1f5; }
+
+.card-comments { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: #9b9faa; }
+.card-comments .icon { width: 12px; height: 12px; }

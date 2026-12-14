@@ -55,7 +55,7 @@ const AXES = [
   { label: "작업 완수율", value: (s) => (s.tasks_assigned ? (s.tasks_done / s.tasks_assigned) * 100 : 0) },
   { label: "자료 기여도", value: (s) => (s.upload_share ?? 0) * 100 },
   { label: "마감 준수율", value: (s) => (s.on_time_rate ?? 0) * 100 },
-  { label: "피드백 기여도", value: () => 0 }, // API에 없음 → BACKEND_REQUESTS
+  { label: "피드백 기여도", value: (s) => (s.feedback_share ?? 0) * 100 },
 ];
 
 function renderRadar() {
@@ -144,7 +144,7 @@ function renderTable() {
 }
 
 // ---------- 분석 카드 ----------
-// AI 코멘트 API가 없어서 기여도 수치로 문장을 만든다 (BACKEND_REQUESTS.md)
+// 서버의 AI 평가 코멘트(Score.ai_comment)를 쓰고, 없을 때만 기여도 수치로 문장을 만든다
 function cardLines(s, rank) {
   const late = s.on_time_rate === null || s.on_time_rate === undefined ? null : pct(s.on_time_rate);
   return [
@@ -173,7 +173,7 @@ function renderCards() {
               <div class="an-tags">${tags.map((x) => `<span>${escapeHtml(x)}</span>`).join("")}</div>
               <h3 class="an-name">${escapeHtml(s.name)}<small>${leaderIds.has(s.user_id) ? "팀장" : "팀원"}</small></h3>
               <p class="an-label">기여도 분석</p>
-              <p class="an-text">${cardLines(s, rank).map((l) => `<span>${escapeHtml(l)}</span>`).join("")}</p>
+              <p class="an-text">${(s.ai_comment ? [s.ai_comment] : cardLines(s, rank)).map((l) => `<span>${escapeHtml(l)}</span>`).join("")}</p>
             </div>
           </article>`;
         })
@@ -198,6 +198,7 @@ function renderSkeleton() {
   $("radar").innerHTML = `<div style="margin:auto">${bone(220, 180, 20)}</div>`;
   $("bars").innerHTML = bone("100%", 190, 12);
   $("table").innerHTML = `<div style="padding:16px">${bone("100%", 170, 12)}</div>`;
+  $("cards").innerHTML = `<p class="cards-empty">AI가 기여도를 분석하고 있어요. 처음에는 몇 초 걸릴 수 있어요...</p>`;
   $("cards").innerHTML = Array.from({ length: 3 }, () => bone("100%", 167, 14)).join("");
 }
 
@@ -266,9 +267,9 @@ async function init() {
       api.get(`/teams/${current.id}`),
       api.get(`/teams/${current.id}/contributions`),
       api.get(`/teams/${current.id}/tasks`).catch(() => []),
-      api.get(`/teams/${current.id}/contributions/history`).catch(() => []), // 시작일 계산용 (없어도 됨)
+      api.get(`/teams/${current.id}/contributions/history`).catch(() => []), // 시작일은 team.created_at, 이력은 없어도 됨
     ]);
-    Object.assign(state, { team, scores, tasks, firstAt: hist[0]?.at ?? null });
+    Object.assign(state, { team, scores, tasks, firstAt: team.created_at ?? hist[0]?.at ?? null });
     renderAll();
   } catch (err) {
     document.querySelector(".report-grid").innerHTML = `<div class="report-empty"><strong>리포트를 불러오지 못했어요</strong>${escapeHtml(err.message)}</div>`;

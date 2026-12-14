@@ -29,7 +29,8 @@
 | 초대 (미리보기·검색 초대·받은 초대) | 02, 13 | #54 | #55 |
 | 회의 미리보기 + 배분 동의 | 09-05, 회의 | #57 | #58 |
 | 팀 코멘트 | 프로젝트 화면 | #59 | #60 |
-| 교과목·역할 설명·초대 코드 재발급 | 팀 관리, 13, 리포트 | #62 | (이번 PR) |
+| 교과목·역할 설명·초대 코드 재발급 | 팀 관리, 13, 리포트 | #62 | #63 |
+| 새 필드로 임시값 교체 | 리포트, 09, 보드 카드 | #64 | (이번 PR) |
 
 ## 배포
 - **프론트 주소: https://adoz-frontend-iota.vercel.app** (`adoz-frontend.vercel.app`은 다른 사람이 써서 `-iota`가 붙음)
@@ -49,7 +50,7 @@
   6. 회의 실시간 미리보기 `POST /meetings/preview`, 배분 동의 `POST /meetings/{id}/agree` — 회의 화면, 09-05
   7. ✅ 팀 코멘트 `GET·POST /teams/{id}/comments` (프로젝트 화면 코멘트 카드, #59) — 작업 보드 코멘트
   8. 팀원 역할 설명 `PATCH /teams/{id}/members/{uid}`, 초대 코드 재발급, 팀 교과목(`PATCH /teams`)
-  9. `Team`·`Task`·`Score` 새 필드 확인 (API.md 3장) → 리포트 교과목 등 임시값 교체
+  9. ✅ `Team`·`Task`·`Score` 새 필드 반영: 리포트 피드백 축(`feedback_share`)·AI 코멘트(`ai_comment`)·진행 기간 시작(`created_at`), 분배기 `reroll_used`(한 요청 전송), 카드 `comment_count` (#64)
 - 마이페이지의 학교·소개·협업 스타일 등은 여전히 API 없음 (`PATCH /me`는 캐릭터만)
 
 ## 진행 중

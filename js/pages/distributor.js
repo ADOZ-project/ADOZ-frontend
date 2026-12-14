@@ -37,15 +37,7 @@ const state = {
   sig: "", // 배분 내용이 바뀌면 동의가 초기화되므로 비교용
 };
 
-// 할 일마다 다시 돌리기 1번 (새로고침해도 유지)
-const rerollKey = () => `adoz_reroll_${state.meeting?.id}`;
-const rerollUsed = () => new Set(JSON.parse(sessionStorage.getItem(rerollKey()) || "[]"));
-const markReroll = (taskId) => {
-  const used = rerollUsed();
-  used.add(taskId);
-  sessionStorage.setItem(rerollKey(), JSON.stringify([...used]));
-};
-
+// 할 일마다 다시 돌리기 1번 (서버 Task.reroll_used, 다른 기기에서도 유지)
 const members = () => state.team?.members ?? [];
 const isDraft = () => state.meeting && !state.meeting.confirmed;
 const drafts = () => state.tasks.filter((t) => t.status === "DRAFT");
@@ -340,8 +332,9 @@ function render() {
 }
 
 // ---------- 배정 ----------
-async function assign(task, memberId) {
-  const updated = await api.patch(`/tasks/${task.id}`, { assignee_id: memberId });
+async function assign(task, memberId, reroll = false) {
+  // 다시 돌린 결과는 reroll: true와 새 담당자를 한 요청으로 보냄
+  const updated = await api.patch(`/tasks/${task.id}`, reroll ? { reroll: true, assignee_id: memberId } : { assignee_id: memberId });
   Object.assign(task, updated);
   state.missing.delete(task.id);
 }
@@ -386,7 +379,7 @@ function spin(isReroll = false) {
 function showResult(task, member, isReroll) {
   const before = pointsBy().get(member.user_id);
   const after = before + pointsOf(task);
-  const canReroll = !isReroll && !rerollUsed().has(task.id);
+  const canReroll = !isReroll && !task.reroll_used;
   const remainAfter = unassigned().length - 1;
 
   const dim = document.createElement("div");
@@ -411,7 +404,7 @@ function showResult(task, member, isReroll) {
   const accept = async (spinNext) => {
     close();
     try {
-      await assign(task, member.user_id);
+      await assign(task, member.user_id, isReroll);
     } catch (err) {
       toast.error(err.message);
     }
@@ -423,7 +416,6 @@ function showResult(task, member, isReroll) {
   dim.addEventListener("click", (e) => {
     const act = e.target.closest("[data-act]")?.dataset.act;
     if (act === "reroll") {
-      markReroll(task.id);
       close();
       spin(true);
     } else if (act === "next") accept(remainAfter > 0);
@@ -599,7 +591,6 @@ async function confirmAll() {
       minute: "2-digit",
       timeZone: "Asia/Seoul",
     });
-    sessionStorage.removeItem(rerollKey());
     toast.success(`배분이 확정됐어요. 칸반 보드에 할 일 ${m.tasks.length}개를 추가했어요`);
   } catch (err) {
     if (err.status === 409 && err.taskIds.length) {
