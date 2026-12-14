@@ -150,9 +150,11 @@
   border-radius: 50%;
   background: var(--char-bg, #fff4dc);
 }
-.pf-char img {
+.pf-char img,
+.pf-char svg {
   width: 46px;
   height: auto;
+  overflow: visible;
 }
 .pf-cam {
   position: absolute;

@@ -3,6 +3,7 @@
 import { api, requireLogin } from "../api.js";
 import { getUser, refreshMe } from "../session.js";
 import { mountLayout } from "../layout.js";
+import { getLook, mascotSvg, TONES } from "../mascot.js";
 import { escapeHtml } from "../common.js";
 import { toast } from "../ui.js";
 import { avatarHtml, characterOf } from "../team.js";
@@ -77,7 +78,12 @@ function renderAccount() {
     <div><strong>${escapeHtml(me.name)}</strong><small>개인 계정</small></div>`;
   const ch = characterOf(me.id);
   $("pf-char").style.setProperty("--char-bg", ch.bg);
-  $("pf-char").innerHTML = `<img src="/assets/images/characters/${ch.key}-mascot.svg" alt="" />`;
+  // 06에서 꾸민 표정·색이 있으면 그 모양으로 (이 기기에만 저장)
+  const look = getLook(me.id);
+  $("pf-char").style.setProperty("--char-bg", look ? TONES[look.color].bg : ch.bg);
+  $("pf-char").innerHTML = look
+    ? mascotSvg({ body: ch.key, face: look.face, color: look.color })
+    : `<img src="/assets/images/characters/${ch.key}-mascot.svg" alt="" />`;
   $("pf-name").textContent = me.name;
   $("pf-mail").textContent = me.email;
   $("f-name").value = me.name;
@@ -209,7 +215,7 @@ form.addEventListener("input", (e) => {
 });
 
 $("f-name").addEventListener("click", () => toast.info("이름 변경은 아직 준비 중이에요"));
-$("pf-cam").addEventListener("click", () => toast.info("캐릭터 바꾸기는 아직 준비 중이에요"));
+$("pf-cam").addEventListener("click", () => (location.href = "/pages/character.html?back=mypage"));
 
 $("tools").addEventListener("click", (e) => {
   const t = e.target.closest("[data-tool]");

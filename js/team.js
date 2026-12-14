@@ -2,6 +2,7 @@
 import { escapeHtml, todayKst } from "./common.js";
 import { PAGES, SITE_URL } from "./config.js";
 import { api } from "./api.js";
+import { pickedCharacter } from "./characters.js";
 
 // 캐릭터 API가 없어서 이름 글자 아바타로 표시 (Figma 13 상단 아바타 색)
 const AVATAR_COLORS = [
@@ -30,7 +31,7 @@ export function avatarHtml(m, cls = "") {
             title="${escapeHtml(m.name)}" aria-hidden="true">${escapeHtml(initialOf(m.name))}</span>`;
 }
 
-// 캐릭터 (Figma avatar/A·D·O·Z). 캐릭터 고르기(06) API가 없어서 user_id로 자동 배정
+// 캐릭터 (Figma avatar/A·D·O·Z). 고른 캐릭터(서버 character)가 있으면 그것, null이면 user_id로 자동 배정
 // color: 룰렛 조각·포인트 막대 색 (Figma 09)
 const CHARACTERS = [
   { key: "a", bg: "#FFE9EE", color: "#FF5E7C" },
@@ -38,7 +39,8 @@ const CHARACTERS = [
   { key: "o", bg: "#F1E9FF", color: "#975CFF" },
   { key: "z", bg: "#E5F0FF", color: "#3795FF" },
 ];
-export const characterOf = (userId) => CHARACTERS[Math.abs(Number(userId) || 0) % CHARACTERS.length];
+export const characterOf = (userId, forceKey) =>
+  CHARACTERS.find((c) => c.key === (forceKey ?? pickedCharacter(userId))) ?? CHARACTERS[Math.abs(Number(userId) || 0) % CHARACTERS.length];
 export const characterByKey = (key) => CHARACTERS.find((c) => c.key === key) ?? CHARACTERS[0];
 
 // 캐릭터별 그래프·글자 색 (리포트·수신함·메인 공통). chart: 막대·선, text: 카드 글자, bg: 카드 배경

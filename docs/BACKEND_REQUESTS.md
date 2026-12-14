@@ -243,3 +243,19 @@
 
 <!-- 여기서부터 추가 -->
 # ⬇️ 여기서부터 추가 (이 아래는 아직 보내지 않은 요청)
+
+## 요청: 캐릭터 꾸미기 (표정·색상·이름) 저장
+- 필요한 화면: Figma 06 나만의 캐릭터 만들기 (몸통 4종 + 표정 4종 + 색상 4종 + 팀원에게 보이는 이름)
+- 원하는 API: `PATCH /me` 에 필드 추가, `User`·`Team.members[]`·초대 미리보기 `members[]`에도 같이 내려주기
+- 요청 예시:
+```json
+PATCH /me
+{"character": "a", "face": "o", "color": "z", "nickname": "맹제우"}
+```
+- 원하는 응답 예시:
+```json
+{"id": 1, "name": "국다인", "email": "dain@adoz.kr", "character": "a", "face": "o", "color": "z", "nickname": "맹제우", "email_verified": true}
+```
+  - `face`, `color`: `"a"|"d"|"o"|"z"` (기본값 `null` → 몸통과 같음), `nickname`: 1~8자 (`null`이면 `name` 그대로)
+  - 에러: `422` 값이 a/d/o/z가 아님·닉네임 길이
+- 이유: 지금은 `character`(몸통) 하나만 저장돼서, 표정·색·이름은 이 기기에만 저장함. 다른 팀원 화면에는 내가 꾸민 모습이 안 보임

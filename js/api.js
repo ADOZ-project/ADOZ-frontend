@@ -1,5 +1,6 @@
 // fetch 래퍼: 토큰, 타임아웃, 에러 처리 (API.md 1.2, 1.4)
 import { API_BASE_URL, TIMEOUT_DEFAULT_MS, PAGES } from "./config.js";
+import { collectCharacters } from "./characters.js";
 import { filenameFromDisposition, saveBlob } from "./common.js";
 
 const TOKEN_KEY = "adoz_token";
@@ -106,7 +107,9 @@ export async function request(path, opts = {}) {
 
   if (raw) return res;
   if (res.status === 204) return null;
-  return res.json();
+  const json = await res.json();
+  collectCharacters(json); // 서버에 저장된 캐릭터를 아바타에 반영
+  return json;
 }
 
 export const api = {
