@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>이메일 인증 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/auth.css" />
+  </head>
+  <body>
+    <main class="auth-page">
+      <a href="/index.html" aria-label="ADOZ 처음으로"><img class="auth-logo" src="/assets/images/logo.svg" alt="ADOZ" /></a>
+
+      <div class="auth-outer">
+        <section class="auth-card login-card" id="card">
+          <div class="auth-head">
+            <img class="auth-mark" src="/assets/images/logo-mark.svg" alt="" />
+            <h1 class="auth-title">이메일 인증</h1>
+            <p class="auth-sub">메일로 받은 인증번호를 입력해 주세요</p>
+          </div>
+
+          <form class="login-form" id="form" novalidate>
+            <p class="field-msg is-success" id="msg-sent">
+              <img src="/assets/icons/check-circle.svg" alt="" /><span></span>
+            </p>
+            <label class="sr-only" for="code">인증번호</label>
+            <div class="input-box" id="code-box">
+              <input id="code" type="text" inputmode="numeric" maxlength="10" placeholder="인증번호 6자리" autocomplete="one-time-code" required />
+            </div>
+            <p class="field-msg is-error" id="msg" role="alert" hidden>
+              <img src="/assets/icons/error.svg" alt="" /><span></span>
+            </p>
+            <button class="btn btn-primary auth-btn" id="submit" type="submit">인증하기</button>
+          </form>
+
+          <div class="login-links">
+            <button type="button" id="resend">인증번호 다시 받기</button>
+            <span class="sep" aria-hidden="true">|</span>
+            <button type="button" id="later">나중에 하기</button>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="/js/pages/verify-email.js"></script>
+  </body>
+</html>

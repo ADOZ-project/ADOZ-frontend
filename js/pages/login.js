@@ -3,6 +3,7 @@ import { login, loginWithGoogle, isLoggedIn, safeNext } from "../session.js";
 import { mountGoogleButton } from "../google-login.js";
 import { PAGES } from "../config.js";
 import { toast } from "../ui.js";
+import { keepPendingLogin } from "../pending-login.js";
 
 if (isLoggedIn()) location.replace(safeNext());
 
@@ -48,6 +49,13 @@ form.addEventListener("submit", async (e) => {
     location.replace(safeNext());
   } catch (err) {
     setLoading(false);
+    if (err.status === 403) {
+      // 이메일 인증이 필요한 계정 → 인증번호 입력 화면 (API.md 5.1)
+      keepPendingLogin(email.value.trim(), password.value);
+      const next = params.get("next");
+      location.href = `${PAGES.verifyEmail}?email=${encodeURIComponent(email.value.trim())}&send=1${next ? `&next=${encodeURIComponent(next)}` : ""}`;
+      return;
+    }
     if (err.status === 401) {
       showError("이메일 또는 비밀번호가 맞지 않아요");
       password.select();

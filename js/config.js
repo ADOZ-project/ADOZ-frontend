@@ -18,6 +18,7 @@ export const SITE_URL = "https://adoz-frontend-iota.vercel.app";
 
 export const PAGES = {
   login: "/pages/login.html",
+  verifyEmail: "/pages/verify-email.html",
   main: "/pages/main.html",
   teamStart: "/pages/team-start.html",
   teamJoined: "/pages/team-joined.html",
