@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>나만의 캐릭터 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/auth.css" />
+  </head>
+  <body>
+    <main class="auth-page">
+      <a href="/index.html" aria-label="ADOZ 처음으로"><img class="auth-logo" src="/assets/images/logo.svg" alt="ADOZ" /></a>
+
+      <div class="auth-outer char-outer">
+        <section class="auth-card" id="card">
+          <div class="auth-head">
+            <h1 class="auth-title">나만의 캐릭터를 골라 주세요</h1>
+            <p class="auth-sub">팀원들에게 이 캐릭터로 보여요. 나중에 마이페이지에서 바꿀 수 있어요</p>
+          </div>
+
+          <ul class="char-grid" id="grid" role="radiogroup" aria-label="캐릭터"></ul>
+
+          <p class="field-msg is-error" id="msg" role="alert" hidden>
+            <img src="/assets/icons/error.svg" alt="" /><span></span>
+          </p>
+          <button class="btn btn-primary auth-btn" id="save" type="button">이 캐릭터로 시작하기</button>
+          <button class="auth-footer-link" id="skip" type="button">건너뛰기</button>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="/js/pages/character.js"></script>
+  </body>
+</html>

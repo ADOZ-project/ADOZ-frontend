@@ -6,6 +6,10 @@ import { login, safeNext } from "../session.js";
 import { toast } from "../ui.js";
 import { takePendingLogin } from "../pending-login.js";
 
+// 캐릭터 고르기(06) 다음에 ?next= 로 이어 가도록 전달
+const nextParam = new URLSearchParams(location.search).get("next");
+const withNext = (path) => (nextParam ? `${path}?next=${encodeURIComponent(nextParam)}` : path);
+
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const email = params.get("email") || "";
@@ -55,7 +59,7 @@ async function finish() {
   }
   try {
     await login(email, pw);
-    location.replace(safeNext(PAGES.teamStart));
+    location.replace(withNext(PAGES.character));
   } catch (err) {
     toast.error(err.message);
     location.replace(`${PAGES.login}?email=${encodeURIComponent(email)}`);
@@ -107,7 +111,7 @@ $("later").addEventListener("click", async () => {
   if (!pw) return location.replace(PAGES.login);
   try {
     await login(email, pw);
-    location.replace(safeNext(PAGES.teamStart));
+    location.replace(withNext(PAGES.character));
   } catch (err) {
     toast.info(err.status === 403 ? "이메일 인증을 마쳐야 로그인할 수 있어요" : err.message);
   }

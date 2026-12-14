@@ -209,7 +209,7 @@ form.addEventListener("input", (e) => {
 });
 
 $("f-name").addEventListener("click", () => toast.info("이름 변경은 아직 준비 중이에요"));
-$("pf-cam").addEventListener("click", () => toast.info("캐릭터 바꾸기는 아직 준비 중이에요"));
+$("pf-cam").addEventListener("click", () => (location.href = "/pages/character.html?back=mypage"));
 
 $("tools").addEventListener("click", (e) => {
   const t = e.target.closest("[data-tool]");
