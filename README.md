@@ -8,7 +8,7 @@
 ## 🛠 Tech Stack
 - HTML / CSS / JavaScript
 - Design: Figma
-- Deploy: GitHub Pages
+- Deploy: Vercel (`main` 브랜치 자동 배포)
 
 ## 주요 기능 (Frontend)
 
