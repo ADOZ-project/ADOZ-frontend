@@ -1,5 +1,5 @@
 // 할 일 상세·추가·수정 모달 (Figma에 없음 → 11-02 모달 스타일, DESIGN_REQUESTS.md 5·6번)
-import { api } from "./api.js";
+import { api, download } from "./api.js";
 import { escapeHtml, fmtKst, fmtShortDate, daysUntil } from "./common.js";
 import { toast, confirmModal } from "./ui.js";
 import { avatarHtml, DIFFICULTY } from "./team.js";
@@ -97,6 +97,15 @@ export function openTaskDetail(task, ctx) {
         ${task.completed_at ? `<dt>완료 제출</dt><dd>${fmtKst(task.completed_at, { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" })}</dd>` : ""}
       </dl>
       ${note ? `<p class="task-note">${note}</p>` : ""}
+      <section class="task-files" aria-label="자료">
+        <div class="task-files-head">
+          <h3>자료</h3>
+          <button type="button" class="task-edit-btn" data-act="pick-file">${icon("plus")}업로드</button>
+          <input type="file" accept=".txt,.md,.csv,.docx,.pdf" hidden />
+        </div>
+        <ul class="file-list"><li class="file-empty">불러오는 중…</li></ul>
+        <p class="edit-hint">txt · md · csv · docx · pdf, 10MB 이하 (hwp 불가)</p>
+      </section>
       <form class="reject-box" hidden>
         <label class="edit-field">보완할 점 (선택)
           <textarea name="reason" maxlength="200" rows="3" placeholder="예) 예시를 더 추가해 주세요"></textarea>
@@ -115,6 +124,8 @@ export function openTaskDetail(task, ctx) {
     </div>`,
     "task-title",
   );
+
+  setupFiles(box, task, me);
 
   const rejectBox = box.querySelector(".reject-box");
   const actionBar = box.querySelector(".task-actions");
@@ -197,6 +208,77 @@ export function openTaskDetail(task, ctx) {
   rejectBox.addEventListener("submit", (e) => {
     e.preventDefault();
     run(null, async () => done(await reject(task, textarea.value.trim()), "보완 요청을 보냈어요"));
+  });
+}
+
+const UPLOAD_EXT = [".txt", ".md", ".csv", ".docx", ".pdf"];
+const UPLOAD_MAX = 10 * 1024 * 1024;
+
+// 자료 섹션: 목록 조회·업로드·다운로드 (API.md 5.6)
+function setupFiles(box, task, me) {
+  const list = box.querySelector(".file-list");
+  const input = box.querySelector(".task-files input[type=file]");
+  const pickBtn = box.querySelector("[data-act=pick-file]");
+  let uploads = [];
+
+  const render = () => {
+    list.innerHTML = uploads.length
+      ? uploads
+          .map(
+            (u) => `<li class="file-item">
+              ${icon("file-text")}
+              <span class="file-name" title="${escapeHtml(u.filename)}">${escapeHtml(u.filename)}</span>
+              <span class="file-meta">${u.char_count.toLocaleString("ko-KR")}자${u.user_id === me.id ? " · 내가 올림" : ""}</span>
+              <button type="button" class="file-down" data-down="${u.id}" aria-label="${escapeHtml(u.filename)} 다운로드">${icon("download")}</button>
+            </li>`,
+          )
+          .join("")
+      : `<li class="file-empty">아직 올린 자료가 없어요</li>`;
+  };
+
+  api
+    .get(`/tasks/${task.id}/uploads`)
+    .then((r) => {
+      uploads = r;
+      render();
+    })
+    .catch((err) => {
+      list.innerHTML = `<li class="file-empty">${escapeHtml(err.message)}</li>`;
+    });
+
+  pickBtn.addEventListener("click", () => input.click());
+  input.addEventListener("change", async () => {
+    const file = input.files[0];
+    input.value = "";
+    if (!file) return;
+    const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+    if (!UPLOAD_EXT.includes(ext)) return toast.error("txt, md, csv, docx, pdf 파일만 올릴 수 있어요");
+    if (file.size > UPLOAD_MAX) return toast.error("파일은 10MB 이하여야 해요");
+    pickBtn.disabled = true;
+    try {
+      const up = await api.upload(`/tasks/${task.id}/uploads`, file, { timeout: 60000 });
+      uploads.push(up);
+      render();
+      toast.success(up.char_count ? "자료를 올렸어요. 기여도에 반영돼요" : "올렸지만 글자를 읽지 못했어요 (기여도 0)");
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      pickBtn.disabled = false;
+    }
+  });
+
+  list.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-down]");
+    if (!btn) return;
+    const u = uploads.find((x) => x.id === Number(btn.dataset.down));
+    btn.disabled = true;
+    try {
+      await download(`/uploads/${u.id}/file`, { fallbackName: u.filename });
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      btn.disabled = false;
+    }
   });
 }
 
