@@ -30,3 +30,8 @@
 ![만든 아이콘·캐릭터](images/2026-12-14-figma-geometry-icons.png)
 
 화면에 넣은 결과는 PR #9 캡처(07-01, 02-03, 13 초대 모달) 참고.
+
+## 추가 (같은 날, feature/meeting)
+- 회의 화면(543:142) 아이콘을 뽑으려고 `/v1/files/{key}/nodes?geometry=paths`를 다시 부르자 이 API도 `429 Rate limit exceeded`가 남
+- 임시로 일시정지·종료·초대·나가기·마이크·새로고침 아이콘 7개를 같은 크기로 직접 그림 (`assets/icons/mic.svg` 등)
+- 사용자가 Figma에서 직접 SVG로 내보내 주면 같은 파일 이름으로 교체 (`.icon` 마스크라 색은 CSS가 정함)

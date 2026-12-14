@@ -21,6 +21,10 @@ const MENUS = {
     { key: "inbox", label: "수신함", icon: "menu-inbox", href: "/pages/inbox.html" },
     { key: "meeting", label: "회의", icon: "menu-meeting", href: "/pages/meetings.html" },
   ],
+  ai: [
+    { key: "qna", label: "팀플 전용 Q&A", icon: "menu-qna", href: "/pages/qna.html" },
+    { key: "distributor", label: "AI 업무 분배기", icon: "menu-distributor", href: "/pages/distributor.html" },
+  ],
 };
 
 const iconSpan = (name) => `<span class="icon" style="--icon-url:url('${ICON(name)}')" aria-hidden="true"></span>`;

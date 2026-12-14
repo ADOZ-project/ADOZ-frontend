@@ -3,28 +3,13 @@ import { api, requireLogin } from "../api.js";
 import { getUser } from "../session.js";
 import { PAGES } from "../config.js";
 import { escapeHtml, getQuery, daysUntil, fmtShortDate } from "../common.js";
-import { characterHtml, nearestTask, projectUrl, joinNames } from "../team.js";
+import { characterHtml, nearestTask, projectUrl, joinNames, confettiHtml } from "../team.js";
 import { toast } from "../ui.js";
 
 requireLogin();
 const $ = (id) => document.getElementById(id);
 const teamId = Number(getQuery("team"));
 if (!teamId) location.replace(PAGES.teamStart);
-
-// Figma confetti 위치·색
-const CONFETTI = [
-  ["bar", 0, 36, "#FF5E7C", -25],
-  ["", 7, 6, "#458CFF"],
-  ["", 2, 98, "#FFC53D"],
-  ["bar", 90, 4, "#20B26B", -15],
-  ["bar", 98, 42, "#458CFF", 25],
-  ["", 94, 108, "#9D5CFF"],
-];
-const confettiHtml = () =>
-  `<span class="confetti" aria-hidden="true">${CONFETTI.map(
-    ([cls, x, y, color, rot = 0]) =>
-      `<i class="${cls}" style="left:${x}%;top:${y}px;background:${color};transform:rotate(${rot}deg)"></i>`,
-  ).join("")}</span>`;
 
 // 마감 표기: 오늘이면 "오늘", 아니면 "12.20"
 const dueLabel = (date) => (daysUntil(date) === 0 ? "오늘" : daysUntil(date) === 1 ? "내일" : fmtShortDate(date));

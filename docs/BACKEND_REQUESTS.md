@@ -58,3 +58,30 @@
   - `Member.position` (string, 예: "UI/UX 설계") + 수정 API `PATCH /teams/{team_id}/members/{user_id}`
   - `User.character` (`"a" | "d" | "o" | "z"`) + `PATCH /me` `{"character": "a"}`
 - 이유: 지금은 기간에 마감일만("~ 2026.12.17"), 역할 칸에 "팀장/팀원"만 표시. 캐릭터는 user_id로 자동 배정 중
+
+## 요청: 분배 결과에 팀원 동의(09-05)
+- 필요한 화면: Figma 09-05 "모두 동의했어요" — 배분 결과를 팀원마다 동의한 뒤 확정
+- 원하는 API
+  - `POST /meetings/{meeting_id}/agree` → `{"agreed_user_ids": [1, 3], "member_count": 4}`
+  - `GET /meetings/{meeting_id}`에 `agreed_user_ids` 포함
+- 이유: 지금은 동의 단계가 없어서 "배분 확정" 한 번에 `POST /meetings/{id}/confirm`으로 바로 확정 (09-05 건너뜀)
+
+## 요청: 회의록 확정 시각
+- 필요한 화면: Figma 09-06 "12월 13일 오전 9:05에 확정됐어요"
+- 원하는 필드: `Meeting.confirmed_at` (datetime, UTC)
+- 이유: 지금은 확정한 그 자리에서만 시각을 보여주고, 다시 들어오면 "확정된 회의록이에요"로 표시
+
+## 요청: 룰렛 다시 돌리기 횟수 저장
+- 필요한 화면: Figma 09-03·04 "다시 돌리기 (1번 남음)" — 할 일마다 1번
+- 원하는 필드: `Task.reroll_used` (bool) 또는 `PATCH /tasks/{id}`에 `{"reroll": true}` → 두 번째면 `409`
+- 이유: 지금은 브라우저 `sessionStorage`에만 저장해서 다른 기기·다른 팀원은 다시 돌릴 수 있음
+
+## 요청: 음성 기록(STT)·공유 화면
+- 필요한 화면: 홈 > 회의 (Figma 543:142) "음성 기록", "공유 화면 보기", "● REC 00:24:15", 참여자 마이크 상태
+- 원하는 API: `POST /teams/{team_id}/meetings/audio` (음성 파일 → 화자 분리·텍스트) 또는 실시간 STT 웹소켓
+- 이유: 지금은 대화를 "이름: 내용"으로 직접 입력·붙여넣기. 두 버튼은 "준비 중" 토스트, REC 시간은 이 화면을 연 뒤 지난 시간, 마이크는 발언 여부로 표시
+
+## 요청: 실시간 할 일 감지·발언 점유율
+- 필요한 화면: 홈 > 회의 "실시간 자동 감지된 할 일", "실시간 발언 점유율"
+- 원하는 API: `POST /meetings/preview` `{"raw_text": "..."}` → `{"tasks": [{"assignee_name": "맹제우", "title": "대시보드 초안 제작"}], "share": [{"user_id": 1, "ratio": 0.36}]}` (저장하지 않음, AI 없이 규칙 기반이면 충분)
+- 이유: 지금은 프론트에서 간단한 규칙("~할게요" 문장)과 글자 수로 계산. 회의 종료 후 실제 할 일은 `POST /teams/{id}/meetings`의 AI 결과를 씀
