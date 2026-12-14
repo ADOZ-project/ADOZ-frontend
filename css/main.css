@@ -1,0 +1,536 @@
+/* 메인 (Figma 홈_메인 543:775) */
+.greet {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.greet img {
+  width: 56px;
+  height: 58px;
+  object-fit: contain;
+}
+.greet p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 23px;
+  color: #242735;
+}
+
+.main-grid {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: minmax(0, 808fr) minmax(0, 430fr) minmax(0, 233fr);
+  grid-template-areas:
+    "work cal day"
+    "done team team";
+  gap: 38px 21px;
+  align-items: start;
+}
+.area-work { grid-area: work; }
+.area-cal { grid-area: cal; }
+.area-day { grid-area: day; padding-top: 52px; }
+.area-done { grid-area: done; }
+.area-team { grid-area: team; }
+
+.m-card {
+  border: 1px solid #e5e8ee;
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+/* ---------- 내 작업 ---------- */
+.work-card {
+  min-height: 420px;
+  padding: 22px 28px 26px;
+}
+.work-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.work-tabs button {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 30px;
+  font-size: 13px;
+  color: #4e535e;
+}
+.work-tabs button:hover {
+  background: #f1f3f6;
+}
+.work-tabs button.is-active {
+  background: var(--primary);
+  color: #fff;
+}
+.work-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.proj {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 22px;
+  padding: 22px 28px 18px 22px;
+  border: 1px solid #eceef3;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 3px 0 #eef0f5;
+  color: inherit;
+}
+.proj:hover {
+  border-color: #cfe0ff;
+}
+.proj h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: #242735;
+}
+.proj h3 b {
+  margin-left: 12px;
+  font-weight: 500;
+  color: #4e535e;
+}
+.proj h3 b.is-hot {
+  color: #f04452;
+}
+.proj-sub {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #8a929a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.proj-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px 20px;
+  margin-top: 14px;
+}
+.mini-stack {
+  grid-column: 1 / 3;
+  display: flex;
+}
+.mini-stack .avatar {
+  width: 30px;
+  height: 30px;
+  margin-left: -6px;
+  font-size: 12px;
+  box-shadow: 0 0 0 2px #fff;
+}
+.mini-stack .avatar:first-child {
+  margin-left: 0;
+}
+.proj-bar {
+  height: 6px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  background: #eef0f5;
+}
+.proj-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--primary);
+}
+.proj-pct {
+  font-size: 20px;
+  font-weight: 500;
+  color: #242735;
+}
+.proj-tasks {
+  align-self: stretch;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #f7f8fb;
+}
+.proj-tasks small {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 10px;
+  color: #8a929a;
+}
+.proj-tasks ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.proj-tasks li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 10px;
+  color: #4e535e;
+}
+.proj-tasks li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.proj-tasks .check-box {
+  width: 11px;
+  height: 11px;
+}
+.proj-tasks .check-box .icon {
+  width: 8px;
+  height: 8px;
+}
+.work-empty,
+.card-empty {
+  padding: 60px 0;
+  text-align: center;
+  font-size: 13px;
+  color: #9aa1ad;
+}
+
+/* ---------- 캘린더 ---------- */
+.cal-card {
+  min-height: 420px;
+  padding: 22px 40px 24px;
+}
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  font-size: 14px;
+  color: #242735;
+}
+.cal-head button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: #9aa1ad;
+}
+.cal-head button:hover {
+  color: var(--primary);
+}
+.cal-head .icon {
+  width: 16px;
+  height: 16px;
+}
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 10px;
+  justify-items: center;
+}
+.cal-dow {
+  font-size: 12px;
+  color: #9aa1ad;
+  margin-bottom: 8px;
+}
+.cal-day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #f1f3f6;
+  font-size: 12px;
+  color: #6b7280;
+}
+.cal-day:hover {
+  background: #e6ebf3;
+}
+.cal-day.is-today {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+}
+.cal-day.is-picked:not(.is-today) {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+.cal-day.has-event::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+.cal-blank {
+  width: 36px;
+  height: 36px;
+}
+
+/* ---------- 날짜별 일정 ---------- */
+.day-card {
+  min-height: 420px;
+  padding: 22px 20px 20px;
+}
+.day-card h3 {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #242735;
+}
+.event {
+  display: block;
+  margin-bottom: 10px;
+  padding: 10px 14px 12px;
+  border: 1px solid #eceef3;
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 3px 0 #eef0f5;
+  color: inherit;
+}
+.event small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: #6b7280;
+}
+.event small i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.event strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #242735;
+}
+.event span {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  color: #9aa1ad;
+}
+.event-add {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 42px;
+  border: 1px dashed #9cc0ff;
+  border-radius: 10px;
+  background: #f4f8ff;
+  font-size: 11px;
+  color: var(--primary);
+}
+.day-none {
+  margin: 30px 0;
+  text-align: center;
+  font-size: 12px;
+  color: #9aa1ad;
+}
+
+/* ---------- 최근 완료 ---------- */
+.done-card {
+  min-height: 322px;
+  padding: 22px 30px 14px;
+}
+.done-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eceef3;
+  font-size: 13px;
+  color: #6b7280;
+}
+.done-head .icon {
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  vertical-align: -3px;
+  color: #458cff;
+}
+.done-head b {
+  color: #20b26b;
+}
+.done-all {
+  flex: none;
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 28px;
+  background: var(--primary);
+  font-size: 11px;
+  font-weight: 500;
+  color: #fff;
+  display: inline-grid;
+  place-items: center;
+}
+.done-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px 40px;
+  align-items: center;
+  padding: 14px 6px;
+  color: inherit;
+}
+.done-row strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  color: #242735;
+}
+.done-row small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #8a929a;
+}
+.done-row time {
+  font-size: 13px;
+  color: #9aa1ad;
+  text-align: center;
+}
+.done-row .icon {
+  width: 16px;
+  height: 16px;
+  color: #9aa1ad;
+}
+
+/* ---------- 팀 활동 ---------- */
+.team-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 249fr) minmax(0, 413fr);
+  gap: 21px;
+}
+.now-card,
+.feed-card {
+  min-height: 322px;
+  padding: 18px 20px 16px;
+}
+.now-card h3,
+.feed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eceef3;
+  font-size: 13px;
+  font-weight: 400;
+  color: #6b7280;
+}
+.now-card h3 .icon,
+.feed-head .icon {
+  width: 14px;
+  height: 14px;
+}
+.now-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+}
+.now-row .who {
+  position: relative;
+}
+.now-row .who .avatar {
+  width: 34px;
+  height: 34px;
+}
+.now-row .who i {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #34c759;
+}
+.now-row div {
+  flex: 1;
+  min-width: 0;
+}
+.now-row strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #242735;
+}
+.now-row small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  color: #8a929a;
+}
+.feed-head b {
+  font-weight: 500;
+  color: #242735;
+}
+.feed-head a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #8a929a;
+}
+.feed {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.feed::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 10px;
+  bottom: 18px;
+  width: 1px;
+  background: #cfeedd;
+}
+.feed li {
+  position: relative;
+  padding: 0 0 18px 28px;
+}
+.feed li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #34c759;
+}
+.feed p {
+  margin: 0;
+  font-size: 13px;
+  color: #242735;
+}
+.feed-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 10px;
+  color: #9aa1ad;
+}
+.feed-tag {
+  padding: 2px 10px;
+  border: 1px solid #b8e6c9;
+  border-radius: 20px;
+  background: #f1fbf5;
+  font-size: 10px;
+  color: #20b26b;
+}
+
+@media (max-width: 1360px) {
+  .main-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "work work" "cal day" "done done" "team team";
+  }
+  .area-day {
+    padding-top: 40px;
+  }
+}

@@ -131,3 +131,12 @@
   - `POST /me/notifications/unread` 또는 `read` 취소 (모두 읽음 "되돌리기"용, 선택)
   - `Notification.team_id`, `Notification.team_name`, `Notification.actor_id` (알림을 일으킨 팀원), `Notification.task_title`
 - 이유: 지금은 개별 읽음을 이 기기(localStorage)에만 기록하고, 모두 읽음은 5초 뒤에 서버로 보냄(되돌리기 가능하게). 팀 이름·할 일 제목은 알림마다 `GET /tasks/{id}`를 따로 불러와 채우는 중이라 알림이 많으면 느림. 보낸 사람이 없어서 알림 아이콘은 종류별 마스코트로 대신 표시
+
+## 요청: 팀 활동 피드·일정(캘린더) API
+- 필요한 화면: Figma 홈_메인(main.html) — 캘린더 날짜별 일정(회의 시간 포함), "+ 일정 추가", "팀 활동 > 오늘" 피드, "현재 작업 중" 접속 표시
+- 원하는 API
+  - `GET /me/events?from=2026-12-01&to=2026-12-31` → `[{"id": 1, "team_id": 1, "title": "2차 팀 회의", "start": "2026-12-14T10:00:00Z", "end": "2026-12-14T11:00:00Z", "kind": "meeting"}]`, `POST /teams/{id}/events`
+  - `GET /me/activities?date=2026-12-14` → `[{"id": 1, "team_id": 1, "actor_id": 3, "kind": "task_done", "message": "송아영 님이 시안 3개를 올렸어요", "created_at": "..."}]`
+  - 팀원 접속 상태(`Member.online`) — 없으면 "작업 중" 표시는 DOING 상태 할 일로 대신함
+- 이유: 현재 명세서에는 일정·활동 기록이 없음. 지금은 캘린더에 내 할 일 마감일·팀 마감일만 표시하고, 활동 피드는 팀 할 일의 `completed_at`이 오늘인 것으로 만들며, "+ 일정 추가"는 "준비 중" 안내로 임시 처리
+- 참고: 메인 "내 작업" 카드의 프로젝트 소개 문구(예: "실시간 팀 협업 AI 매니저 개발…")는 `Team.description`이 없어서 "N명 참여 · 내 남은 할 일 N개"로 대신 표시
