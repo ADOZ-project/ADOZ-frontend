@@ -31,7 +31,7 @@
 /docs/BACKEND_REQUESTS.md
 /docs/DESIGN_REQUESTS.md
 /docs/worklog/YYYY-MM-DD.md
-/TROUBLESHOOTING.md
+/docs/troubleshooting/      # 문제별 문서 + images/
 ```
 
 ## 4. 구현 우선순위
@@ -62,21 +62,36 @@
   1. `gh issue create`로 **이슈 먼저 생성** (목적, 할 일 체크리스트)
   2. `dev`에서 `feature/<기능명>` 브랜치 생성
   3. 작업 + 커밋 (커밋 메시지: `feat: ...`, `fix: ...`, `style: ...`, `docs: ...`, `refactor: ...`)
-  4. `gh pr create --base dev` 로 PR 생성, 본문에 `Closes #이슈번호`, 변경 내용, 확인 방법
-  5. 사용자 확인 후 dev에 머지
-- `main`에는 직접 커밋 금지. dev가 안정되면 **dev → main PR**로만 올림
+  4. 동작 확인 + **실행 화면 캡처** (아래 6-1) 후 `gh pr create --base dev` 로 PR 생성 (본문 형식은 아래)
+  5. 잘 동작하면 **dev에 머지**
+- `main`에는 직접 커밋 금지. dev가 안정되면 **dev → main PR**로만 올리고, **main 머지는 반드시 사용자에게 먼저 말하고 허락받은 뒤** 진행
 - `main`에 머지되면 Vercel이 자동 배포 (Vercel 프로덕션 브랜치 = `main`)
+- PR 본문 형식 (참고: team-hippocrates/hama-frontend PR #75, #78)
+  ```
+  ## 작업 내용
+  - 무엇을 했는지 한 줄씩 (Figma 화면 번호 포함)
+
+  ## 실행 화면
+  | 화면 이름 | 화면 이름 |
+  | :---: | :---: |
+  |  |  |        ← 사용자가 캡처본을 직접 넣음. 비워 두고 캡처 파일명을 참고에 적기
+
+  ## 참고
+  - 임시 처리, 백엔드·디자인 요청, 캡처 파일 위치 등
+
+  close #이슈번호
+  ```
+- 릴리스 PR(dev → main) 본문: 작업 내용에 포함된 PR 링크 목록, 실행 화면은 "각 PR 참고", 참고에 "main에 합치면 Vercel 자동 배포"
+
+## 6-1. 실행 화면 캡처 (화면을 만들거나 고칠 때마다)
+- 저장 위치: **`C:\Users\sec\Pictures\Screenshots\ADOZ\<브랜치명>\`** (로컬 전용, 저장소에 커밋하지 않음)
+- 파일명: `<Figma 번호>_<화면·상태>.png` (예: `01-01_login.png`, `01-03_login_error.png`), 고친 경우 `_before` / `_after`
+- PR 본문 "참고"에 캡처 폴더와 파일명을 적어 사용자가 바로 넣을 수 있게 할 것
 
 ## 7. 트러블 슈팅 기록
-- 문제를 해결할 때마다 **`TROUBLESHOOTING.md`에 추가** (해당 기능 PR에 같이 커밋)
-- 형식:
-  ```
-  ## [날짜] 문제 제목
-  - 상황:
-  - 원인:
-  - 해결:
-  - 관련 PR/이슈: #
-  ```
+- 문제를 해결할 때마다 **`docs/troubleshooting/YYYY-MM-DD-<영문-요약>.md`** 로 문서 하나 작성하고, `docs/troubleshooting/README.md` 표에 한 줄 추가 (해당 기능 PR에 같이 커밋)
+- **오류 화면·콘솔(F12) 사진을 찍어 `docs/troubleshooting/images/`에 넣고 문서에 첨부** (고친 뒤 화면도). 사진에 토큰·비밀 정보가 보이면 가리거나 빼기
+- 문서 형식: 제목 / 날짜·관련 이슈·상태 / 증상(사진, 콘솔 오류) / 원인 / 해결 / 확인 결과
 
 ## 8. 백엔드에 요청할 것
 - 명세서에 없는 API나 필드가 필요하면 구현을 멈추지 말고 임시 처리(목데이터 등)한 뒤 **`docs/BACKEND_REQUESTS.md`에 기록**하고 사용자에게 알릴 것
