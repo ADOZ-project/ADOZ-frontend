@@ -1,0 +1,55 @@
+# 진행 상황
+
+> 새 대화를 시작하면 이 문서부터 읽기. 기능 하나가 끝날 때마다 갱신.
+> 마지막 갱신: 2026-12-14
+
+## 완료한 기능
+
+| 기능 | Figma | 이슈 | PR |
+| --- | --- | --- | --- |
+| 프로젝트 초기 세팅, 작업 규칙 | - | #1, #3 | #2, #4 |
+| 공통 (api.js, common.js, ui.js, layout.js, common.css) | 11 | #5 | #6 |
+| 로그인·회원가입·오프닝 | 01, 03, 11-02, 오프닝 | #7 | #8 |
+| 팀 시작·초대 링크·팀 입장, 프로젝트 작업실 틀, 초대 모달 | 07, 02, 13 | #9 | #10 |
+| 회의 화면 → AI 분석 → AI 업무 분배기(초안 검토·확정) | 543:142, 09 | #11 | #12 |
+| 작업 보드(칸반), 상태 변경·완료 제출·승인·보완 요청, 진행률 패널 | 13 | #13 | #14 |
+
+## 진행 중
+- `feature/upload` (이슈 #15): 할 일 상세 창에 자료 업로드·목록·다운로드 — 아직 코드 없음
+- 회의 화면 아이콘 4개(door, mic, pause, person-add)는 Figma 내보내기본으로 교체됨
+
+## 남은 작업 (CLAUDE.md 우선순위 순)
+1. 자료 업로드·목록·다운로드 (#15)
+2. 기여도 대시보드 + 이력 차트 + PDF 리포트 (리포트 543:388, 13 리포트생성기 690:1337)
+3. 알림 + 수신함 (08, 수신함 543:1130, 폴링 45초)
+4. 메인 화면 (543:775) — 지금 `pages/main.html`은 "아직 미완성입니다"만 있음 (로그인 상태로 index.html을 열면 여기로 감)
+5. 팀 관리 (이름·마감일 수정, 팀장 위임, 나가기·내보내기)
+6. 마이페이지 (12), Q&A·챗봇·AI 비서 (10, 14, 543:1361) — API 없음 → BACKEND_REQUESTS
+7. 배포: API 서버 주소 받으면 `js/config.js`의 `API_BASE_URL` 교체, dev → main (사용자 허락 후)
+
+## Figma 페이지별 화면과 API
+
+| Figma | 화면 | 파일 | 쓰는 API |
+| --- | --- | --- | --- |
+| 오프닝 543:1355 | 첫 화면 → 로그인/메인 | `index.html` | - (토큰 유무) |
+| 01 로그인 669:153 | 로그인, 비밀번호 찾기 | `login.html` | `POST /auth/login`, `GET /me` (재설정 API 없음) |
+| 02 팀 초대 링크 669:366 | 초대 링크 (로그인 전/후·만료·꽉 참) | `invite.html` | `POST /teams/join` (미리보기 API 없음) |
+| 03 회원가입 669:479 | 회원가입 | `signup.html` | `POST /auth/register` |
+| 04 이메일 인증 669:1117 | 인증 코드 | - | 없음 (건너뜀) |
+| 05 구글·애플 가입 669:1375 | 간편 가입 | - | 없음 ("준비 중") |
+| 06 나만의 캐릭터 669:1503 | 캐릭터 고르기 | - | 없음 (user_id로 자동 배정) |
+| 07 팀 합류 669:2835 | 팀 시작하기·입장 완료 | `team-start.html`, `team-joined.html` | `POST /teams`, `POST /teams/join`, `GET /teams` |
+| 08 수신함 669:2916 | 알림 목록 | (예정) `inbox.html` | `GET /me/notifications`, `POST /me/notifications/read` |
+| 09 AI 업무 분배기 669:3986 | 초안 검토·룰렛·확정 | `distributor.html` | `GET /teams/{id}/meetings`, `GET /meetings/{id}`, `PATCH·POST·DELETE /tasks`, `POST /meetings/{id}/confirm` |
+| 10 팀플 전용 Q&A 669:5551 | Q&A | - | 없음 |
+| 11 공통 669:6397 | 로딩·확인 모달·토스트 | `js/ui.js` | - |
+| 12 마이페이지 682:191 | 내 정보 | (예정) | `GET /me` (수정 API 없음) |
+| 13 프로젝트 관리 682:427 | 작업실·작업 보드·초대 모달·리포트 생성기 | `project.html` | `GET /teams/{id}`, `GET /teams/{id}/tasks`, `POST /teams/{id}/tasks`, `PATCH /tasks/{id}`, `POST /tasks/{id}/approve·reject`, `GET /teams/{id}/contributions`, (예정) `POST /teams/{id}/report` |
+| 13 메모 탭 682:5521 | 메모·팀 채팅 | - | 없음 |
+| 14 챗봇 대화 682:8760 | 챗봇 | - | 없음 |
+| 회의 543:142 | 회의 대화 입력 → AI 분석 | `meetings.html` | `POST /teams/{id}/meetings` (타임아웃 95초) |
+| 메인 543:775 · 리포트 543:388 · AI 비서 543:1361 | (예정) | - | 메인: `GET /me/tasks`, 리포트: `GET /teams/{id}/contributions(/history)`, `POST /teams/{id}/report` |
+
+## 테스트 방법 메모
+- 로컬 백엔드(SQLite)를 `uvicorn app.main:app --port 8000`으로 띄우고, 헤드리스 Chrome(CDP) 스크립트로 실제 API 테스트
+- 프론트: `python -m http.server 5500` 또는 Live Server(5500)
