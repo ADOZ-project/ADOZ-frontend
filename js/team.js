@@ -39,6 +39,19 @@ const CHARACTERS = [
   { key: "z", bg: "#E5F0FF", color: "#3795FF" },
 ];
 export const characterOf = (userId) => CHARACTERS[Math.abs(Number(userId) || 0) % CHARACTERS.length];
+export const characterByKey = (key) => CHARACTERS.find((c) => c.key === key) ?? CHARACTERS[0];
+
+// 캐릭터별 그래프·글자 색 (리포트·수신함·메인 공통). chart: 막대·선, text: 카드 글자, bg: 카드 배경
+const TONE = {
+  a: { chart: "#FF5E7C", text: "#E8456B", bg: "#FFEFF3" },
+  d: { chart: "#FFC04A", text: "#E8920C", bg: "#FFF7E6" },
+  o: { chart: "#975CFF", text: "#7B3FE4", bg: "#F3EBFF" },
+  z: { chart: "#3795FF", text: "#2F7BE5", bg: "#E6F1FF" },
+};
+export const toneOf = (userId) => {
+  const ch = characterOf(userId);
+  return { key: ch.key, charBg: ch.bg, ...TONE[ch.key] };
+};
 
 /**
  * 캐릭터 아바타 (원 배경 + 캐릭터)

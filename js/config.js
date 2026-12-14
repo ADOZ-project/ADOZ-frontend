@@ -17,6 +17,9 @@ export const PAGES = {
   project: "/pages/project.html",
   invite: "/pages/invite.html",
   report: "/pages/report.html",
+  inbox: "/pages/inbox.html",
+  meetings: "/pages/meetings.html",
+  distributor: "/pages/distributor.html",
 };
 
 // 팀 최대 인원 (Figma 13 초대 모달 "최대 8명". 서버 제한은 없음)

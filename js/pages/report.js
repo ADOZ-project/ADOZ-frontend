@@ -4,24 +4,12 @@ import { PAGES } from "../config.js";
 import { mountLayout } from "../layout.js";
 import { escapeHtml, getQuery, parseUtc, todayKst } from "../common.js";
 import { toast, bone } from "../ui.js";
-import { characterOf, getLastTeamId, setLastTeamId, reportUrl } from "../team.js";
+import { toneOf, getLastTeamId, setLastTeamId, reportUrl } from "../team.js";
 import { projectMenuHtml } from "../project-menu.js";
 
 requireLogin();
 const $ = (id) => document.getElementById(id);
 const CARDS_PER_PAGE = 4;
-
-// 캐릭터별 색 (Figma avatar/A·D·O·Z). chart: 그래프, text: 분석 카드 글자
-const TONE = {
-  a: { chart: "#FF5E7C", text: "#E8456B", bg: "#FFEFF3" },
-  d: { chart: "#FFC04A", text: "#E8920C", bg: "#FFF7E6" },
-  o: { chart: "#975CFF", text: "#7B3FE4", bg: "#F3EBFF" },
-  z: { chart: "#3795FF", text: "#2F7BE5", bg: "#E6F1FF" },
-};
-const toneOf = (userId) => {
-  const ch = characterOf(userId);
-  return { key: ch.key, charBg: ch.bg, ...TONE[ch.key] };
-};
 
 const state = { team: null, scores: [], tasks: [], firstAt: null, page: 0 };
 

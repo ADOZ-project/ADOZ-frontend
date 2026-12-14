@@ -14,20 +14,19 @@
 | 회의 화면 → AI 분석 → AI 업무 분배기(초안 검토·확정) | 543:142, 09 | #11 | #12 |
 | 작업 보드(칸반), 상태 변경·완료 제출·승인·보완 요청, 진행률 패널 | 13 | #13 | #14 |
 | 할 일 자료 업로드·목록·다운로드 | 13 (Figma 없음) | #15 | #17 |
-| 리포트 생성기 (프로젝트 정보·5각형·막대·표·분석 카드·PDF) | 리포트생성기 | #18 | (예정) |
+| 리포트 생성기 (프로젝트 정보·5각형·막대·표·분석 카드·PDF) | 리포트생성기 | #18 | #19 |
+| 수신함 (마감 임박·알림·기여도·회의록 요약) + 공통 상단바 | 08 | #20 | (예정) |
 
 ## 진행 중
-- `feature/report` (이슈 #18): 리포트 화면 구현 완료, PR 전. 목 API로만 확인함
+- `feature/inbox` (이슈 #20): 수신함 구현 완료, PR 전. 목 API로만 확인함
 - 자료 업로드(#17)는 dev에 머지됨. 서버 배포 주소를 받으면 업로드·PDF 실서버 테스트 필요 (안 되면 fix 브랜치)
 - 회의 화면 아이콘 4개(door, mic, pause, person-add)는 Figma 내보내기본으로 교체됨
 
 ## 남은 작업 (CLAUDE.md 우선순위 순)
-1. 리포트 화면 PR·머지 (이력 차트는 Figma에 없어서 보류)
-2. 알림 + 수신함 (08, 수신함 543:1130, 폴링 45초)
-3. 메인 화면 (543:775) — 지금 `pages/main.html`은 "아직 미완성입니다"만 있음 (로그인 상태로 index.html을 열면 여기로 감)
-4. 팀 관리 (이름·마감일 수정, 팀장 위임, 나가기·내보내기)
-5. 마이페이지 (12), Q&A·챗봇·AI 비서 (10, 14, 543:1361) — API 없음 → BACKEND_REQUESTS
-6. 배포: API 서버 주소 받으면 `js/config.js`의 `API_BASE_URL` 교체, dev → main (사용자 허락 후)
+1. 메인 화면 (543:775) — 지금 `pages/main.html`은 "아직 미완성입니다"만 있음 (로그인 상태로 index.html을 열면 여기로 감)
+2. 팀 관리 (이름·마감일 수정, 팀장 위임, 나가기·내보내기)
+3. 마이페이지 (12), Q&A·챗봇·AI 비서 (10, 14, 543:1361) — API 없음 → BACKEND_REQUESTS
+4. 배포: API 서버 주소 받으면 `js/config.js`의 `API_BASE_URL` 교체, dev → main (사용자 허락 후)
 
 ## Figma 페이지별 화면과 API
 
@@ -41,7 +40,7 @@
 | 05 구글·애플 가입 669:1375 | 간편 가입 | - | 없음 ("준비 중") |
 | 06 나만의 캐릭터 669:1503 | 캐릭터 고르기 | - | 없음 (user_id로 자동 배정) |
 | 07 팀 합류 669:2835 | 팀 시작하기·입장 완료 | `team-start.html`, `team-joined.html` | `POST /teams`, `POST /teams/join`, `GET /teams` |
-| 08 수신함 669:2916 | 알림 목록 | (예정) `inbox.html` | `GET /me/notifications`, `POST /me/notifications/read` |
+| 08 수신함 669:2916 | 알림 목록 | `inbox.html` | `GET /me/notifications`, `POST /me/notifications/read` |
 | 09 AI 업무 분배기 669:3986 | 초안 검토·룰렛·확정 | `distributor.html` | `GET /teams/{id}/meetings`, `GET /meetings/{id}`, `PATCH·POST·DELETE /tasks`, `POST /meetings/{id}/confirm` |
 | 10 팀플 전용 Q&A 669:5551 | Q&A | - | 없음 |
 | 11 공통 669:6397 | 로딩·확인 모달·토스트 | `js/ui.js` | - |
