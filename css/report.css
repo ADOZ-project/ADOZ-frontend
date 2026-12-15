@@ -443,11 +443,9 @@
   color: var(--text-strong);
 }
 
-@media (max-width: 1280px) {
+/* Figma 26-01: 1440~1919는 3단 카드를 2단 + 아래 1단으로 */
+@media (max-width: 1919px) {
   .report-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .report-top {
     grid-template-columns: minmax(0, 1fr);
   }
   .cards-list {
@@ -455,7 +453,17 @@
     flex-wrap: wrap;
   }
   .an-card {
-    flex: 1 1 320px;
+    flex: 1 1 calc(50% - 11px);
+  }
+}
+@media (max-width: 1439px) {
+  .report-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .info-section .rp-card,
+  .radar-section .rp-card {
+    height: auto;
+    min-height: 270px;
   }
 }
 
