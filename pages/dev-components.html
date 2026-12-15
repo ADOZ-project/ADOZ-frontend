@@ -105,6 +105,18 @@
       };
       document.querySelectorAll("[data-demo]").forEach((b) => b.addEventListener("click", () => demos[b.dataset.demo]()));
 
+      // ?state=forbidden|server|meeting|board|report 로 빈 상태·오류 안내를 바로 보기 (Figma 24 캡처용)
+      const stateKey = new URLSearchParams(location.search).get("state");
+      if (stateKey) {
+        const { stateViewHtml, FORBIDDEN, SERVER_FAIL } = await import("/js/state-view.js");
+        const views = {
+          forbidden: FORBIDDEN,
+          server: SERVER_FAIL,
+          meeting: { char: "d", title: "아직 올린 회의록이 없어요", lines: ["새 회의를 시작하거나 끝난 회의의 회의록을 붙여넣어 보세요", "할 일과 담당자를 대신 정리해 드릴게요"], buttons: [{ label: "새 회의 시작", href: "#", kind: "line", icon: "mic" }, { label: "첫 회의록 올리기", href: "#", icon: "plus" }] },
+        };
+        document.querySelector("main").innerHTML = `<div class="sv-card">${stateViewHtml(views[stateKey])}</div>`;
+      }
+
       // ?demo=success,error,info,undo 처럼 주소로 바로 띄우기 (캡처용)
       const auto = new URLSearchParams(location.search).get("demo");
       auto?.split(",").forEach((k) => demos[k]?.());

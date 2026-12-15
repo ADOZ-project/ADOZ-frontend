@@ -492,3 +492,13 @@ a.mrow:hover {
   word-break: break-word;
   color: var(--text-strong);
 }
+
+/* 24-01 회의록 없음: 카드 안 안내를 한가운데 */
+.mlog-table .state-view {
+  min-height: 640px;
+  justify-content: center;
+}
+.mlog-actions[hidden],
+.mlog-tabs[hidden] {
+  display: none;
+}

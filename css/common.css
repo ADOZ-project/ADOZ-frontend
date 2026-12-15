@@ -568,3 +568,178 @@ img {
   max-width: 560px;
   margin: 22px auto 0;
 }
+
+/* ---------- 빈 상태·오류 안내 (Figma 24) ---------- */
+.sv-card {
+  display: grid;
+  place-items: center;
+  min-height: 70vh;
+  border-radius: 24px;
+  background: var(--surface);
+}
+.state-view {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 20px;
+  text-align: center;
+}
+.sv-ring {
+  display: grid;
+  place-items: center;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: var(--ring, #eef1f4);
+}
+.sv-ring img {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+}
+.sv-ring.is-gray {
+  background: transparent;
+}
+.sv-ring.is-gray img {
+  filter: grayscale(1) opacity(0.55);
+}
+.sv-title {
+  margin: 36px 0 0;
+  font-size: 24px;
+  line-height: 29px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.sv-desc {
+  margin: 14px 0 0;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text-muted);
+}
+.sv-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 28px;
+}
+.sv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sv-btn .icon {
+  width: 16px;
+  height: 16px;
+}
+.sv-primary {
+  background: var(--primary);
+  color: #fff;
+}
+.sv-primary .icon {
+  background: #fff;
+}
+.sv-line {
+  background: #fff;
+  border-color: var(--border);
+  color: var(--text-strong);
+}
+.sv-line .icon {
+  background: var(--primary);
+}
+.sv-soft {
+  background: #e5eeff;
+  color: var(--primary);
+}
+
+/* ---------- 26 화면 크기 대응 ---------- */
+.narrow-notice {
+  display: none;
+}
+@media (max-width: 1279px) {
+  body > .app {
+    display: none;
+  }
+  .narrow-notice {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: block;
+    background: #fff;
+    overflow-y: auto;
+  }
+  .narrow-logo {
+    position: absolute;
+    left: 24px;
+    top: 24px;
+    width: 95px;
+  }
+  .narrow-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100%;
+    padding: 190px 24px 40px;
+    text-align: center;
+  }
+  .narrow-ring {
+    display: grid;
+    place-items: center;
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    background: #e5f0ff;
+  }
+  .narrow-ring img {
+    width: 80px;
+    height: 80px;
+  }
+  .narrow-body h2 {
+    margin: 36px 0 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-strong);
+  }
+  .narrow-body p {
+    margin: 14px 0 0;
+    font-size: 14px;
+    line-height: 24px;
+    color: var(--text-muted);
+  }
+  .narrow-copy {
+    width: 200px;
+    height: 48px;
+    margin-top: 28px;
+    border: 0;
+    border-radius: 12px;
+    background: #e5eeff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--primary);
+    cursor: pointer;
+  }
+}
+/* 1280~1439: 접힌 메뉴 패널은 레일 위로 열림 */
+@media (max-width: 1439px) {
+  .side-menu:not(.is-hidden) {
+    position: fixed;
+    left: var(--rail-w);
+    top: 0;
+    z-index: 60;
+    box-shadow: 8px 0 30px rgba(26, 38, 64, 0.12);
+  }
+}
+
+/* ---------- 화면 크기 대응 (Figma 26-01) ---------- */
+/* 2560 이상: 콘텐츠 폭은 최대 1600(+여백)에서 멈추고 왼쪽에 붙임 */
+@media (min-width: 2560px) {
+  .app main { max-width: 1680px; }
+}

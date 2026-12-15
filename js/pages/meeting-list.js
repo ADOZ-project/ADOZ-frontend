@@ -1,6 +1,7 @@
 // 홈 > 회의 > 회의록 목록 (Figma 11-01)
 //  - GET /teams/{id}/meetings (최신순) + 줄 수·할 일 수는 목록에 없어서 상세를 한 번씩 더 불러 채움
 //  - 올린 사람은 API에 없어서 이 기기에서 올린 것만 표시 (BACKEND_REQUESTS.md)
+import { stateViewHtml, showApiError } from "../state-view.js";
 import { api, requireLogin } from "../api.js";
 import { mountLayout } from "../layout.js";
 import { escapeHtml } from "../common.js";
@@ -52,14 +53,22 @@ function rowHtml(m) {
 function renderTable() {
   const list = state.meetings.filter(TABS.find((t) => t.key === state.tab).match);
   if (!state.meetings.length) {
-    $("table").innerHTML = `
-      <div class="mlog-empty">
-        <b>아직 올린 회의록이 없어요</b>
-        <span>회의록을 올리면 AI가 할 일을 찾아 줘요</span>
-        <a class="mbtn mbtn-primary" href="/pages/meeting-upload.html">새 회의록 올리기</a>
-      </div>`;
+    // Figma 24-01: 회의록이 하나도 없으면 안내 카드만 (머리글 버튼·탭은 숨김)
+    document.querySelector(".mlog-actions").hidden = true;
+    $("tabs").hidden = true;
+    $("table").innerHTML = stateViewHtml({
+      char: "d",
+      title: "아직 올린 회의록이 없어요",
+      lines: ["새 회의를 시작하거나 끝난 회의의 회의록을 붙여넣어 보세요", "할 일과 담당자를 대신 정리해 드릴게요"],
+      buttons: [
+        { label: "새 회의 시작", href: `/pages/meetings.html?team=${state.team.id}`, kind: "line", icon: "mic" },
+        { label: "첫 회의록 올리기", href: `/pages/meeting-upload.html?team=${state.team.id}`, kind: "primary", icon: "plus" },
+      ],
+    });
     return;
   }
+  document.querySelector(".mlog-actions").hidden = false;
+  $("tabs").hidden = false;
   $("table").innerHTML = HEAD + (list.length ? list.map(rowHtml).join("") : `<div class="mlog-empty">이 상태의 회의록이 없어요</div>`);
 }
 
@@ -96,8 +105,10 @@ async function init() {
     });
     renderTable();
   } catch (err) {
-    $("table").innerHTML = `<div class="mlog-empty"><b>회의록을 불러오지 못했어요</b><span>${escapeHtml(err.message)}</span></div>`;
-    toast.error(err.message);
+    if (!showApiError($("table"), err, { retry: init })) {
+      $("table").innerHTML = `<div class="mlog-empty"><b>회의록을 불러오지 못했어요</b><span>${escapeHtml(err.message)}</span></div>`;
+      toast.error(err.message);
+    }
   }
 }
 init();
