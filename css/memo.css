@@ -552,6 +552,7 @@
   justify-content: space-between;
 }
 .memo-menu .board-n {
+  font-style: normal; /* <i> 태그라 기울어져 보이던 것 */
   display: inline-grid;
   place-items: center;
   min-width: 18px;
