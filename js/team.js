@@ -12,10 +12,10 @@ const AVATAR_COLORS = [
   { bg: "#D4E7FF", fg: "#4B90E9", line: "#BCD6F7" },
 ];
 
-// "맹제우" → "제" (Figma처럼 이름 첫 글자). 두 글자 이하면 첫 글자
+// "맹제우" → "제" (Figma처럼 성을 뺀 첫 글자). 한글 이름이 아니거나 두 글자 이하면 첫 글자 ("QA테스터B" → "Q")
 export const initialOf = (name = "") => {
   const n = name.trim();
-  return n.length >= 3 ? n[1] : n[0] || "?";
+  return n.length >= 3 && /^[가-힣]/.test(n) ? n[1] : n[0] || "?";
 };
 
 export const avatarColor = (userId) => AVATAR_COLORS[Math.abs(Number(userId) || 0) % AVATAR_COLORS.length];

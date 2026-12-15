@@ -2,7 +2,7 @@
 import { api, requireLogin } from "../api.js";
 import { getUser, refreshMe } from "../session.js";
 import { mountLayout } from "../layout.js";
-import { escapeHtml, todayKst, daysUntil, fmtRelative, parseUtc } from "../common.js";
+import { escapeHtml, todayKst, daysUntil, fmtRelative, parseUtc, callName } from "../common.js";
 import { toast } from "../ui.js";
 import { avatarHtml, projectUrl, resolveTeam } from "../team.js";
 import { mountTopbar, fetchUnreadCount } from "../topbar.js";
@@ -30,7 +30,7 @@ const isOpen = (t) => t.status === "TODO" || t.status === "DOING";
 // ---------- 인사말 ----------
 function renderGreet() {
   const h = Number(new Date().toLocaleString("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Seoul" }));
-  const first = state.me.name.length >= 3 ? state.me.name.slice(1) : state.me.name;
+  const first = callName(state.me.name);
   const line1 =
     h < 6 ? "늦은 시간까지 고생이 많아요. 무리하지 마세요!"
     : h < 11 ? "좋은 아침이에요. 오늘도 힘차게 시작해 볼까요?"

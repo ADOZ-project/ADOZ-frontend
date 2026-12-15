@@ -81,3 +81,9 @@ export function escapeHtml(value) {
 
 // URL 쿼리 값 읽기
 export const getQuery = (key) => new URLSearchParams(location.search).get(key);
+
+/** 부를 이름: 한글 이름(3자 이상)이면 성을 떼고("맹제우" → "제우"), 그 밖의 이름은 그대로("QA테스터A") */
+export const callName = (name = "") => {
+  const n = name.trim();
+  return n.length >= 3 && /^[가-힣]/.test(n) ? n.slice(1) : n;
+};
