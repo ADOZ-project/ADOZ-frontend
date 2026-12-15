@@ -1,5 +1,6 @@
 // AI 회의 아카이브 & 핵심 퀵메모 (Figma '핵심 퀵메모': 자유 보드 뷰 · 카드 그리드 뷰)
-//  - 메모 API가 없어서 포스트잇·보드는 이 기기(localStorage `adoz_memo_{teamId}`)에 저장 → docs/BACKEND_REQUESTS.md에 요청
+//  - 포스트잇은 서버 메모 API (GET·POST /teams/{id}/memos, PATCH·DELETE /memos/{id}) → 팀원 모두가 같은 보드를 봄 (10초마다 새로 불러옴)
+//  - 서버에는 내용·색·위치만 있어서: 태그는 내용 첫 줄("#태그")에 같이 저장, 보드 분류·이모지 반응은 이 기기에만 저장
 //  - 상단 'AI 핵심 회의 요약'은 가장 최근 회의록(GET /teams/{id}/meetings, GET /meetings/{id})의 요약
 import { api, requireLogin } from "../api.js";
 import { getUser } from "../session.js";
@@ -30,7 +31,8 @@ const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5];
 
 const state = {
   team: null,
-  data: { boards: [], notes: [], nextId: 1 },
+  meta: { boards: [], board: {}, react: {} },
+  data: { boards: [], notes: [] },
   board: "all",
   view: localStorage.getItem("adoz_memo_view") === "grid" ? "grid" : "free",
   color: "yellow",
@@ -41,24 +43,96 @@ const state = {
   addingBoard: false,
 };
 
-// ---------- 저장 ----------
-const key = () => `adoz_memo_${state.team.id}`;
-function load() {
-  let d = null;
+// ---------- 저장 (서버 + 이 기기 보조 정보) ----------
+const metaKey = () => `adoz_memo_meta_${state.team.id}`;
+const oldKey = () => `adoz_memo_${state.team.id}`; // 예전(서버 API 전)에 이 기기에만 저장하던 메모
+function loadMeta() {
+  let m = null;
   try {
-    d = JSON.parse(localStorage.getItem(key()));
+    m = JSON.parse(localStorage.getItem(metaKey()));
   } catch {
-    d = null;
+    m = null;
   }
-  state.data = d && Array.isArray(d.notes) ? d : { boards: [], notes: [], nextId: 1 };
-  if (!Array.isArray(state.data.boards) || !state.data.boards.length) state.data.boards = structuredClone(DEFAULT_BOARDS);
+  state.meta = { boards: [], board: {}, react: {}, ...(m ?? {}) };
+  if (!Array.isArray(state.meta.boards) || !state.meta.boards.length) state.meta.boards = structuredClone(DEFAULT_BOARDS);
+  state.data.boards = state.meta.boards;
 }
-const save = () => localStorage.setItem(key(), JSON.stringify(state.data));
-function snapshot() {
-  state.undo.push(JSON.stringify(state.data.notes));
+const saveMeta = () => localStorage.setItem(metaKey(), JSON.stringify(state.meta));
+
+// 태그는 내용 첫 줄 "#태그"로 저장
+const TAG_RE = /^#([^\s#][^\n]{0,11})\n/;
+const packContent = (tag, text) => (tag ? `#${tag}\n${text}` : text);
+function unpack(content = "") {
+  const m = content.match(TAG_RE);
+  return m ? { tag: m[1].trim(), text: content.slice(m[0].length) } : { tag: "", text: content };
+}
+const rotOf = (id) => ((Number(id) * 37) % 7) - 3; // 메모마다 정해진 살짝 기울기 (-3~3도)
+
+function fromServer(r) {
+  const { tag, text } = unpack(r.content);
+  const mine = r.created_by === me.id;
+  return {
+    id: r.id,
+    tag,
+    text,
+    color: COLORS.includes(r.color) ? r.color : "yellow",
+    by: { id: r.created_by, name: r.created_by_name ?? "" },
+    at: r.created_at,
+    x: Math.round(r.x ?? 0),
+    y: Math.round(r.y ?? 0),
+    rot: rotOf(r.id),
+    board: state.meta.board[r.id] ?? (mine ? "mine" : "feedback"),
+    react: state.meta.react[r.id] ?? { fire: [], like: [], heart: [] },
+  };
+}
+
+const isLeader = () => state.team?.members?.some((m) => m.user_id === me.id && m.role === "leader");
+const canEdit = (n) => n.by?.id === me.id || isLeader();
+
+async function load() {
+  const list = await api.get(`/teams/${state.team.id}/memos`);
+  state.data.notes = list.map(fromServer);
+}
+
+// 예전에 이 기기에 저장했던 내 메모를 서버로 한 번만 옮긴다
+async function migrateOld() {
+  let old = null;
+  try {
+    old = JSON.parse(localStorage.getItem(oldKey()));
+  } catch {
+    old = null;
+  }
+  if (!old) return;
+  localStorage.removeItem(oldKey()); // 먼저 지워서 다른 탭·새로고침이 같은 메모를 또 올리지 않게 함 (실패하면 아래에서 되돌림)
+  const mine = (old.notes ?? []).filter((n) => n.by?.id === me.id && (n.text || n.tag));
+  try {
+    for (const n of mine) {
+      const r = await api.post(`/teams/${state.team.id}/memos`, {
+        content: packContent(n.tag ?? "", n.text || " ").slice(0, 500),
+        color: n.color,
+        x: n.x ?? 0,
+        y: n.y ?? 0,
+      });
+      if (n.board) state.meta.board[r.id] = n.board;
+      if (n.react) state.meta.react[r.id] = n.react;
+    }
+    if (Array.isArray(old.boards) && old.boards.length) {
+      state.meta.boards = old.boards;
+      state.data.boards = old.boards;
+    }
+    saveMeta();
+  } catch {
+    localStorage.setItem(oldKey(), JSON.stringify(old)); // 실패하면 다음에 다시 시도
+  }
+}
+
+// 되돌리기: 되돌리는 동작(함수)을 쌓아 둔다
+function pushUndo(fn) {
+  state.undo.push(fn);
   if (state.undo.length > 30) state.undo.shift();
   $("undo").disabled = false;
 }
+const apiErr = (err) => toast.error(err.status === 403 ? "쓴 사람이나 팀장만 고칠 수 있어요" : err.message || "저장하지 못했어요");
 
 // ---------- 왼쪽 보드 메뉴 ----------
 const noteCount = (boardId) => (boardId === "all" ? state.data.notes.length : state.data.notes.filter((n) => n.board === boardId).length);
@@ -110,7 +184,7 @@ function addBoard(name) {
       const b = { id: `b${Date.now()}`, name };
       state.data.boards.push(b);
       state.board = b.id;
-      save();
+      saveMeta();
       toast.success(`'${name}' 보드를 만들었어요`);
       render();
       return;
@@ -173,7 +247,7 @@ function fmtAt(iso) {
 function noteHtml(n, hotId) {
   const blank = !n.text && state.editing !== n.id;
   const editing = state.editing === n.id;
-  const mine = n.by?.id === me.id;
+  const mine = canEdit(n);
   const style = state.view === "free" ? `left:${n.x}px;top:${n.y}px;transform:rotate(${n.rot ?? 0}deg)` : "";
   const url = (n.text.match(/https?:\/\/[^\s]+/) ?? [])[0];
   let host = "";
@@ -246,10 +320,10 @@ function freeSpot() {
 }
 
 function addNote() {
-  snapshot();
+  // 서버는 빈 내용을 받지 않아서, 입력을 마칠 때(finishEdit)까지는 이 화면에만 있는 임시 메모
   const spot = freeSpot();
   const n = {
-    id: state.data.nextId++,
+    id: "tmp",
     board: state.board === "all" ? "mine" : state.board,
     tag: "",
     text: "",
@@ -265,62 +339,130 @@ function addNote() {
   state.data.notes.push(n);
   state.selected = n.id;
   state.editing = n.id;
-  save();
   render();
 }
 
-function finishEdit(cancel = false) {
+async function createOnServer(n) {
+  const r = await api.post(`/teams/${state.team.id}/memos`, {
+    content: packContent(n.tag, n.text).slice(0, 500),
+    color: n.color,
+    x: n.x,
+    y: n.y,
+  });
+  if (n.board && n.board !== "mine") state.meta.board[r.id] = n.board;
+  saveMeta();
+  return fromServer(r);
+}
+
+async function finishEdit(cancel = false) {
   const id = state.editing;
   if (id == null) return;
-  const n = state.data.notes.find((x) => x.id === id);
+  const i = state.data.notes.findIndex((x) => x.id === id);
+  const n = state.data.notes[i];
   const body = $("edit-body");
   const tag = $("edit-tag");
   state.editing = null;
-  if (n && !cancel && body) {
-    n.text = body.value.trim();
-    n.tag = (tag?.value ?? "").trim().replace(/^#/, "");
+  if (!n) return render();
+  const text = !cancel && body ? body.value.trim() : n.text;
+  const tg = !cancel && body ? (tag?.value ?? "").trim().replace(/^#/, "").replace(/\s+/g, " ") : n.tag;
+  delete n.fresh;
+
+  if (id === "tmp") {
+    if (cancel || !text) {
+      state.data.notes.splice(i, 1);
+      return render();
+    }
+    Object.assign(n, { text, tag: tg });
+    render();
+    try {
+      const saved = await createOnServer(n);
+      state.data.notes[state.data.notes.findIndex((x) => x.id === "tmp")] = saved;
+      state.selected = saved.id;
+      pushUndo(() => removeFromServer(saved, false));
+    } catch (err) {
+      state.data.notes = state.data.notes.filter((x) => x.id !== "tmp");
+      apiErr(err);
+    }
+    return render();
   }
-  if (n) delete n.fresh;
-  if (n && !n.text && !n.tag && cancel) state.data.notes = state.data.notes.filter((x) => x.id !== id);
-  save();
+
+  if (cancel || (text === n.text && tg === n.tag)) return render();
+  const before = { text: n.text, tag: n.tag };
+  Object.assign(n, { text: text || n.text, tag: tg });
   render();
+  try {
+    await api.patch(`/memos/${id}`, { content: packContent(n.tag, n.text).slice(0, 500) });
+    pushUndo(async () => {
+      Object.assign(n, before);
+      await api.patch(`/memos/${id}`, { content: packContent(before.tag, before.text).slice(0, 500) });
+    });
+  } catch (err) {
+    Object.assign(n, before);
+    apiErr(err);
+  }
+  render();
+}
+
+async function removeFromServer(n, withToast = true) {
+  state.data.notes = state.data.notes.filter((x) => x.id !== n.id);
+  if (state.selected === n.id) state.selected = null;
+  render();
+  try {
+    await api.del(`/memos/${n.id}`);
+  } catch (err) {
+    state.data.notes.push(n);
+    render();
+    return apiErr(err);
+  }
+  if (withToast)
+    toast.success("메모를 지웠어요", {
+      action: "되돌리기",
+      onAction: undo,
+    });
 }
 
 function removeNote(id) {
-  snapshot();
-  state.data.notes = state.data.notes.filter((n) => n.id !== id);
-  if (state.selected === id) state.selected = null;
-  save();
-  render();
-  toast.success("메모를 지웠어요", {
-    action: "되돌리기",
-    onAction: undo,
+  const n = state.data.notes.find((x) => x.id === id);
+  if (!n) return;
+  if (id === "tmp") {
+    state.editing = null;
+    state.data.notes = state.data.notes.filter((x) => x.id !== "tmp");
+    return render();
+  }
+  pushUndo(async () => {
+    const back = await createOnServer(n);
+    state.data.notes.push(back);
   });
+  removeFromServer(n);
 }
 
-function undo() {
-  const prev = state.undo.pop();
-  if (!prev) return;
-  state.data.notes = JSON.parse(prev);
+async function undo() {
+  const fn = state.undo.pop();
+  if (!fn) return;
   state.editing = null;
   $("undo").disabled = !state.undo.length;
-  save();
+  try {
+    await fn();
+  } catch (err) {
+    apiErr(err);
+  }
   render();
 }
 
 function toggleReact(id, k) {
   const n = state.data.notes.find((x) => x.id === id);
   if (!n) return;
-  n.react ??= { fire: [], like: [], heart: [] };
   const list = (n.react[k] ??= []);
   const i = list.indexOf(me.id);
   if (i >= 0) list.splice(i, 1);
   else list.push(me.id);
-  save();
+  state.meta.react[id] = n.react; // 반응은 서버에 없어서 이 기기에만 저장
+  saveMeta();
   render();
 }
 
 // ---------- 이벤트 ----------
+const idOf = (el) => (el.dataset.id === "tmp" ? "tmp" : Number(el.dataset.id));
 $("add-note").addEventListener("click", () => {
   finishEdit();
   addNote();
@@ -338,10 +480,23 @@ $("colors").addEventListener("click", (e) => {
   if (!b) return;
   state.color = b.dataset.color;
   const sel = state.data.notes.find((n) => n.id === state.selected);
-  if (sel && state.editing == null) {
-    snapshot();
-    sel.color = state.color;
-    save();
+  if (sel && state.editing == null && sel.id !== "tmp" && sel.color !== state.color) {
+    if (!canEdit(sel)) toast.error("쓴 사람이나 팀장만 색을 바꿀 수 있어요");
+    else {
+      const prev = sel.color;
+      sel.color = state.color;
+      api.patch(`/memos/${sel.id}`, { color: sel.color }).then(
+        () => pushUndo(async () => {
+          sel.color = prev;
+          await api.patch(`/memos/${sel.id}`, { color: prev });
+        }),
+        (err) => {
+          sel.color = prev;
+          apiErr(err);
+          render();
+        },
+      );
+    }
   }
   render();
 });
@@ -376,9 +531,9 @@ document.addEventListener("click", (e) => {
 const canvas = $("canvas");
 canvas.addEventListener("click", (e) => {
   const note = e.target.closest(".note");
-  if (e.target.closest("[data-del]")) return removeNote(Number(note.dataset.id));
+  if (e.target.closest("[data-del]")) return removeNote(idOf(note));
   const r = e.target.closest("[data-react]");
-  if (r) return toggleReact(Number(note.dataset.id), r.dataset.react);
+  if (r) return toggleReact(idOf(note), r.dataset.react);
   if (!note) {
     if (state.editing != null) finishEdit();
     else if (state.selected != null) {
@@ -387,7 +542,7 @@ canvas.addEventListener("click", (e) => {
     }
     return;
   }
-  const id = Number(note.dataset.id);
+  const id = idOf(note);
   if (state.editing != null && state.editing !== id) finishEdit();
   if (state.selected !== id && state.editing == null) {
     state.selected = id;
@@ -397,9 +552,9 @@ canvas.addEventListener("click", (e) => {
 canvas.addEventListener("dblclick", (e) => {
   const note = e.target.closest(".note");
   if (!note || e.target.closest("[data-react],[data-del],a")) return;
-  const id = Number(note.dataset.id);
+  const id = idOf(note);
   const n = state.data.notes.find((x) => x.id === id);
-  if (n?.by?.id !== me.id) return toast.error("다른 팀원이 붙인 메모는 고칠 수 없어요");
+  if (!n || !canEdit(n)) return toast.error("다른 팀원이 붙인 메모는 고칠 수 없어요");
   state.selected = id;
   state.editing = id;
   renderCanvas();
@@ -419,8 +574,8 @@ canvas.addEventListener("pointerdown", (e) => {
   if (state.view !== "free" || state.editing != null) return;
   const note = e.target.closest(".note");
   if (!note || e.target.closest("button,a,input,textarea")) return;
-  const n = state.data.notes.find((x) => x.id === Number(note.dataset.id));
-  if (!n) return;
+  const n = state.data.notes.find((x) => x.id === idOf(note));
+  if (!n || n.id === "tmp") return;
   drag = { n, el: note, sx: e.clientX, sy: e.clientY, ox: n.x, oy: n.y, moved: false };
   note.setPointerCapture(e.pointerId);
 });
@@ -432,7 +587,6 @@ canvas.addEventListener("pointermove", (e) => {
   if (!drag.moved && Math.hypot(dx, dy) < 4) return;
   if (!drag.moved) {
     drag.moved = true;
-    snapshot();
     drag.el.classList.add("is-dragging");
   }
   drag.n.x = Math.max(0, Math.round(drag.ox + dx));
@@ -442,9 +596,26 @@ canvas.addEventListener("pointermove", (e) => {
 });
 const endDrag = () => {
   if (!drag) return;
+  const { n, ox, oy, moved } = drag;
   drag.el.classList.remove("is-dragging");
-  if (drag.moved) save();
   drag = null;
+  if (!moved) return;
+  // 드래그가 끝났을 때 한 번만 서버에 보낸다 (위치는 팀원 누구나 바꿀 수 있음)
+  const nx = n.x;
+  const ny = n.y;
+  api.patch(`/memos/${n.id}`, { x: nx, y: ny }).then(
+    () => pushUndo(async () => {
+      n.x = ox;
+      n.y = oy;
+      await api.patch(`/memos/${n.id}`, { x: ox, y: oy });
+    }),
+    (err) => {
+      n.x = ox;
+      n.y = oy;
+      apiErr(err);
+      render();
+    },
+  );
 };
 canvas.addEventListener("pointerup", endDrag);
 canvas.addEventListener("pointercancel", endDrag);
@@ -461,9 +632,26 @@ async function init() {
     toast.error(err.message);
     return;
   }
-  load();
+  loadMeta();
   renderHead();
   render();
   renderSummary();
+  try {
+    await migrateOld();
+    await load();
+  } catch (err) {
+    toast.error(err.message);
+  }
+  render();
+  // 다른 팀원이 붙인 메모는 10초마다 새로 불러와 보여 준다 (입력·드래그 중에는 건너뜀)
+  setInterval(async () => {
+    if (document.hidden || state.editing != null || drag) return;
+    try {
+      await load();
+      render();
+    } catch {
+      /* 다음 주기에 다시 */
+    }
+  }, 10000);
 }
 init();
