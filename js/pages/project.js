@@ -6,9 +6,8 @@ import { PAGES } from "../config.js";
 import { mountLayout } from "../layout.js";
 import { escapeHtml, parseUtc, fmtRelative, getQuery, daysUntil, fmtShortDate, todayKst } from "../common.js";
 import { toast } from "../ui.js";
-import { avatarHtml, getLastTeamId, setLastTeamId, projectUrl, reportUrl } from "../team.js";
+import { avatarHtml, getLastTeamId, setLastTeamId, projectUrl, reportUrl, manageUrl } from "../team.js";
 import { openInviteModal } from "../invite-modal.js";
-import { openTeamManage } from "../team-modal.js";
 import { projectMenuHtml } from "../project-menu.js";
 import {
   COLUMNS,
@@ -566,7 +565,7 @@ async function init() {
   bindTools();
   bindBoard();
   $("invite-btn").addEventListener("click", () => openInviteModal(state.team, state.me));
-  $("manage-btn").addEventListener("click", () => openTeamManage({ team: state.team, me: state.me, onChange: () => load() }));
+  $("manage-btn").addEventListener("click", () => location.assign(manageUrl(state.team.id)));
   $("report-btn").addEventListener("click", () => location.assign(reportUrl(state.team.id)));
 
   // 팀을 막 만들었으면 바로 초대 모달 (Figma 13 "새 프로젝트 생성 및 팀원 초대")
