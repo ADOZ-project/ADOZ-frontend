@@ -58,7 +58,7 @@ export function menuHtml(items, activeKey) {
     .map(
       (m) => `<li><a class="side-link${m.key === activeKey ? " is-active" : ""}" href="${m.href}"
                 ${m.key === activeKey ? 'aria-current="page"' : ""}>
-                ${m.icon ? iconSpan(m.icon) : ""}<span>${escapeHtml(m.label)}</span></a></li>`,
+                ${m.icon ? iconSpan(m.key === activeKey ? `${m.icon}-fill` : m.icon) : ""}<span>${escapeHtml(m.label)}</span></a></li>`,
     )
     .join("");
   return `
