@@ -30,7 +30,7 @@ function refresh() {
       state.res = res;
     } catch (err) {
       toast.error(err.message);
-      state.res = { tasks: [], meetings: [], files: [] };
+      state.res = { tasks: [], meetings: [], files: [], memos: [] };
     }
     render();
   }, 250);
@@ -40,6 +40,7 @@ const TABS = [
   ["tasks", "할 일"],
   ["meetings", "회의록"],
   ["files", "자료"],
+  ["memos", "메모"],
 ];
 
 function taskRow(t, q) {
@@ -68,6 +69,14 @@ function fileRow(f, q) {
     </a>`;
 }
 
+function memoRow(m, q) {
+  return `<a class="srch-row" href="/pages/memo.html?team=${m.team_id}">
+      <span class="srch-ico">${icon("memo-text")}</span>
+      <span class="srch-text"><b>${highlight(m.text, q)}</b>
+        <small>${escapeHtml(m.team_name)}<i></i>${escapeHtml(m.who)}${m.tag ? `<i></i>#${escapeHtml(m.tag)}` : ""}</small></span>
+    </a>`;
+}
+
 function section(title, count, rows, moreHref, moreLabel) {
   if (!count) return "";
   return `<section class="srch-sec">
@@ -81,7 +90,7 @@ function render() {
   $("clear").hidden = !q;
   if (!q) {
     $("tabs").innerHTML = "";
-    $("results").innerHTML = `<div class="srch-empty"><b>검색어를 입력해 주세요</b><span>할 일, 회의록, 자료 이름으로 찾을 수 있어요</span></div>`;
+    $("results").innerHTML = `<div class="srch-empty"><b>검색어를 입력해 주세요</b><span>할 일, 회의록, 자료, 메모로 찾을 수 있어요</span></div>`;
     return;
   }
   if (!state.res) {
@@ -89,8 +98,8 @@ function render() {
     return;
   }
   const r = state.res;
-  const counts = { tasks: r.tasks.length, meetings: r.meetings.length, files: r.files.length };
-  counts.all = counts.tasks + counts.meetings + counts.files;
+  const counts = { tasks: r.tasks.length, meetings: r.meetings.length, files: r.files.length, memos: r.memos.length };
+  counts.all = counts.tasks + counts.meetings + counts.files + counts.memos;
   $("tabs").innerHTML = TABS.map(
     ([k, label]) =>
       `<button type="button" class="srch-tab${state.tab === k ? " is-active" : ""}" role="tab" aria-selected="${state.tab === k}" data-tab="${k}">${label} <b>${counts[k]}</b></button>`,
@@ -114,7 +123,8 @@ function render() {
   $("results").innerHTML =
     (show("tasks") ? section("할 일", counts.tasks, r.tasks.map((t) => taskRow(t, q)).join("")) : "") +
     (show("meetings") ? section("회의록", counts.meetings, r.meetings.map((m) => meetingRow(m, q)).join("")) : "") +
-    (show("files") ? section("자료", counts.files, r.files.map((f) => fileRow(f, q)).join("")) : "");
+    (show("files") ? section("자료", counts.files, r.files.map((f) => fileRow(f, q)).join("")) : "") +
+    (show("memos") ? section("메모", counts.memos, r.memos.map((m) => memoRow(m, q)).join("")) : "");
 }
 
 function setQuery(q) {

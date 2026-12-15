@@ -1,6 +1,6 @@
 // 홈 검색 (Figma 09-10~12): 서버 통합 검색 API (GET /search) 사용
 //  - 내가 속한 팀의 할 일·회의록(제목·요약·원문)·자료 파일명을 서버가 찾아 줌 (종류마다 최신순 최대 30개)
-//  - 메모는 API가 없어 검색하지 않음 (BACKEND_REQUESTS.md)
+//  - 메모도 검색됨 (type=memo, 내용에서 찾고 최근 수정한 순)
 import { api } from "./api.js";
 import { escapeHtml, daysUntil } from "./common.js";
 
@@ -55,13 +55,18 @@ async function build() {
  */
 export async function serverSearch(query, teamId = null) {
   const q = query.trim().slice(0, 100);
-  const empty = { tasks: [], meetings: [], files: [] };
+  const empty = { tasks: [], meetings: [], files: [], memos: [] };
   if (!q) return empty;
   const r = await api.get("/search", { q, ...(teamId ? { team_id: teamId } : {}) });
   return {
     tasks: (r.tasks ?? []).map((t) => ({ ...t, who: t.assignee_name ?? "" })),
     meetings: (r.meetings ?? []).map((m) => ({ ...m, snippet: m.snippet || null, speaker: null })),
     files: (r.uploads ?? []).map((u) => ({ ...u, who: u.uploader_name ?? "" })),
+    // 내용 첫 줄이 "#태그"면 태그와 본문을 나눠 둠
+    memos: (r.memos ?? []).map((m) => {
+      const t = String(m.content ?? "").match(/^#([^\s#][^\n]{0,11})\n/);
+      return { ...m, tag: t ? t[1].trim() : "", text: t ? m.content.slice(t[0].length) : m.content, who: m.created_by_name ?? "" };
+    }),
   };
 }
 
