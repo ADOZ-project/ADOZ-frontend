@@ -54,4 +54,4 @@ export const reject = (task, reason) => api.post(`/tasks/${task.id}/reject`, rea
 
 // 완료 제출 결과 안내 문구
 export const submitMessage = (updated) =>
-  updated.status === "DONE" ? "완료했어요! 기여도에 반영돼요" : "완료를 제출했어요. 팀원이 승인하면 완료돼요";
+  updated.status === "DONE" ? "완료 처리했어요" : "완료를 제출했어요";

@@ -145,7 +145,7 @@ function renderTasks() {
         <img src="/assets/images/characters/d-mascot.svg" alt="" />
         <strong>아직 분배할 회의록이 없어요</strong>
         <p>회의 내용을 올리면 AI가 할 일을 찾아 줘요</p>
-        <a class="round-btn primary" href="/pages/meetings.html">회의록 올리기</a>
+        <a class="round-btn primary" href="/pages/meeting-upload.html">회의록 올리기</a>
       </li>`;
     $("summary").innerHTML = "";
     return;

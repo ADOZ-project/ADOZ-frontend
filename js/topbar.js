@@ -1,7 +1,8 @@
 // 홈 화면(메인·수신함) 상단바: 검색 + 알림 + 설정 + 내 프로필
 import { api } from "./api.js";
 import { escapeHtml } from "./common.js";
-import { toast } from "./ui.js";
+import { toast, confirmModal } from "./ui.js";
+import { logout } from "./session.js";
 import { PAGES } from "./config.js";
 import { avatarHtml, characterHtml, projectUrl } from "./team.js";
 
@@ -27,9 +28,42 @@ export function mountTopbar(host, { me, teams = [], tasks = [], avatar = "char" 
     </div>
     <a class="top-icon" href="${PAGES.inbox}" aria-label="수신함">${icon("mail")}<i class="top-dot" hidden></i></a>
     <button type="button" class="top-icon" data-soon aria-label="설정">${icon("settings")}</button>
-    <a class="top-avatar" href="${PAGES.mypage}" aria-label="내 프로필">
-      ${avatar === "char" ? characterHtml(who) : avatarHtml(who, "avatar-34")}
-    </a>`;
+    <div class="profile-wrap">
+      <button type="button" class="top-avatar" aria-label="내 프로필 메뉴" aria-haspopup="menu" aria-expanded="false">
+        ${avatar === "char" ? characterHtml(who) : avatarHtml(who, "avatar-34")}
+      </button>
+      <div class="profile-pop" role="menu" hidden>
+        <div class="profile-who">
+          ${avatarHtml(who, "avatar-34")}
+          <div><strong>${escapeHtml(me.display_name || me.name)}</strong><small>${escapeHtml(me.email ?? "")}</small></div>
+        </div>
+        <a class="profile-item" role="menuitem" href="${PAGES.mypage}">${icon("nav-my")}마이페이지</a>
+        <button type="button" class="profile-item is-danger" role="menuitem" data-logout>${icon("logout")}로그아웃</button>
+      </div>
+    </div>`;
+
+  // 프로필 메뉴 (Figma 23): 마이페이지 / 로그아웃
+  const profileBtn = host.querySelector(".top-avatar");
+  const profilePop = host.querySelector(".profile-pop");
+  const setProfile = (open) => {
+    profilePop.hidden = !open;
+    profileBtn.classList.toggle("is-open", open);
+    profileBtn.setAttribute("aria-expanded", String(open));
+  };
+  profileBtn.addEventListener("click", () => setProfile(profilePop.hidden));
+  document.addEventListener("click", (e) => {
+    if (!host.querySelector(".profile-wrap").contains(e.target)) setProfile(false);
+  });
+  document.addEventListener("keydown", (e) => e.key === "Escape" && setProfile(false));
+  host.querySelector("[data-logout]").addEventListener("click", async () => {
+    setProfile(false);
+    const ok = await confirmModal({
+      title: "로그아웃할까요?",
+      description: "언제든 다시 로그인해서\n이어서 쓸 수 있어요.",
+      confirmText: "로그아웃",
+    });
+    if (ok) logout();
+  });
 
   host.querySelectorAll("[data-soon]").forEach((b) => b.addEventListener("click", () => toast.info(SOON)));
 

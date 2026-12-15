@@ -10,6 +10,7 @@ import { escapeHtml, todayKst } from "../common.js";
 import { toast, confirmModal } from "../ui.js";
 import { characterOf, projectUrl, resolveTeam } from "../team.js";
 import { openInviteModal } from "../invite-modal.js";
+import { saveRaw } from "../meeting-log.js";
 
 requireLogin();
 mountLayout();
@@ -361,6 +362,7 @@ async function endMeeting() {
     if (title) body.title = title;
     const meeting = await api.post(`/teams/${state.team.id}/meetings`, body, { timeout: TIMEOUT_MEETING_MS });
     localStorage.removeItem(draftKey());
+    saveRaw(meeting.id, raw, me.id); // 목록·상세의 원문·발언 횟수·올린 사람용 (API에 없음)
     location.href = `/pages/distributor.html?team=${state.team.id}&meeting=${meeting.id}`;
   } catch (err) {
     hide();

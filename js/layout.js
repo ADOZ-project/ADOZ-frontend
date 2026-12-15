@@ -19,7 +19,7 @@ const MENUS = {
   home: [
     { key: "main", label: "메인", icon: "menu-main", href: "/pages/main.html" },
     { key: "inbox", label: "수신함", icon: "menu-inbox", href: "/pages/inbox.html" },
-    { key: "meeting", label: "회의", icon: "menu-meeting", href: "/pages/meetings.html" },
+    { key: "meeting", label: "회의", icon: "menu-meeting", href: "/pages/meeting-list.html" },
   ],
   ai: [
     { key: "qna", label: "팀플 전용 Q&A", icon: "menu-qna", href: "/pages/qna.html" },
@@ -58,7 +58,7 @@ export function menuHtml(items, activeKey) {
     .map(
       (m) => `<li><a class="side-link${m.key === activeKey ? " is-active" : ""}" href="${m.href}"
                 ${m.key === activeKey ? 'aria-current="page"' : ""}>
-                ${m.icon ? iconSpan(m.icon) : ""}<span>${escapeHtml(m.label)}</span></a></li>`,
+                ${m.icon ? iconSpan(m.key === activeKey ? `${m.icon}-fill` : m.icon) : ""}<span>${escapeHtml(m.label)}</span></a></li>`,
     )
     .join("");
   return `
