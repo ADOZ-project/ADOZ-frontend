@@ -3,7 +3,7 @@ import { api, requireLogin } from "../api.js";
 import { getUser, refreshMe } from "../session.js";
 import { PAGES } from "../config.js";
 import { mountLayout } from "../layout.js";
-import { escapeHtml, fmtRelative, getQuery, daysUntil, fmtShortDate, todayKst } from "../common.js";
+import { escapeHtml, parseUtc, fmtRelative, getQuery, daysUntil, fmtShortDate, todayKst } from "../common.js";
 import { toast } from "../ui.js";
 import { avatarHtml, getLastTeamId, setLastTeamId, projectUrl, reportUrl } from "../team.js";
 import { openInviteModal } from "../invite-modal.js";
@@ -62,8 +62,9 @@ function renderHeader() {
   if (rank >= 0) {
     tags.push(`<span class="tag tag-me">내 기여도 ${Math.round(scores[rank].total)}% (${rank + 1}위)</span>`);
   }
-  // 시작일은 API에 없어서 마감일만 표시 (BACKEND_REQUESTS.md)
-  if (team.deadline) tags.push(`<span class="project-period">~ ${dotDate(team.deadline)}</span>`);
+  // 기간: 시작은 팀 만든 날(created_at, KST), 끝은 마감일 (Figma 16-01 "2026.12.01 – 2026.12.17")
+  const start = team.created_at ? new Date(parseUtc(team.created_at)).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }) : null;
+  if (team.deadline) tags.push(`<span class="project-period">${start ? `${dotDate(start)} – ` : "~ "}${dotDate(team.deadline)}</span>`);
   $("team-status").innerHTML = tags.join("");
 
   const shown = team.members.slice(0, 4);
