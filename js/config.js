@@ -24,6 +24,7 @@ export const PAGES = {
   teamStart: "/pages/team-start.html",
   teamJoined: "/pages/team-joined.html",
   project: "/pages/project.html",
+  teamManage: "/pages/team-manage.html",
   invite: "/pages/invite.html",
   report: "/pages/report.html",
   inbox: "/pages/inbox.html",

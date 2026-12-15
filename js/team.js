@@ -89,6 +89,7 @@ export const getLastTeamId = () => Number(localStorage.getItem(LAST_TEAM_KEY)) |
 export const setLastTeamId = (id) => localStorage.setItem(LAST_TEAM_KEY, String(id));
 
 export const projectUrl = (teamId, extra = {}) => `${PAGES.project}?${new URLSearchParams({ team: teamId, ...extra })}`;
+export const manageUrl = (teamId) => `${PAGES.teamManage}?${new URLSearchParams({ team: teamId })}`;
 export const reportUrl = (teamId) => `${PAGES.report}?${new URLSearchParams({ team: teamId })}`;
 
 /**
