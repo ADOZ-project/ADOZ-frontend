@@ -1054,6 +1054,77 @@ total = 100 × (0.3 × 발언 비중 + 0.4 × 할 일 비중 + 0.3 × 자료 비
 - 가중치(0.3/0.4/0.3)는 서버 설정이며 바뀔 수 있다.
 - 성향 라벨(`persona`)은 수치로 정해진다: 승인된 할 일 2개 이상 & 준수율 100% → `칼마감 지킴이형`, 그 외에는 비중이 가장 큰 항목에 따라 발언 → `아이디어 뱅크형`, 할 일 → `든든한 실행가형`, 자료 → `꼼꼼한 문서 장인형`, 데이터가 전혀 없으면 `탐색 중인 새싹형`.
 
+## 7-1. 캐릭터 꾸미기 (표정·색상·이름) — 새 필드
+
+새 엔드포인트는 없고 **필드만 추가**됐다. (엔드포인트 수 52개 그대로)
+
+### 새 필드 (Avatar, 4개)
+사용자가 나오는 **모든 응답**에 같은 이름으로 함께 들어 있다.
+
+| 필드 | 타입 | 설명 |
+| --- | --- | --- |
+| `character` | `"a"` \| `"d"` \| `"o"` \| `"z"` \| `null` | 몸통 4종 (기존 필드). `null`이면 `user_id`로 자동 배정 |
+| `character_face` | int(1~4) \| `null` | 표정 4종 중 몇 번째인지 (Figma 06 순서) |
+| `character_color` | int(1~4) \| `null` | 색상 4종 중 몇 번째인지 (Figma 06 순서) |
+| `display_name` | string \| `null` | 팀원에게 보이는 이름(1~20자). `null`이면 `name`(실명) 사용 |
+
+**들어 있는 곳**
+- `GET /me`, `PATCH /me`, 로그인 후 내 정보 → `User`
+- `GET /teams`, `GET /teams/{team_id}` → `members[]`, `pending_invites[]`
+- `GET /invites/{invite_code}` (초대 미리보기) → `members[]`
+- `GET /teams/{team_id}/comments` → 각 코멘트 작성자
+- `GET /users/search` → 검색 결과
+
+화면에 이름을 띄울 때는 `display_name ?? name`. `name`(가입 실명)은 리포트·PDF에 그대로 쓰인다. 회의록에 닉네임으로 쓴 줄(`다인쓰: …`)도 그 사람의 발언·할 일로 연결된다. (실명을 먼저 찾고, 없으면 닉네임과 정확히 같은 한 사람)
+
+### `PATCH /me` — 내 프로필(캐릭터 꾸미기) 수정
+보낸 필드만 바뀐다. Figma 06 저장 버튼에서 한 번에 보내면 된다.
+
+| 필드 | 값 |
+| --- | --- |
+| `character?` | `"a"` \| `"d"` \| `"o"` \| `"z"` (몸통) |
+| `character_face?` | 1~4 (표정) |
+| `character_color?` | 1~4 (색상) |
+| `display_name?` | 최대 20자, 앞뒤 공백 제거. 빈 문자열 `""`이면 지움(→ `name` 표시) |
+
+**요청**
+```json
+{"character": "o", "character_face": 3, "character_color": 2, "display_name": "다인쓰"}
+```
+
+**200 → `User`**
+```json
+{"id": 1, "name": "국다인", "email": "dain@adoz.kr", "character": "o", "character_face": 3,
+ "character_color": 2, "display_name": "다인쓰", "email_verified": false}
+```
+
+**에러**: `422` 캐릭터가 a/d/o/z가 아님 · 표정·색상이 1~4가 아님 · 이름이 20자 초과
+
+**예시 코드**
+```js
+const res = await fetch(`${BASE_URL}/me`, {
+  method: "PATCH",
+  headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+  body: JSON.stringify({ character: "o", character_face: 3, character_color: 2, display_name: "다인쓰" }),
+});
+const me = await res.json();
+```
+
+### 응답 예시 — 팀원 목록
+```json
+"members": [
+  {"user_id": 1, "name": "국다인", "role": "leader", "position": "UI/UX 설계",
+   "character": "o", "character_face": 3, "character_color": 2, "display_name": "다인쓰"},
+  {"user_id": 2, "name": "이하준", "role": "member", "position": null,
+   "character": null, "character_face": null, "character_color": null, "display_name": null}
+]
+```
+
+### 프론트 체크
+- [ ] `character`가 `null`이면 `user_id`로 자동 배정, `character_face`·`character_color`가 `null`이면 기본 표정·색상
+- [ ] 이름은 `display_name ?? name`
+- [ ] 표정·색상 번호(1~4)가 Figma 06의 어떤 표정·색상인지 프론트에서 정해서 고정
+
 ---
 
 ## 8. 프론트 구현 체크리스트
