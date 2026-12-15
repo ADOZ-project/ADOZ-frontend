@@ -20,12 +20,13 @@ const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
 // 상태 칩 (17: 진행 중 파랑, 승인 대기 노랑, 완료 초록, 할 일 분홍)
 const STATUS_CHIP = {
+  DRAFT: { label: "초안", cls: "is-draft" },
   TODO: { label: "할 일", cls: "is-todo" },
   DOING: { label: "진행 중", cls: "is-doing" },
   REVIEW: { label: "승인 대기", cls: "is-review" },
   DONE: { label: "완료", cls: "is-done" },
 };
-const STATUS_TEXT = { TODO: "할 일", DOING: "진행 중", REVIEW: "검토 요청 (승인 대기)", DONE: "완료" };
+const STATUS_TEXT = { DRAFT: "초안", TODO: "할 일", DOING: "진행 중", REVIEW: "검토 요청 (승인 대기)", DONE: "완료" };
 
 // "12.18 (금)"
 function dueLabel(dateStr) {
@@ -125,33 +126,34 @@ export function openTaskDetail(task, ctx) {
       foot = `<button type="button" class="btn btn-primary btn-block" data-act="submit">${task.status === "DOING" && rejection ? "다시 완료 제출" : "완료 제출"}</button>`;
     } else if (task.status === "REVIEW") {
       foot = `<button type="button" class="btn btn-gray btn-block" disabled>승인 대기 중</button>`;
+    } else if (draft && task.meeting_id) {
+      foot = `<a class="btn btn-soft btn-block" href="/pages/distributor.html?team=${team.id}&meeting=${task.meeting_id}">할 일 검토하러 가기</a>`;
     }
     const extras = [];
     if (mine && task.status === "REVIEW" && !reviewer) extras.push(["cancel", "제출 취소"]);
     if (mine && task.status === "DONE") extras.push(["reopen", "다시 진행하기"]);
-    if (leader) extras.push(["delete", "삭제", true]);
+    if (leader && !draft) extras.push(["delete", "삭제", true]);
 
     box.innerHTML = `
       <div class="drawer-top">
         <span class="chip ${chip.cls}">${chip.label}</span>
-        <span class="chip is-diff">난이도 ${(DIFFICULTY[task.difficulty] ?? DIFFICULTY[2]).label}</span>
+        <span class="chip is-diff is-diff${task.difficulty ?? 2}">난이도 ${(DIFFICULTY[task.difficulty] ?? DIFFICULTY[2]).label}</span>
         <span class="drawer-gap"></span>
-        ${leader && task.status !== "DONE" ? `<button type="button" class="drawer-edit" data-act="edit">${icon("edit")}수정</button>` : ""}
+        ${leader && task.status !== "DONE" && !draft ? `<button type="button" class="drawer-edit" data-act="edit">${icon("edit")}수정</button>` : ""}
         <button type="button" class="drawer-close" data-act="close" aria-label="닫기">${icon("close")}</button>
       </div>
       <h2 class="drawer-title" id="task-title">${escapeHtml(task.title)}</h2>
       ${task.description ? `<p class="drawer-desc">${escapeHtml(task.description)}</p>` : ""}
       <dl class="drawer-info">
-        <dt>담당자</dt><dd>${assignee ? `${avatarHtml(assignee, "avatar-24")}${escapeHtml(assignee.name)}` : escapeHtml(name)}</dd>
-        <dt>마감일</dt><dd>${task.due_date ? `${dueLabel(task.due_date)}${task.status === "DONE" ? "" : `<span class="chip is-dday">${fmtDday(task.due_date)}</span>`}` : "마감일 없음"}</dd>
+        <dt>담당자</dt><dd>${assignee ? `${avatarHtml(assignee, "avatar-24")}${escapeHtml(assignee.name)}` : `<span class="${task.assignee_id == null ? "is-unassigned" : ""}">${task.assignee_id == null ? "담당자 미정" : escapeHtml(name)}</span>`}</dd>
+        <dt>마감일</dt><dd>${task.due_date ? `${dueLabel(task.due_date)}${task.status === "DONE" ? "" : `<span class="chip is-dday">${fmtDday(task.due_date)}</span>`}` : `<span class="is-none">마감일 없음</span>`}</dd>
         <dt>난이도</dt><dd>${(DIFFICULTY[task.difficulty] ?? DIFFICULTY[2]).label} (${task.difficulty ?? 2})</dd>
         <dt>상태</dt><dd>${statusCell}</dd>
       </dl>
       ${banner}
       <section class="drawer-files" aria-label="자료">
         <h3>자료 <b data-count>0</b></h3>
-        ${canUpload ? `<button type="button" class="dropzone" data-act="pick-file">${icon("upload")}<strong>파일을 끌다 놓거나 눌러서 올려 주세요</strong><small>txt md csv docx pdf 파일을 10MB까지 올릴 수 있어요 (hwp는 올릴 수 없어요)</small></button><input type="file" accept=".txt,.md,.csv,.docx,.pdf" hidden />` : ""}
-        ${draft ? `<p class="task-lock">${icon("lock")}확정 전 할 일에는 자료를 올릴 수 없어요</p>` : ""}
+        ${canUpload || draft ? `<button type="button" class="dropzone${draft ? " is-locked" : ""}" data-act="pick-file" ${draft ? "disabled" : ""}>${icon("upload")}<strong>${draft ? "할 일을 확정한 뒤에 자료를 올릴 수 있어요" : "파일을 끌다 놓거나 눌러서 올려 주세요"}</strong><small>txt md csv docx pdf 파일을 10MB까지 올릴 수 있어요 (hwp는 올릴 수 없어요)</small></button><p class="drop-error" role="alert" hidden>${icon("alert-circle")}<span class="drop-msg"></span></p><input type="file" accept=".txt,.md,.csv,.docx,.pdf" hidden />` : ""}
         <ul class="file-list"><li class="file-empty">불러오는 중…</li></ul>
       </section>
       ${extras.length ? `<div class="drawer-extras">${extras.map(([a, l, danger]) => `<button type="button" class="task-edit-btn${danger ? " is-danger" : ""}" data-act="${a}">${l}</button>`).join("")}</div>` : ""}
@@ -281,11 +283,30 @@ function setupFiles(box, task, team, me, canUpload) {
   const count = box.querySelector("[data-count]");
   const input = box.querySelector(".drawer-files input[type=file]");
   const zone = box.querySelector(".dropzone");
+  const err = box.querySelector(".drop-error");
   let uploads = [];
+  let sending = null; // { name, pct, abort }
+
+  const showError = (msg) => {
+    if (!err) return;
+    err.querySelector(".drop-msg").textContent = msg;
+    err.hidden = !msg;
+    zone?.classList.toggle("is-error", !!msg);
+  };
 
   const render = () => {
     count.textContent = uploads.length;
-    list.innerHTML = uploads.length
+    const ext4 = (n) => (n.split(".").pop() || "").slice(0, 4).toUpperCase();
+    const progress = sending
+      ? `<li class="file-item is-sending">
+          <span class="file-ext">${escapeHtml(ext4(sending.name))}</span>
+          <span class="file-text"><strong title="${escapeHtml(sending.name)}">${escapeHtml(sending.name)}</strong>
+            <span class="file-bar"><i style="width:${sending.pct}%"></i></span>
+            <small>올리는 중 ${sending.pct}%</small></span>
+          <button type="button" class="file-cancel" data-cancel>취소</button>
+        </li>`
+      : "";
+    list.innerHTML = progress + (uploads.length
       ? uploads
           .map((u) => {
             const ext = (u.filename.split(".").pop() || "").slice(0, 4).toUpperCase();
@@ -298,7 +319,7 @@ function setupFiles(box, task, team, me, canUpload) {
             </li>`;
           })
           .join("")
-      : `<li class="file-empty">아직 올린 자료가 없어요</li>`;
+      : sending ? "" : `<li class="file-empty">아직 올린 자료가 없어요</li>`);
   };
 
   api
@@ -312,19 +333,33 @@ function setupFiles(box, task, team, me, canUpload) {
     });
 
   const upload = async (file) => {
-    if (!file) return;
+    if (!file || sending) return;
+    showError("");
     const ext = file.name.includes(".") ? file.name.slice(file.name.lastIndexOf(".")).toLowerCase() : "";
-    if (!UPLOAD_EXT.includes(ext)) return toast.error("txt, md, csv, docx, pdf 파일만 올릴 수 있어요");
-    if (file.size > UPLOAD_MAX) return toast.error("파일은 10MB 이하여야 해요");
+    if (!UPLOAD_EXT.includes(ext)) return showError(`'${file.name}'는 올릴 수 없어요. docx나 pdf로 바꿔서 올려 주세요`);
+    if (file.size > UPLOAD_MAX) return showError(`'${file.name}'는 ${(file.size / 1024 / 1024).toFixed(1)}MB예요. 10MB 이하 파일만 올릴 수 있어요`);
     zone.disabled = true;
     zone.classList.add("is-busy");
+    const req = api.uploadWithProgress(`/tasks/${task.id}/uploads`, file, {
+      onProgress: (pct) => {
+        if (sending) {
+          sending.pct = pct;
+          render();
+        }
+      },
+    });
+    sending = { name: file.name, pct: 0, abort: req.abort };
+    render();
     try {
-      const up = await api.upload(`/tasks/${task.id}/uploads`, file, { timeout: 60000 });
-      uploads.push(up);
+      const up = await req.promise;
+      uploads.unshift(up);
+      sending = null;
       render();
       toast.success(up.char_count ? "자료를 올렸어요. 기여도에 반영돼요" : "올렸지만 글자를 읽지 못했어요 (기여도 0)");
-    } catch (err) {
-      toast.error(err.message);
+    } catch (e) {
+      sending = null;
+      render();
+      if (!e.aborted) showError(e.message);
     } finally {
       zone.disabled = false;
       zone.classList.remove("is-busy");
@@ -352,6 +387,7 @@ function setupFiles(box, task, team, me, canUpload) {
   }
 
   list.addEventListener("click", async (e) => {
+    if (e.target.closest("[data-cancel]")) return sending?.abort();
     const btn = e.target.closest("[data-down]");
     if (!btn) return;
     const u = uploads.find((x) => x.id === Number(btn.dataset.down));
