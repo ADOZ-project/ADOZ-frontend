@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>퀵메모 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/team.css" />
+    <link rel="stylesheet" href="/css/memo.css" />
+  </head>
+  <body>
+    <div class="app" data-rail="chat" data-menu="memo">
+      <main class="app-main memo">
+        <header class="memo-head">
+          <div class="memo-titles">
+            <p class="memo-desc">AI가 요약한 회의 핵심과 팀원들의 아이디어를 포스트잇처럼 자유롭게 붙여보세요!</p>
+            <h1 class="memo-title">AI 회의 아카이브 &amp; 핵심 퀵메모</h1>
+          </div>
+          <div class="memo-tools">
+            <div class="memo-avatars" id="avatars"></div>
+            <span class="memo-count" id="member-count"></span>
+            <div class="memo-seg" role="tablist" aria-label="보기 방식">
+              <button type="button" class="memo-seg-btn is-active" role="tab" data-view="free"><span class="icon" style="--icon-url:url('/assets/icons/kanban.svg')" aria-hidden="true"></span>자유 보드 뷰</button>
+              <button type="button" class="memo-seg-btn" role="tab" data-view="grid"><span class="icon" style="--icon-url:url('/assets/icons/menu-main.svg')" aria-hidden="true"></span>카드 그리드 뷰</button>
+            </div>
+            <button type="button" class="memo-add" id="add-note"><span class="icon" style="--icon-url:url('/assets/icons/plus.svg')" aria-hidden="true"></span>새 포스트잇 추가</button>
+          </div>
+        </header>
+
+        <section class="memo-summary" id="summary" aria-label="AI 핵심 회의 요약"></section>
+
+        <section class="memo-board" id="board">
+          <div class="memo-canvas" id="canvas"></div>
+          <div class="memo-toolbar" role="toolbar" aria-label="메모 도구">
+            <button type="button" class="mt-btn is-active" id="tool-select" aria-label="선택"><span class="icon" style="--icon-url:url('/assets/icons/memo-cursor.svg')" aria-hidden="true"></span></button>
+            <span class="mt-sep"></span>
+            <div class="mt-colors" id="colors"></div>
+            <span class="mt-sep"></span>
+            <button type="button" class="mt-btn" data-soon="글자 상자" aria-label="글자"><span class="icon" style="--icon-url:url('/assets/icons/memo-text.svg')" aria-hidden="true"></span></button>
+            <button type="button" class="mt-btn" data-soon="이모지 붙이기" aria-label="이모지"><span class="icon" style="--icon-url:url('/assets/icons/memo-smile.svg')" aria-hidden="true"></span></button>
+            <button type="button" class="mt-btn" data-soon="연결선 그리기" aria-label="연결선"><span class="icon" style="--icon-url:url('/assets/icons/memo-pen.svg')" aria-hidden="true"></span></button>
+            <span class="mt-sep"></span>
+            <button type="button" class="mt-btn" id="undo" aria-label="되돌리기" disabled><span class="icon" style="--icon-url:url('/assets/icons/memo-undo.svg')" aria-hidden="true"></span></button>
+            <span class="mt-sep"></span>
+            <button type="button" class="mt-btn" id="zoom-out" aria-label="축소"><span class="icon" style="--icon-url:url('/assets/icons/memo-minus.svg')" aria-hidden="true"></span></button>
+            <span class="mt-zoom" id="zoom-label">100%</span>
+            <button type="button" class="mt-btn" id="zoom-in" aria-label="확대"><span class="icon" style="--icon-url:url('/assets/icons/plus.svg')" aria-hidden="true"></span></button>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/js/pages/memo.js"></script>
+  </body>
+</html>
