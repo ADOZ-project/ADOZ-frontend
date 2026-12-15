@@ -10,7 +10,7 @@ const RAIL = [
   { key: "home", label: "홈", icon: "nav-home", href: "/pages/main.html" },
   { key: "ai", label: "AI 도구", icon: "nav-ai", href: "/pages/distributor.html" },
   { key: "project", label: "프로젝트", icon: "nav-project", href: "/pages/project.html" },
-  { key: "chat", label: "AI 비서", icon: "nav-chat", href: "/pages/assistant.html" },
+  { key: "chat", label: "퀵메모", icon: "nav-chat", href: "/pages/memo.html" }, // Figma 22: 말풍선 아이콘 = AI 회의 아카이브 & 퀵메모 (AI 비서·Q&A는 번개 아이콘 메뉴)
   { key: "my", label: "마이페이지", icon: "nav-my", href: "/pages/mypage.html" },
 ];
 
