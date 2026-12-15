@@ -29,7 +29,13 @@
 }
 .area-work { grid-area: work; }
 .area-cal { grid-area: cal; }
-.area-day { grid-area: day; padding-top: 52px; }
+.area-day { grid-area: day; }
+/* 캘린더·날짜별 일정은 제목 높이까지 똑같이 맞추고, 카드 높이도 같게 늘린다 (Figma 09-01) */
+.area-cal,
+.area-day { display: flex; flex-direction: column; align-self: stretch; }
+.area-cal .m-card,
+.area-day .m-card { flex: 1; }
+.is-ghost { visibility: hidden; }
 .area-done { grid-area: done; }
 .area-team { grid-area: team; }
 
@@ -529,9 +535,6 @@
   .main-grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas: "work work" "cal day" "done done" "team team";
-  }
-  .area-day {
-    padding-top: 40px;
   }
 }
 .sub-link:hover {
