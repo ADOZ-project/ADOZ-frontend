@@ -1,10 +1,11 @@
 // 리포트 생성기 (Figma 리포트생성기 report.html): 프로젝트 정보·5각형 역량·팀원별 기여도·분석 카드·PDF
+import { stateViewHtml, showApiError } from "../state-view.js";
 import { api, download, requireLogin } from "../api.js";
 import { PAGES } from "../config.js";
 import { mountLayout } from "../layout.js";
 import { escapeHtml, getQuery, parseUtc, todayKst } from "../common.js";
 import { toast, bone } from "../ui.js";
-import { toneOf, getLastTeamId, setLastTeamId, reportUrl } from "../team.js";
+import { characterHtml, toneOf, getLastTeamId, setLastTeamId, reportUrl } from "../team.js";
 import { projectMenuHtml } from "../project-menu.js";
 
 requireLogin();
@@ -184,8 +185,31 @@ function renderCards() {
   $("cards-next").disabled = state.page >= pages - 1;
 }
 
+// Figma 24-03: 완료한 할 일·발언·자료가 아직 하나도 없을 때
+const hasNoData = () =>
+  state.scores.every((s) => !s.tasks_done && !s.tasks_assigned && !s.speech_share && !s.upload_chars && !(s.total > 0));
+
+function renderEmpty() {
+  document.querySelector(".report-left").innerHTML = `<div class="rp-card rp-empty">${stateViewHtml({
+    char: "d",
+    title: "아직 기여도 데이터가 없어요",
+    lines: ["할 일을 완료하고 회의록을 올리면", "팀원별 기여도와 역량 그래프가 채워져요"],
+    buttons: [{ label: "회의록 올리기", href: `/pages/meeting-upload.html?team=${state.team.id}`, kind: "soft" }],
+  })}</div>`;
+  $("cards").innerHTML = state.team.members
+    .map(
+      (m) => `<article class="seed-card">
+        ${characterHtml({ user_id: m.user_id, character: m.character })}
+        <div><h3>${escapeHtml(m.name)}</h3><span class="seed-tag">탐색 중인 새싹형</span><p>데이터가 쌓이면 협업 성향을 알려 드릴게요</p></div>
+      </article>`,
+    )
+    .join("");
+  $("cards-prev").disabled = $("cards-next").disabled = true;
+}
+
 function renderAll() {
   document.title = `${state.team.name} 기여도 리포트 | ADOZ`;
+  if (hasNoData()) return renderEmpty();
   renderInfo();
   renderRadar();
   renderBars();
@@ -272,7 +296,9 @@ async function init() {
     Object.assign(state, { team, scores, tasks, firstAt: team.created_at ?? hist[0]?.at ?? null });
     renderAll();
   } catch (err) {
-    document.querySelector(".report-grid").innerHTML = `<div class="report-empty"><strong>리포트를 불러오지 못했어요</strong>${escapeHtml(err.message)}</div>`;
+    if (!showApiError(document.querySelector(".report-grid"), err, { retry: () => location.reload() })) {
+      document.querySelector(".report-grid").innerHTML = `<div class="report-empty"><strong>리포트를 불러오지 못했어요</strong>${escapeHtml(err.message)}</div>`;
+    }
   }
 }
 init();

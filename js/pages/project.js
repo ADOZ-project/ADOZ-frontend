@@ -1,4 +1,5 @@
 // 13 프로젝트 작업실: 내 팀 목록 + 팀 정보 + 팀원 초대 모달 + 작업 보드(칸반) + 진행률·기여도
+import { stateViewHtml } from "../state-view.js";
 import { api, requireLogin } from "../api.js";
 import { getUser, refreshMe } from "../session.js";
 import { PAGES } from "../config.js";
@@ -152,11 +153,26 @@ function renderBoard() {
           ${addable ? `<button type="button" class="column-plus" data-add="${col.status}" aria-label="${col.label}에 작업 추가">${icon("plus")}</button>` : ""}
         </header>
         <div class="column-cards">
-          ${tasks.map((t) => cardHtml(t, col)).join("") || `<p class="column-empty">${emptyText(col.status)}</p>`}
+          ${tasks.map((t) => cardHtml(t, col)).join("") || `<p class="column-empty">${state.tasks.length ? emptyText(col.status) : "비어 있어요"}</p>`}
         </div>
         ${addable ? `<button type="button" class="column-add" data-add="${col.status}">${icon("plus")}작업 추가</button>` : ""}
       </section>`;
   }).join("");
+  // Figma 24-02: 할 일이 하나도 없으면 보드 위에 안내 카드
+  if (!state.tasks.length) {
+    $("board").insertAdjacentHTML(
+      "beforeend",
+      `<div class="board-empty">${stateViewHtml({
+        char: "a",
+        title: "아직 할 일이 없어요",
+        lines: ["회의록을 올리면 AI가 할 일을 뽑아 줘요.", "직접 추가해도 좋아요"],
+        buttons: [
+          { label: "회의록 올리기", href: `/pages/meeting-upload.html?team=${state.team.id}`, kind: "primary" },
+          { label: "새 작업 추가", act: "add-first", kind: "line", icon: "plus" },
+        ],
+      })}</div>`,
+    );
+  }
 }
 
 const emptyText = (status) =>
@@ -348,6 +364,7 @@ const taskById = (id) => state.tasks.find((t) => t.id === Number(id));
 function bindBoard() {
   const board = $("board");
   board.addEventListener("click", (e) => {
+    if (e.target.closest('[data-sv="add-first"]')) return openTaskForm(modalCtx({ status: "TODO" }));
     const add = e.target.closest("[data-add]");
     if (add) return openTaskForm(modalCtx({ status: add.dataset.add }));
     const card = e.target.closest(".task-card");
