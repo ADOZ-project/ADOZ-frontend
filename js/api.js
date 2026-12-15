@@ -108,8 +108,17 @@ export async function request(path, opts = {}) {
   if (raw) return res;
   if (res.status === 204) return null;
   const json = await res.json();
+  useDisplayName(json); // 바꾼 이름(display_name)을 name 자리에 반영
   collectCharacters(json); // 서버에 저장된 캐릭터를 아바타에 반영
   return json;
+}
+
+// 서버는 name(가입 이름)과 display_name(바꾼 이름)을 따로 준다 → 사람 객체는 name을 display_name으로 바꿔 모든 화면에 반영
+function useDisplayName(v) {
+  if (Array.isArray(v)) return v.forEach(useDisplayName);
+  if (!v || typeof v !== "object") return;
+  if (typeof v.display_name === "string" && v.display_name && typeof v.name === "string") v.name = v.display_name;
+  Object.values(v).forEach((x) => x && typeof x === "object" && useDisplayName(x));
 }
 
 export const api = {
