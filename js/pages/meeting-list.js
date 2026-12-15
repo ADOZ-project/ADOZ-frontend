@@ -56,7 +56,7 @@ function renderTable() {
       <div class="mlog-empty">
         <b>아직 올린 회의록이 없어요</b>
         <span>회의록을 올리면 AI가 할 일을 찾아 줘요</span>
-        <a class="mbtn mbtn-primary" href="/pages/meetings.html">새 회의록 올리기</a>
+        <a class="mbtn mbtn-primary" href="/pages/meeting-upload.html">새 회의록 올리기</a>
       </div>`;
     return;
   }
@@ -83,7 +83,7 @@ async function init() {
     $("crumb").innerHTML = `<span>${escapeHtml(state.team.name)}</span><i class="sep"></i><span>회의</span>`;
     const q = `?team=${state.team.id}`;
     $("start-btn").href = `/pages/meetings.html${q}`;
-    $("upload-btn").href = `/pages/meetings.html${q}`;
+    $("upload-btn").href = `/pages/meeting-upload.html${q}`;
 
     const brief = await api.get(`/teams/${state.team.id}/meetings`);
     state.meetings = brief;
