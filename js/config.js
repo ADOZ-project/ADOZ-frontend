@@ -28,6 +28,7 @@ export const PAGES = {
   report: "/pages/report.html",
   inbox: "/pages/inbox.html",
   meetings: "/pages/meetings.html",
+  meetingList: "/pages/meeting-list.html",
   distributor: "/pages/distributor.html",
   mypage: "/pages/mypage.html",
 };

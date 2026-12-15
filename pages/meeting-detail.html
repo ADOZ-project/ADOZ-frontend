@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>회의록 상세 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/team.css" />
+    <link rel="stylesheet" href="/css/meeting-log.css" />
+  </head>
+  <body>
+    <div class="app" data-rail="home" data-menu="meeting">
+      <main class="app-main mlog">
+        <header class="mlog-head">
+          <div class="mlog-titles">
+            <nav class="mlog-crumb" id="crumb" aria-label="현재 위치"></nav>
+            <h1 class="mlog-title" id="title"></h1>
+            <p class="mlog-desc" id="desc"></p>
+          </div>
+          <div class="mlog-actions">
+            <button type="button" class="mbtn mbtn-line" id="raw-btn" hidden>원문 보기</button>
+            <button type="button" class="mbtn mbtn-danger" id="delete-btn" hidden>삭제</button>
+          </div>
+        </header>
+
+        <div class="mlog-banner" id="banner" hidden></div>
+
+        <div class="mlog-detail">
+          <section class="mlog-card mlog-left">
+            <h2 class="mlog-h">회의 요약</h2>
+            <ul class="mlog-summary" id="summary"></ul>
+            <div class="mlog-speech" id="speech"></div>
+          </section>
+          <section class="mlog-card mlog-right">
+            <h2 class="mlog-h" id="tasks-title"></h2>
+            <ul class="mlog-tasks" id="tasks"></ul>
+            <a class="mlog-kanban" id="kanban" href="#" hidden>칸반에서 모두 보기</a>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/js/pages/meeting-detail.js"></script>
+  </body>
+</html>
