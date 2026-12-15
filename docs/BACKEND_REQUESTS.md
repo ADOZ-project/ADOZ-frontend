@@ -313,9 +313,6 @@ PATCH /me
 - 응답 예시: `{"id": 1, "board_id": 3, "tag": "아이디어", "text": "...", "color": "yellow|pink|purple|blue", "x": 120, "y": 80, "rotation": -2.0, "author_id": 2, "created_at": "...", "reactions": {"fire": [2, 5], "like": [], "heart": [3]}}`
 - 이유: 명세서에 메모 API가 없어서 저장·공유가 불가능. 자유 보드의 위치(x, y)도 같이 저장돼야 함. 접속 중 표시용 접속 상태(presence)도 있으면 좋음
 
-<!-- 여기서부터 추가 -->
-# ⬇️ 여기서부터 추가 (이 아래는 아직 보내지 않은 요청)
-
 ## 최종 정리: 남은 백엔드 요청 한 번에 (2026-12-15)
 
 > 지금까지 문서에 흩어져 있던 요청 중 **서버에 아직 없는 것**만 다시 모은 목록입니다. (서버 `/openapi.json` 57개 엔드포인트와 비교함)
@@ -368,3 +365,6 @@ PATCH /me
 - **음성 기록(STT)**: `POST /teams/{team_id}/meetings/audio` (음성 파일 → 텍스트·화자 분리).
 - **애플 로그인**: `POST /auth/oauth/apple` (현재 501).
 - **외부 협업 도구 연동**: `GET/POST/DELETE /me/integrations/{provider}` (구글 드라이브·피그마·구글 캘린더).
+
+<!-- 여기서부터 추가 -->
+# ⬇️ 여기서부터 추가 (이 아래는 아직 보내지 않은 요청)
