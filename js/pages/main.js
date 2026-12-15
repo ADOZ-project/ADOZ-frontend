@@ -170,9 +170,8 @@ function renderDone() {
     lastWeek > 0
       ? `지난주 보다 <b>${thisWeek >= lastWeek ? "+" : "-"}${Math.abs(Math.round(((thisWeek - lastWeek) / lastWeek) * 100))}%</b> ${thisWeek >= lastWeek ? "더 많은" : "더 적은"} 작업을 완료했어요`
       : `최근 7일 동안 <b>${thisWeek}개</b>의 작업을 완료했어요`;
-  const first = state.teams[0];
   $("done-card").innerHTML = `
-    <div class="done-head"><span>${icon("check-circle")}${diff}</span><a class="done-all" href="${first ? projectUrl(first.id) : "#"}">모두 보기</a></div>
+    <div class="done-head"><span>${icon("check-circle")}${diff}</span><a class="done-all" href="/pages/recent-done.html">모두 보기</a></div>
     ${done
       .slice(0, 3)
       .map((t) => `<a class="done-row" href="${projectUrl(t.team_id)}"><div><strong>${escapeHtml(t.title)}</strong><small>${escapeHtml(teamName(t.team_id))}</small></div><time>${fmtRelative(t.completed_at)}</time>${icon("more-horizontal")}</a>`)
@@ -210,7 +209,7 @@ function renderTeam() {
     .sort((a, b) => parseUtc(b.completed_at) - parseUtc(a.completed_at))
     .slice(0, 3);
   $("feed-card").innerHTML = `
-    <div class="feed-head"><b>오늘</b></div>
+    <div class="feed-head"><b>오늘</b><a class="feed-all" href="/pages/team-activity.html">전체 활동</a></div>
     ${
       feed.length
         ? `<ul class="feed">${feed

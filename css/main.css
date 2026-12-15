@@ -537,3 +537,13 @@
 .sub-link:hover {
   color: var(--primary);
 }
+.feed-head {
+  justify-content: space-between;
+}
+.feed-all {
+  font-size: 12px;
+  color: #7f8fa3;
+}
+.feed-all:hover {
+  color: var(--primary);
+}
