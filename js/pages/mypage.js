@@ -1,7 +1,7 @@
 // 마이페이지 (Figma 12 계정 및 프로필 설정)
 // 서버에는 GET /me(이름·이메일)만 있어서, 나머지 프로필·설정은 이 기기(localStorage)에 임시 저장 (BACKEND_REQUESTS.md)
 import { api, requireLogin } from "../api.js";
-import { getUser, refreshMe } from "../session.js";
+import { getUser, refreshMe, updateName } from "../session.js";
 import { mountLayout } from "../layout.js";
 import { getLook, mascotSvg, TONES } from "../mascot.js";
 import { escapeHtml } from "../common.js";
@@ -214,7 +214,6 @@ form.addEventListener("input", (e) => {
   if (el.name === "school" || el.name === "major") renderSchool();
 });
 
-$("f-name").addEventListener("click", () => toast.info("이름 변경은 아직 준비 중이에요"));
 $("pf-cam").addEventListener("click", () => (location.href = "/pages/character.html?back=mypage"));
 
 $("tools").addEventListener("click", (e) => {
@@ -257,15 +256,27 @@ $("pf-tags").addEventListener("click", (e) => {
   input.addEventListener("blur", commit);
 });
 
-form.addEventListener("submit", (e) => {
+form.addEventListener("submit", async (e) => {
   e.preventDefault();
-  if (!isDirty()) return toast.info("바뀐 내용이 없어요");
+  const newName = $("f-name").value.trim();
+  const nameChanged = newName !== state.me.name;
+  if (!isDirty() && !nameChanged) return toast.info("바뀐 내용이 없어요");
+  if (nameChanged) {
+    if (!newName) return toast.error("이름을 입력해 주세요");
+    try {
+      state.me = await updateName(newName);
+      renderAccount();
+    } catch (err) {
+      return toast.error(err.message);
+    }
+  }
   state.saved = clone(state.draft);
   localStorage.setItem(state.key, JSON.stringify(state.saved));
   toast.success("변경사항을 저장했어요");
 });
 
 $("cancel").addEventListener("click", () => {
+  $("f-name").value = state.me.name;
   if (!isDirty()) return;
   state.draft = clone(state.saved);
   fillForm();

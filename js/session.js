@@ -11,7 +11,8 @@ export const getUser = () => {
     return null;
   }
 };
-const setUser = (user) => localStorage.setItem(USER_KEY, JSON.stringify(user));
+// 서버의 display_name(팀원에게 보이는 이름)이 있으면 그 이름을 name으로 써서 모든 화면에 바로 반영
+const setUser = (user) => localStorage.setItem(USER_KEY, JSON.stringify(user?.display_name ? { ...user, name: user.display_name } : user));
 
 // 로그인 → 토큰 저장 → GET /me (login 응답엔 사용자 정보가 없음)
 export async function login(email, password) {
@@ -51,4 +52,11 @@ export const isLoggedIn = () => !!getToken();
 export function safeNext(fallback = PAGES.main) {
   const next = new URLSearchParams(location.search).get("next");
   return next && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
+}
+
+// 이름 바꾸기 (PATCH /me display_name, 1~20자)
+export async function updateName(name) {
+  const me = await api.patch("/me", { display_name: name });
+  setUser(me);
+  return me;
 }
