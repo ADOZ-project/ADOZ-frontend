@@ -1,11 +1,11 @@
 // 마이페이지 (Figma 12 계정 및 프로필 설정)
 // 서버에는 GET /me(이름·이메일)만 있어서, 나머지 프로필·설정은 이 기기(localStorage)에 임시 저장 (BACKEND_REQUESTS.md)
 import { api, requireLogin } from "../api.js";
-import { getUser, refreshMe, logout } from "../session.js";
+import { getUser, refreshMe } from "../session.js";
 import { mountLayout } from "../layout.js";
 import { getLook, mascotSvg, TONES } from "../mascot.js";
 import { escapeHtml } from "../common.js";
-import { toast, confirmModal } from "../ui.js";
+import { toast } from "../ui.js";
 import { avatarHtml, characterOf } from "../team.js";
 
 requireLogin();
@@ -293,9 +293,3 @@ async function init() {
   loadRank();
 }
 init();
-
-// 로그아웃 (Figma에 버튼 없음 → 임시, DESIGN_REQUESTS.md)
-$("logout-btn").addEventListener("click", async () => {
-  const ok = await confirmModal({ title: "로그아웃할까요?", confirmText: "로그아웃", danger: true });
-  if (ok) logout();
-});

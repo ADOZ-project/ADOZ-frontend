@@ -574,8 +574,3 @@
     padding-left: 0;
   }
 }
-
-/* 로그아웃 버튼 (Figma 없음, 임시) */
-.logout-btn {
-  align-self: flex-end;
-}
