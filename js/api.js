@@ -123,6 +123,39 @@ export const api = {
     fd.append("file", file);
     return request(path, { ...opts, method: "POST", body: fd });
   },
+  // 진행률·취소가 필요한 업로드 (fetch는 업로드 진행률을 못 줘서 XHR). abort()로 취소하면 reject(AbortError 상태 499)
+  uploadWithProgress: (path, file, { onProgress, timeout = 60000 } = {}) => {
+    const xhr = new XMLHttpRequest();
+    const done = new Promise((resolve, reject) => {
+      xhr.open("POST", API_BASE_URL + path);
+      const token = getToken();
+      if (token) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+      xhr.timeout = timeout;
+      xhr.upload.onprogress = (e) => e.lengthComputable && onProgress?.(Math.round((e.loaded / e.total) * 100));
+      xhr.onload = () => {
+        let json = null;
+        try {
+          json = JSON.parse(xhr.responseText);
+        } catch {
+          /* JSON이 아님 */
+        }
+        if (xhr.status === 401) {
+          clearToken();
+          goLogin();
+          return reject(new ApiError(401, "로그인이 필요해요."));
+        }
+        if (xhr.status >= 200 && xhr.status < 300) return resolve(json);
+        reject(new ApiError(xhr.status, json?.detail ?? null));
+      };
+      xhr.onerror = () => reject(new ApiError(0, null));
+      xhr.ontimeout = () => reject(new ApiError(408, null));
+      xhr.onabort = () => reject(Object.assign(new ApiError(499, "취소했어요."), { aborted: true }));
+      const fd = new FormData();
+      fd.append("file", file);
+      xhr.send(fd);
+    });
+    return { promise: done, abort: () => xhr.abort() };
+  },
 };
 
 // PDF·파일 다운로드: fetch + Blob (리포트는 POST)
