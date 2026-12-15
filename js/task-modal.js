@@ -380,61 +380,128 @@ export function openTaskForm(ctx) {
   const diff = task?.difficulty ?? 2;
   const where = adding && ctx.status === "DOING" ? " (진행 중)" : "";
 
+  let due = task?.due_date ?? "";
+  const cur = () => choices.find((m) => m.user_id === selected) ?? choices[0];
+  let pick = cur();
+  const pickHtml = (m) => `${avatarHtml(m)}<span>${escapeHtml(m.name)}</span>`;
+
   const { box, close } = openShell(
-    `<form class="modal edit-modal" novalidate>
-      <h2 class="modal-title" id="form-title">${adding ? `새 작업 추가${where}` : "할 일 수정"}</h2>
-      <label class="edit-field">할 일
-        <input name="title" maxlength="300" value="${escapeHtml(task?.title ?? "")}" placeholder="예) 발표 자료 초안 만들기" required />
-        <span class="edit-error" hidden>할 일을 입력해 주세요</span>
+    `<form class="modal task-form" novalidate>
+      <header class="tf-head">
+        <div>
+          <h2 class="tf-title" id="form-title">${adding ? `새 작업 추가${where}` : "할 일 수정"}</h2>
+          ${adding ? "" : `<p class="tf-sub">확정된 할 일은 팀장만 고칠 수 있어요</p>`}
+        </div>
+        <button type="button" class="tf-close" data-act="cancel" aria-label="닫기">${icon("close")}</button>
+      </header>
+      <label class="tf-field"><span class="tf-label">제목</span>
+        <input name="title" maxlength="300" value="${escapeHtml(task?.title ?? "")}" placeholder="할 일을 입력해 주세요" autocomplete="off" />
+        <span class="tf-hint is-error" hidden>할 일을 입력해 주세요</span>
       </label>
-      <label class="edit-field">담당자
-        <select name="assignee" ${choices.length > 1 ? "" : "disabled"}>
-          ${choices.map((m) => `<option value="${m.user_id}" ${m.user_id === selected ? "selected" : ""}>${escapeHtml(m.name)}${m.user_id === me.id ? " (나)" : ""}</option>`).join("")}
-        </select>
-        ${leader ? "" : `<span class="edit-hint">다른 팀원에게 배정하는 건 팀장만 할 수 있어요</span>`}
-      </label>
-      <label class="edit-field">마감일
-        <input name="due" type="date" value="${task?.due_date ?? ""}" />
-        ${task?.due_date ? `<span class="edit-hint">비우면 마감일이 지워져요</span>` : ""}
-      </label>
-      <div class="edit-field" role="radiogroup" aria-label="난이도">난이도
-        <div class="diff-group">${[3, 2, 1]
+      <div class="tf-field"><span class="tf-label">담당자</span>
+        <div class="tf-select" data-assignee>
+          <button type="button" class="tf-control" aria-haspopup="listbox" aria-expanded="false" ${choices.length > 1 ? "" : "disabled"}>
+            <span class="tf-value">${pick ? pickHtml(pick) : `<span class="is-empty">팀원 선택</span>`}</span>${icon("chevron-down")}
+          </button>
+          <ul class="tf-menu" role="listbox" hidden>
+            ${choices.map((m) => `<li><button type="button" role="option" data-uid="${m.user_id}" aria-selected="${m.user_id === pick?.user_id}">${pickHtml(m)}${m.user_id === me.id ? `<em>나</em>` : ""}</button></li>`).join("")}
+          </ul>
+        </div>
+        ${leader ? "" : `<span class="tf-hint">다른 팀원에게 배정하는 건 팀장만 할 수 있어요</span>`}
+      </div>
+      <div class="tf-field"><span class="tf-label">마감일 <small>(선택)</small></span>
+        <div class="tf-control tf-date">
+          <button type="button" class="tf-date-open" data-act="date">${icon("calendar")}<span class="tf-date-text"></span></button>
+          <button type="button" class="tf-date-clear" data-act="clear-date" aria-label="마감일 지우기" hidden>${icon("close")}</button>
+          ${icon("chevron-down")}
+          <input type="date" name="due" tabindex="-1" aria-hidden="true" />
+        </div>
+        <span class="tf-hint" data-date-hint hidden>마감일을 지웠어요. 마감일 없이도 저장할 수 있어요</span>
+      </div>
+      <div class="tf-field" role="radiogroup" aria-label="난이도"><span class="tf-label">난이도</span>
+        <div class="tf-seg">${[1, 2, 3]
           .map(
-            (d) => `<label><input type="radio" name="diff" value="${d}" ${d === diff ? "checked" : ""} />
-              <span>${DIFFICULTY[d].label} · ${d * 10}점</span></label>`,
+            (d) => `<label class="is-d${d}"><input type="radio" name="diff" value="${d}" ${d === diff ? "checked" : ""} />
+              <span>${DIFFICULTY[d].label}</span></label>`,
           )
           .join("")}</div>
       </div>
-      <div class="modal-buttons">
-        <button type="button" class="btn btn-gray" data-act="cancel">취소</button>
-        <button type="submit" class="btn btn-primary">${adding ? "추가" : "저장"}</button>
+      <div class="tf-buttons">
+        <button type="button" class="tf-btn is-cancel" data-act="cancel">취소</button>
+        <button type="submit" class="tf-btn is-submit">${adding ? "추가하기" : "저장하기"}</button>
       </div>
     </form>`,
     "form-title",
   );
 
-  box.querySelector("[data-act=cancel]").addEventListener("click", close);
+  box.querySelectorAll("[data-act=cancel]").forEach((b) => b.addEventListener("click", close));
   const titleInput = box.querySelector("[name=title]");
+  const submitBtn = box.querySelector("[type=submit]");
+  const syncSubmit = () => (submitBtn.disabled = adding && !titleInput.value.trim());
   titleInput.addEventListener("input", () => {
-    titleInput.closest(".edit-field").classList.remove("is-error");
-    box.querySelector(".edit-error").hidden = true;
+    titleInput.closest(".tf-field").classList.remove("is-error");
+    box.querySelector(".tf-hint.is-error").hidden = true;
+    syncSubmit();
   });
+  syncSubmit();
   setTimeout(() => titleInput.focus());
+
+  // 담당자 드롭다운
+  const sel = box.querySelector("[data-assignee]");
+  const menu = sel.querySelector(".tf-menu");
+  const selBtn = sel.querySelector(".tf-control");
+  const setMenu = (open) => {
+    menu.hidden = !open;
+    selBtn.setAttribute("aria-expanded", open);
+  };
+  selBtn.addEventListener("click", () => setMenu(menu.hidden));
+  menu.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-uid]");
+    if (!b) return;
+    pick = choices.find((m) => m.user_id === Number(b.dataset.uid));
+    sel.querySelector(".tf-value").innerHTML = pickHtml(pick);
+    menu.querySelectorAll("[data-uid]").forEach((x) => x.setAttribute("aria-selected", x === b));
+    setMenu(false);
+  });
+  box.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-assignee]")) setMenu(false);
+  });
+
+  // 마감일 (달력은 숨긴 date input의 선택창을 연다)
+  const dateInput = box.querySelector("[name=due]");
+  const dateHint = box.querySelector("[data-date-hint]");
+  const showDue = () => {
+    const el = box.querySelector(".tf-date-text");
+    const [y, m, d] = due ? due.split("-").map(Number) : [];
+    el.textContent = due ? `${y}.${String(m).padStart(2, "0")}.${String(d).padStart(2, "0")} (${WEEK[new Date(y, m - 1, d).getDay()]})` : "마감일 없음";
+    el.classList.toggle("is-empty", !due);
+    box.querySelector(".tf-date-clear").hidden = !due;
+    dateInput.value = due;
+    dateHint.hidden = due || !task?.due_date;
+  };
+  showDue();
+  box.querySelector("[data-act=date]").addEventListener("click", () => (dateInput.showPicker ? dateInput.showPicker() : dateInput.focus()));
+  dateInput.addEventListener("change", () => {
+    due = dateInput.value;
+    showDue();
+  });
+  box.querySelector("[data-act=clear-date]").addEventListener("click", () => {
+    due = "";
+    showDue();
+  });
 
   box.addEventListener("submit", async (e) => {
     e.preventDefault();
     const f = new FormData(box);
     const title = String(f.get("title") ?? "").trim();
     if (!title) {
-      titleInput.closest(".edit-field").classList.add("is-error");
-      box.querySelector(".edit-error").hidden = false;
+      titleInput.closest(".tf-field").classList.add("is-error");
+      box.querySelector(".tf-hint.is-error").hidden = false;
       titleInput.focus();
       return;
     }
-    const assignee = Number(box.querySelector("[name=assignee]").value);
-    const due = f.get("due") || null;
+    const assignee = pick?.user_id ?? me.id;
     const difficulty = Number(f.get("diff"));
-    const submitBtn = box.querySelector("[type=submit]");
     submitBtn.disabled = true;
     try {
       if (adding) {

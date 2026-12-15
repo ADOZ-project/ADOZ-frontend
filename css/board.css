@@ -225,3 +225,56 @@
 .reject-modal { width: 480px; gap: 10px; }
 .reject-modal .opt { font-weight: 400; color: var(--text-weak); }
 .reject-hint { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-weak); }
+
+/* ---------- 새 작업 추가·할 일 수정 모달 (Figma 17-05~08) ---------- */
+.task-form { width: 520px; max-width: calc(100vw - 32px); padding: 32px; gap: 0; border-radius: 24px; text-align: left; align-items: stretch; }
+.tf-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 22px; }
+.tf-title { margin: 0; font-size: 22px; font-weight: 700; color: #1b2430; }
+.tf-sub { margin: 6px 0 0; font-size: 13px; color: #458cff; }
+.tf-close { width: 24px; height: 24px; display: grid; place-items: center; color: #7f8fa3; }
+.tf-close .icon { width: 14px; height: 14px; }
+.tf-field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; position: relative; }
+.tf-label { font-size: 14px; font-weight: 600; color: #1b2430; }
+.tf-label small { font-size: 14px; font-weight: 400; color: #7f8fa3; }
+.tf-field > input, .tf-control {
+  height: 48px; padding: 0 16px; border: 1px solid #e1e7ee; border-radius: 12px; background: #f5f7f9;
+  font: inherit; font-size: 15px; color: #1b2430; outline: none; width: 100%; box-sizing: border-box;
+}
+.tf-field > input:focus { border-color: var(--primary); border-width: 2px; padding: 0 15px; background: #fff; }
+.tf-field > input::placeholder, .is-empty { color: #a3afbf; }
+.tf-field.is-error > input { border-color: var(--danger); }
+.tf-hint { font-size: 12px; color: #7f8fa3; }
+.tf-hint.is-error { color: var(--danger); }
+.tf-control { display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; }
+.tf-control:disabled { cursor: default; }
+.tf-control > .icon:last-child { margin-left: auto; width: 14px; height: 14px; color: #7f8fa3; }
+.tf-value { display: flex; align-items: center; gap: 10px; }
+.tf-value .avatar { width: 24px; height: 24px; font-size: 11px; }
+.tf-select { position: relative; }
+.tf-menu { position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid #e1e7ee; border-radius: 12px; box-shadow: 0 8px 24px rgba(27, 36, 48, 0.12); max-height: 220px; overflow-y: auto; }
+.tf-menu button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; font-size: 15px; color: #1b2430; text-align: left; }
+.tf-menu button:hover, .tf-menu button[aria-selected="true"] { background: #f2f6fb; }
+.tf-menu .avatar { width: 24px; height: 24px; font-size: 11px; }
+.tf-menu em { margin-left: auto; font-style: normal; font-size: 12px; color: #7f8fa3; }
+.tf-date { position: relative; padding: 0; }
+.tf-date-open { flex: 1; height: 100%; display: flex; align-items: center; gap: 10px; padding: 0 0 0 16px; font: inherit; font-size: 15px; color: #1b2430; text-align: left; }
+.tf-date-open .icon { width: 18px; height: 18px; color: #7f8fa3; }
+.tf-date-clear { width: 20px; height: 20px; display: grid; place-items: center; color: #7f8fa3; }
+.tf-date-clear .icon { width: 11px; height: 11px; }
+.tf-date > .icon:last-of-type { margin-right: 16px; }
+.tf-date input { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.tf-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 3px; background: #eef1f5; border-radius: 12px; }
+.tf-seg label { position: relative; }
+.tf-seg input { position: absolute; opacity: 0; }
+.tf-seg span { display: grid; place-items: center; height: 40px; border-radius: 10px; font-size: 15px; color: #8896a8; cursor: pointer; }
+.tf-seg input:checked + span { background: #fff; font-weight: 600; box-shadow: 0 1px 4px rgba(27, 36, 48, 0.1); }
+.tf-seg .is-d1 input:checked + span { color: #22b573; }
+.tf-seg .is-d2 input:checked + span { color: #f59f00; }
+.tf-seg .is-d3 input:checked + span { color: #f04452; }
+.tf-seg input:focus-visible + span { outline: 2px solid var(--primary-light); }
+.tf-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+.tf-btn { height: 48px; border-radius: 12px; font-size: 16px; font-weight: 600; }
+.tf-btn.is-cancel { background: #eef1f5; color: #1b2430; }
+.tf-btn.is-submit { background: var(--primary); color: #fff; }
+.tf-btn.is-submit:disabled { background: #eef1f5; color: #a3afbf; cursor: default; }
+.tf-date-clear[hidden], .tf-menu[hidden], .tf-hint[hidden] { display: none; }
