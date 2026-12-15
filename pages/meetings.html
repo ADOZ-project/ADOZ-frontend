@@ -10,34 +10,49 @@
   </head>
   <body>
     <div class="app" data-rail="home" data-menu="meeting">
-      <main class="app-main meet">
+      <main class="app-main meet" id="meet">
         <header class="meet-head">
-          <label class="meet-title-label">
-            <span class="sr-only">회의 제목</span>
-            <input id="meet-title" class="meet-title" maxlength="200" placeholder="회의 제목을 입력하세요" autocomplete="off" />
-          </label>
-          <h1 class="meet-team" id="team-name"><span class="bone" style="width: 220px; height: 33px"></span></h1>
-          <p class="meet-date" id="meet-date"></p>
-
-          <div class="meet-bubble" aria-hidden="true">
-            <span id="meet-bubble">대화에서 새로운 할 일들을 쏙쏙 뽑아 적는 중이에요, 회의에만 집중하세요!</span>
+          <div class="meet-crumb">
+            <span id="team-name"><span class="bone" style="width: 90px; height: 14px"></span></span>
+            <span class="sep" aria-hidden="true"></span>
+            <span>회의</span>
           </div>
-          <img class="meet-mascot" src="/assets/images/characters/a-mascot.svg" alt="" />
+          <div class="meet-titlerow">
+            <label class="meet-title-label">
+              <span class="sr-only">회의 제목</span>
+              <input id="meet-title" class="meet-title" maxlength="200" placeholder="회의 제목을 입력하세요" autocomplete="off" />
+            </label>
+            <img class="meet-mascot" src="/assets/images/characters/a-mascot.svg" alt="" />
+            <span class="meet-bubble" id="meet-bubble"></span>
+          </div>
+          <p class="meet-date" id="meet-date"></p>
         </header>
 
         <div class="meet-grid">
           <section class="meet-card" aria-label="회의 대화">
-            <div class="meet-tools">
-              <button type="button" class="meet-pill" data-soon>음성 기록</button>
-              <button type="button" class="meet-pill" data-soon>공유 화면 보기</button>
+            <div class="meet-tabs" role="tablist">
+              <button type="button" class="meet-tab is-on" role="tab" aria-selected="true">실시간 기록</button>
+              <button type="button" class="meet-tab" role="tab" aria-selected="false" data-soon>공유 화면</button>
             </div>
 
             <div class="transcript" id="transcript">
-              <ol class="lines" id="lines" aria-live="polite"></ol>
-              <div class="talking" id="talking" hidden>
-                <span class="talking-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                <span id="talking-text"></span>
+              <div class="mic-denied" id="mic-denied" hidden>
+                <span class="mic-denied-icon"><span class="icon" style="--icon-url: url('/assets/icons/mic-off.svg')" aria-hidden="true"></span></span>
+                <strong>마이크를 쓸 수 없어요</strong>
+                <p>브라우저 주소창 왼쪽의 자물쇠를 눌러 마이크를 허용해 주세요<br />허용하면 바로 기록을 시작해요</p>
+                <button type="button" class="mic-retry" id="mic-retry">다시 시도</button>
               </div>
+
+              <div class="chat" id="chat">
+                <p class="sys-pill" id="sys-pill"></p>
+                <ol class="lines" id="lines" aria-live="polite"></ol>
+              </div>
+              <div class="status-line" id="status-line" hidden>
+                <span class="wave" id="status-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span class="icon" id="status-pause" style="--icon-url: url('/assets/icons/pause.svg')" aria-hidden="true" hidden></span>
+                <span id="status-text"></span>
+              </div>
+
               <form class="composer" id="composer">
                 <label class="sr-only" for="composer-input">대화 입력</label>
                 <textarea
@@ -57,48 +72,37 @@
           <aside class="meet-side">
             <section class="side-card people-card" aria-label="참여자">
               <div class="people-top">
-                <span class="rec" id="rec">● REC <span id="rec-time">00:00:00</span></span>
+                <span class="rec" id="rec"><i class="rec-dot" aria-hidden="true"></i><span id="rec-label">기록 중</span> <span id="rec-time">00:00:00</span></span>
                 <div class="people-actions">
-                  <button type="button" class="icon-btn" id="pause-btn" aria-label="기록 일시정지" title="일시정지">
-                    <span class="icon" style="--icon-url: url('/assets/icons/pause.svg')" aria-hidden="true"></span>
+                  <button type="button" class="round-btn" id="pause-btn" aria-label="기록 일시정지" title="일시정지">
+                    <span class="icon" id="pause-icon" style="--icon-url: url('/assets/icons/pause.svg')" aria-hidden="true"></span>
                   </button>
-                  <button type="button" class="icon-btn" id="stop-btn" aria-label="회의 종료" title="회의 종료">
-                    <span class="icon" style="--icon-url: url('/assets/icons/stop.svg')" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="icon-btn" id="invite-btn" aria-label="팀원 초대" title="팀원 초대">
+                  <button type="button" class="round-btn is-soft" id="invite-btn" aria-label="팀원 초대" title="팀원 초대">
                     <span class="icon" style="--icon-url: url('/assets/icons/person-add.svg')" aria-hidden="true"></span>
-                  </button>
-                  <button type="button" class="icon-btn" id="leave-btn" aria-label="회의 나가기" title="나가기">
-                    <span class="icon" style="--icon-url: url('/assets/icons/door.svg')" aria-hidden="true"></span>
                   </button>
                 </div>
               </div>
+              <p class="people-count" id="people-count">참여 중</p>
               <ul class="people" id="people"></ul>
             </section>
 
             <section class="side-card detect-card" aria-labelledby="detect-title">
               <div class="side-card-head">
-                <h2 id="detect-title">실시간 자동 감지된 할 일</h2>
-                <button type="button" class="icon-btn small" id="detect-refresh" aria-label="다시 감지">
-                  <span class="icon" style="--icon-url: url('/assets/icons/refresh.svg')" aria-hidden="true"></span>
-                </button>
+                <h2 id="detect-title">실시간으로 찾은 할 일 <span class="count" id="detect-count">0</span></h2>
               </div>
               <ul class="detected" id="detected"></ul>
+              <p class="detect-foot" id="detect-foot"></p>
             </section>
 
             <section class="side-card share-card" aria-labelledby="share-title">
               <div class="side-card-head">
-                <h2 id="share-title">실시간 발언 점유율</h2>
+                <h2 id="share-title">발언 비율</h2>
               </div>
-              <div class="share-chart">
-                <ol class="share-axis" aria-hidden="true">
-                  <li>100</li><li>80</li><li>60</li><li>40</li><li>20</li><li>0</li>
-                </ol>
-                <ul class="share-bars" id="share-bars"></ul>
-              </div>
+              <ul class="share-bars" id="share-bars"></ul>
+              <p class="share-note" id="share-note"></p>
             </section>
 
-            <button type="button" class="end-btn" id="end-btn">회의 종료</button>
+            <button type="button" class="end-btn" id="end-btn">회의 끝내기</button>
           </aside>
         </div>
       </main>
