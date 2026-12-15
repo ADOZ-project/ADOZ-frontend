@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>회의록 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/team.css" />
+    <link rel="stylesheet" href="/css/meeting-log.css" />
+  </head>
+  <body>
+    <div class="app" data-rail="home" data-menu="meeting">
+      <main class="app-main mlog">
+        <header class="mlog-head">
+          <div class="mlog-titles">
+            <nav class="mlog-crumb" id="crumb" aria-label="현재 위치"></nav>
+            <h1 class="mlog-title">회의록</h1>
+            <p class="mlog-desc">팀 회의록을 모아 보고 회의마다 나온 할 일을 확인해요</p>
+          </div>
+          <div class="mlog-actions">
+            <a class="mbtn mbtn-line" href="/pages/meetings.html" id="start-btn">
+              <span class="icon" style="--icon-url: url('/assets/icons/mic.svg')" aria-hidden="true"></span>새 회의 시작
+            </a>
+            <a class="mbtn mbtn-primary" href="/pages/meetings.html" id="upload-btn">
+              <span class="icon" style="--icon-url: url('/assets/icons/plus.svg')" aria-hidden="true"></span>새 회의록 올리기
+            </a>
+          </div>
+        </header>
+
+        <section class="mlog-card">
+          <div class="mlog-tabs" id="tabs" role="tablist"></div>
+          <div class="mlog-table" id="table"></div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/js/pages/meeting-list.js"></script>
+  </body>
+</html>
