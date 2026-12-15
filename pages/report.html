@@ -14,7 +14,7 @@
       <main class="report-main">
         <header class="report-head">
           <div>
-            <p class="report-kicker">기여도 리포트</p>
+            <p class="report-kicker" id="report-kicker">기여도 리포트</p>
             <h1 class="report-title">공식 제출용 리포트</h1>
           </div>
           <div class="report-actions">
@@ -35,13 +35,20 @@
                 <div class="rp-card"><dl class="info-list" id="info"></dl></div>
               </section>
               <section class="rp-section radar-section">
-                <h2>5각형 핵심 역량 비교</h2>
+                <h2>4가지 핵심 역량 비교</h2>
                 <div class="rp-card" id="radar"></div>
               </section>
             </div>
 
             <section class="rp-card bar-card" aria-labelledby="bar-title">
-              <h2 id="bar-title">팀원별 최종 기여도</h2>
+              <div class="bar-head">
+                <h2 id="bar-title">팀원별 최종 기여도</h2>
+                <div class="line-legend" id="line-legend"></div>
+                <div class="bar-toggle" role="tablist" aria-label="그래프 종류">
+                  <button type="button" class="is-active" role="tab" data-view="bar">최종 기여도</button>
+                  <button type="button" role="tab" data-view="line">기여도 변화</button>
+                </div>
+              </div>
               <div id="bars"></div>
             </section>
 
