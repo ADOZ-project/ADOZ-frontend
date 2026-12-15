@@ -29,6 +29,7 @@ const MENUS = {
   chat: [
     { key: "qna", label: "팀플 전용 Q&A", icon: "menu-qna", href: "/pages/assistant.html" },
     { key: "distributor", label: "AI 업무 분배기", icon: "menu-distributor", href: "/pages/distributor.html" },
+    { key: "memo", label: "퀵메모", icon: "menu-meeting", href: "/pages/memo.html" },
   ],
 };
 

@@ -1,0 +1,643 @@
+/* AI 회의 아카이브 & 핵심 퀵메모 (Figma '핵심 퀵메모' 자유 보드 뷰·카드 그리드 뷰) */
+.app-main.memo {
+  padding: 40px 36px 40px 50px;
+  background: var(--bg);
+}
+
+/* ---------- 머리글 ---------- */
+.memo-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+.memo-desc {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 18px;
+  color: var(--text-sub);
+}
+.memo-title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 400;
+  color: var(--text-strong);
+}
+.memo-tools {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+.memo-avatars {
+  display: flex;
+}
+.memo-avatars .avatar,
+.memo-avatars .char {
+  margin-left: -6px;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--bg);
+}
+.memo-avatars > :first-child {
+  margin-left: 0;
+}
+.memo-count {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.memo-seg {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #eef1f4;
+}
+.memo-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.memo-seg-btn .icon {
+  width: 13px;
+  height: 13px;
+}
+.memo-seg-btn.is-active {
+  background: var(--surface);
+  color: var(--text-strong);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(26, 38, 64, 0.08);
+}
+.memo-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 100px;
+  background: var(--primary);
+  box-shadow: 0 8px 20px rgba(69, 140, 255, 0.28);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+}
+.memo-add .icon {
+  width: 13px;
+  height: 13px;
+}
+
+/* ---------- AI 핵심 회의 요약 띠 ---------- */
+.memo-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+}
+.ms-lead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+  width: 232px;
+  padding-right: 12px;
+  border-right: 1px solid var(--border);
+}
+.ms-lead .char {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.ms-lead b {
+  display: block;
+  font-size: 13px;
+  line-height: 16px;
+  color: var(--text-strong);
+}
+.ms-lead small {
+  display: block;
+  font-size: 10px;
+  line-height: 13px;
+  color: var(--text-weak);
+}
+.ms-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: #eef4ff;
+  font-size: 12px;
+  color: var(--text-strong);
+}
+.ms-item .ms-check {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--primary) url("/assets/icons/check.svg") center / 12px no-repeat;
+}
+.ms-item em {
+  font-style: normal;
+  color: var(--primary);
+  margin-right: 6px;
+}
+.ms-item span:last-child {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.ms-send {
+  background: #f5f8fa;
+}
+.ms-send .icon {
+  width: 16px;
+  height: 16px;
+  background: var(--primary);
+}
+.ms-send a {
+  margin-left: auto;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 14px;
+  border-radius: 100px;
+  background: var(--primary);
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+}
+.ms-empty {
+  flex: 1;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.ms-empty a {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* ---------- 보드(캔버스) ---------- */
+.memo-board {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background-color: var(--surface);
+  background-image: radial-gradient(#dfe5ea 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+  overflow: hidden;
+  min-height: 740px;
+}
+.memo-canvas {
+  position: relative;
+  min-height: 740px;
+  padding: 40px 50px 110px;
+  transform-origin: 0 0;
+}
+.memo-canvas.is-free {
+  height: 1000px;
+}
+.memo-canvas.is-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 250px);
+  gap: 48px 48px;
+  align-content: start;
+  justify-content: start;
+}
+.memo-empty {
+  grid-column: 1 / -1;
+  margin: 140px auto 0;
+  text-align: center;
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--text-muted);
+}
+.is-free .memo-empty {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+/* ---------- 포스트잇 ---------- */
+.note {
+  --nc: #fff0b3;
+  position: relative;
+  width: 250px;
+  min-height: 196px;
+  padding: 14px 16px 14px;
+  border-radius: 22px;
+  background: var(--nc);
+  box-shadow: 0 8px 18px rgba(26, 38, 64, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  user-select: none;
+}
+.is-free .note {
+  position: absolute;
+  cursor: grab;
+}
+.is-free .note.is-dragging {
+  cursor: grabbing;
+  box-shadow: 0 16px 30px rgba(26, 38, 64, 0.2);
+  z-index: 20;
+}
+.note.is-selected {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+.note[data-color="yellow"] {
+  --nc: #fff0b3;
+}
+.note[data-color="pink"] {
+  --nc: #ffd3e6;
+}
+.note[data-color="purple"] {
+  --nc: #ddcbfd;
+}
+.note[data-color="blue"] {
+  --nc: #b9e4ff;
+}
+.note-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.note-tag {
+  max-width: 130px;
+  padding: 3px 10px;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.75);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  color: #6d57d6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note[data-color="pink"] .note-tag {
+  color: #e0457f;
+}
+.note[data-color="yellow"] .note-tag {
+  color: #c5811a;
+}
+.note[data-color="blue"] .note-tag {
+  color: #2f7be5;
+}
+.note.is-blank .note-tag {
+  color: var(--text-muted);
+}
+.note-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  color: var(--text-sub);
+}
+.note-by .char {
+  width: 14px;
+  height: 14px;
+}
+.note-body {
+  flex: 1;
+  font-size: 14px;
+  line-height: 21px;
+  font-weight: 500;
+  color: var(--text-strong);
+  white-space: pre-wrap;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.note.is-blank .note-body {
+  color: #9a9a92;
+  font-weight: 400;
+}
+.note-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.8);
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--text-strong);
+}
+.note-link small {
+  display: block;
+  color: var(--text-muted);
+}
+.note-link .icon {
+  width: 14px;
+  height: 14px;
+  background: var(--primary);
+}
+.note-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text-sub);
+}
+.note-react {
+  display: flex;
+  gap: 5px;
+}
+.react {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.7);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-strong);
+  cursor: pointer;
+}
+.react.is-on {
+  background: #fff;
+  box-shadow: 0 0 0 1.5px var(--primary) inset;
+}
+.note-del {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: none;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text-strong);
+  cursor: pointer;
+}
+.note-del .icon {
+  width: 10px;
+  height: 10px;
+  background: #fff;
+}
+.note:hover .note-del,
+.note.is-selected .note-del {
+  display: grid;
+  place-items: center;
+}
+.note-hot {
+  position: absolute;
+  top: -14px;
+  right: -10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 4px 10px rgba(26, 38, 64, 0.14);
+  font-size: 16px;
+}
+.note-edit-tag,
+.note-edit-body {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: rgba(255, 255, 255, 0.55);
+  border-radius: 10px;
+  font: inherit;
+  color: var(--text-strong);
+  user-select: text;
+}
+.note-edit-tag {
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.note-edit-body {
+  flex: 1;
+  min-height: 80px;
+  padding: 8px 10px;
+  font-size: 14px;
+  line-height: 21px;
+  resize: none;
+}
+
+/* ---------- 도구 모음 ---------- */
+.memo-toolbar {
+  position: fixed;
+  left: calc(306px + (100vw - 306px) / 2);
+  bottom: 22px;
+  z-index: 30;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgba(26, 38, 64, 0.12);
+}
+.mt-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.mt-btn .icon {
+  width: 16px;
+  height: 16px;
+  background: var(--icon);
+}
+.mt-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.mt-btn.is-active {
+  background: var(--primary);
+}
+.mt-btn.is-active .icon {
+  background: #fff;
+}
+.mt-sep {
+  width: 1px;
+  height: 22px;
+  background: var(--border);
+}
+.mt-colors {
+  display: flex;
+  gap: 8px;
+}
+.mt-color {
+  width: 28px;
+  height: 28px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--nc);
+  cursor: pointer;
+}
+.mt-color.is-on {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px #fff inset;
+}
+.mt-zoom {
+  min-width: 42px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-strong);
+}
+
+/* ---------- 왼쪽 보드 메뉴 ---------- */
+.memo-menu .memo-newboard {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 199px;
+  height: 40px;
+  padding: 0 12px;
+  margin-bottom: 14px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-strong);
+  cursor: pointer;
+}
+.memo-menu .memo-newboard .icon {
+  width: 12px;
+  height: 12px;
+}
+.memo-menu .board-input {
+  width: 199px;
+  height: 36px;
+  padding: 0 12px;
+  margin-bottom: 10px;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  outline: 0;
+  font: inherit;
+  font-size: 13px;
+}
+.memo-menu .side-link {
+  justify-content: space-between;
+}
+.memo-menu .board-n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 100px;
+  background: var(--btn-gray);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.memo-menu .is-active .board-n {
+  background: var(--primary);
+  color: #fff;
+}
+.memo-menu .side-list {
+  gap: 4px;
+}
+.memo-team {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 24px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #eef1f4;
+}
+.memo-team p {
+  margin: 0 0 10px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.memo-team li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  font-size: 11px;
+  color: var(--text-strong);
+}
+.memo-team .char {
+  width: 20px;
+  height: 20px;
+}
+.memo-team small {
+  color: var(--text-weak);
+  font-size: 10px;
+}
+.memo-team .dot {
+  margin-left: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.memo-menu button.side-link {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.memo-menu button.side-link:hover,
+.memo-menu button.side-link.is-active {
+  background: var(--bg);
+}
+.memo-menu button.side-link.is-active {
+  color: var(--primary);
+  font-weight: 600;
+}
+.memo-menu {
+  overflow-x: hidden;
+}
+.memo-avatars .avatar {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--av-bg);
+  color: var(--av-fg);
+}
+.note-by {
+  white-space: nowrap;
+}
+.note-tag {
+  max-width: 120px;
+}
