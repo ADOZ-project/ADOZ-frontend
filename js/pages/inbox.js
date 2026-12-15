@@ -3,7 +3,7 @@ import { api, requireLogin } from "../api.js";
 import { getUser, refreshMe } from "../session.js";
 import { NOTIFICATION_POLL_MS, PAGES } from "../config.js";
 import { mountLayout } from "../layout.js";
-import { escapeHtml, fmtRelative, todayKst, daysUntil, parseUtc } from "../common.js";
+import { escapeHtml, fmtRelative, todayKst, daysUntil, parseUtc, callName } from "../common.js";
 import { toast } from "../ui.js";
 import { resolveTeam, projectUrl, reportUrl, characterByKey, toneOf, characterHtml } from "../team.js";
 import { mountTopbar } from "../topbar.js";
@@ -70,7 +70,7 @@ function renderDue() {
     $("due-card").innerHTML = `<p class="due-empty">마감이 임박한 할 일이 없어요. 여유 있게 팀플을 이어가요!</p>`;
     return renderCheck();
   }
-  const first = state.me.name.length >= 3 ? state.me.name.slice(1) : state.me.name;
+  const first = callName(state.me.name);
   const n = daysUntil(dueTask.due_date);
   const late = endOfDay(dueTask.due_date) < Date.now();
   const badge = late ? "마감 지남" : n === 0 ? "D-DAY" : `D-${n}`;
@@ -103,7 +103,7 @@ function tickDue() {
   chip.className = `due-chip${late ? " is-late" : ""}`;
   chip.hidden = !(late || left < 86400000);
   chip.textContent = late ? "지금 내면 점수 절반 인정" : "지금 내면 마감 점수 만점";
-  const first = state.me.name.length >= 3 ? state.me.name.slice(1) : state.me.name;
+  const first = callName(state.me.name);
   const says = $("due-says");
   says.hidden = false;
   says.innerHTML = `<img src="/assets/images/characters/a-mascot.svg" alt="" /><span>${escapeHtml(saysText(dueTask, first, left))}</span>`;

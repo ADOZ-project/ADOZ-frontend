@@ -7,7 +7,7 @@ import { mountLayout } from "../layout.js";
 import { escapeHtml, todayKst } from "../common.js";
 import { toast } from "../ui.js";
 import { characterHtml, resolveTeam } from "../team.js";
-import { fmtMeetingDate, saveRaw } from "../meeting-log.js";
+import { fmtMeetingDate } from "../meeting-log.js";
 import { getUser } from "../session.js";
 
 requireLogin();
@@ -198,7 +198,6 @@ $("form").addEventListener("submit", async (e) => {
     const title = $("title").value.trim();
     if (title) body.title = title;
     const meeting = await api.post(`/teams/${state.team.id}/meetings`, body, { timeout: TIMEOUT_MEETING_MS });
-    saveRaw(meeting.id, text, me.id); // 목록·상세의 원문·발언 횟수·올린 사람용 (API에 없음)
     wait.finish();
     setTimeout(() => (location.href = `/pages/distributor.html?team=${state.team.id}&meeting=${meeting.id}`), 400);
   } catch (err) {

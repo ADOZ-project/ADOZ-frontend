@@ -4,7 +4,7 @@ import { api, requireLogin } from "../api.js";
 import { getUser, refreshMe } from "../session.js";
 import { PAGES } from "../config.js";
 import { mountLayout } from "../layout.js";
-import { escapeHtml, parseUtc, fmtRelative, getQuery, daysUntil, fmtShortDate, todayKst } from "../common.js";
+import { escapeHtml, parseUtc, fmtRelative, getQuery, daysUntil, fmtShortDate, todayKst, callName } from "../common.js";
 import { toast } from "../ui.js";
 import { avatarHtml, getLastTeamId, setLastTeamId, projectUrl, reportUrl, manageUrl } from "../team.js";
 import { openInviteModal } from "../invite-modal.js";
@@ -79,7 +79,7 @@ function renderHeader() {
 // ---------- 작업 보드 ----------
 
 const memberOf = (id) => state.team.members.find((m) => m.user_id === id);
-const firstName = (name = "") => (name.length >= 3 ? name.slice(1) : name); // "맹제우" → "제우"
+const firstName = callName; // "맹제우" → "제우", "QA테스터A"는 그대로
 
 function visibleTasks() {
   const { mineOnly, filter, me } = state;

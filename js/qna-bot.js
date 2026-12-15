@@ -1,7 +1,7 @@
 // 팀플 전용 Q&A 캐릭터 (Figma 10)
 // 챗봇 API가 없어서 지금 있는 API(할 일·회의록·팀)로 답하는 규칙 기반 임시 챗봇 (BACKEND_REQUESTS.md)
 import { api } from "./api.js";
-import { todayKst, daysUntil, fmtDday, parseUtc } from "./common.js";
+import { todayKst, daysUntil, fmtDday, parseUtc, callName } from "./common.js";
 import { PAGES } from "./config.js";
 import { pointsOf, projectUrl } from "./team.js";
 
@@ -34,7 +34,7 @@ export const BOTS = [
 export const botOf = (key) => BOTS.find((b) => b.key === key) ?? BOTS[0];
 
 // "맹제우" → "제우" (Figma "제우 님")
-export const callName = (name = "") => (name.length >= 3 ? name.slice(1) : name);
+export { callName };
 
 const has = (text, ...words) => words.some((w) => text.includes(w));
 const isOpen = (t) => t.status === "TODO" || t.status === "DOING";

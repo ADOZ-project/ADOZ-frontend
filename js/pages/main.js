@@ -2,11 +2,11 @@
 import { api, requireLogin } from "../api.js";
 import { getUser, refreshMe } from "../session.js";
 import { mountLayout } from "../layout.js";
-import { escapeHtml, todayKst, daysUntil, fmtRelative, parseUtc } from "../common.js";
+import { escapeHtml, todayKst, daysUntil, fmtRelative, parseUtc, callName } from "../common.js";
 import { toast } from "../ui.js";
 import { avatarHtml, projectUrl, resolveTeam } from "../team.js";
 import { mountTopbar, fetchUnreadCount } from "../topbar.js";
-import { loadEvents } from "../schedule.js";
+import { loadEvents, refreshEvents } from "../schedule.js";
 import { openEventModal } from "../event-modal.js";
 
 requireLogin();
@@ -30,7 +30,7 @@ const isOpen = (t) => t.status === "TODO" || t.status === "DOING";
 // ---------- 인사말 ----------
 function renderGreet() {
   const h = Number(new Date().toLocaleString("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Seoul" }));
-  const first = state.me.name.length >= 3 ? state.me.name.slice(1) : state.me.name;
+  const first = callName(state.me.name);
   const line1 =
     h < 6 ? "늦은 시간까지 고생이 많아요. 무리하지 마세요!"
     : h < 11 ? "좋은 아침이에요. 오늘도 힘차게 시작해 볼까요?"
@@ -106,7 +106,7 @@ function renderWork() {
 function eventsOn(day) {
   const list = state.tasks.filter((t) => t.due_date === day).map((t) => ({ kind: "task", t }));
   state.teams.filter((t) => t.deadline === day).forEach((t) => list.push({ kind: "team", t }));
-  loadEvents().filter((e) => e.date === day).forEach((e) => list.unshift({ kind: "event", t: e })); // 이 기기에 저장한 일정 (Figma 09-05)
+  loadEvents().filter((e) => e.date === day).forEach((e) => list.unshift({ kind: "event", t: e })); // 서버 일정 (Figma 09-05)
   return list;
 }
 
@@ -141,7 +141,7 @@ function renderDay() {
         ? list
             .map(({ kind, t }) =>
               kind === "event"
-                ? `<a class="event" style="--dot:#f5a524" href="/pages/schedule.html"><small><i></i>${escapeHtml(t.start)} – ${escapeHtml(t.end)}</small><strong>${escapeHtml(t.title)}</strong><span>${escapeHtml(teamName(t.team_id))}</span></a>`
+                ? `<a class="event" style="--dot:#f5a524" href="/pages/schedule.html"><small><i></i>${t.start ? `${escapeHtml(t.start)} – ${escapeHtml(t.end || t.start)}` : "종일"}</small><strong>${escapeHtml(t.title)}</strong><span>${escapeHtml(teamName(t.team_id))}</span></a>`
                 : kind === "team"
                 ? `<a class="event" style="--dot:#f04452" href="${projectUrl(t.id)}"><small><i></i>프로젝트 마감</small><strong>${escapeHtml(t.name)}</strong><span>팀 마감일</span></a>`
                 : `<a class="event" style="--dot:${t.status === "DONE" ? "#34c759" : "#458cff"}" href="${projectUrl(t.team_id)}"><small><i></i>${t.status === "DONE" ? "완료" : "종일 마감"}</small><strong>${escapeHtml(t.title)}</strong><span>${escapeHtml(teamName(t.team_id))}</span></a>`,
@@ -267,6 +267,7 @@ async function init() {
     topbar.setData({ teams: state.teams, tasks: state.tasks });
     renderGreet();
     // 프로젝트 진행률·팀 활동용: 팀마다 할 일 불러오기 (일부 실패해도 나머지는 표시)
+    refreshEvents().then(() => (renderCalendar(), renderDay())).catch(() => {});
     await Promise.all(state.teams.map((t) => api.get(`/teams/${t.id}/tasks`).then((list) => state.teamTasks.set(t.id, list)).catch(() => {})));
   } catch (err) {
     toast.error(err.message);
