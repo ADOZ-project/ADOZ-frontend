@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>팀 관리 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/team.css" />
+    <link rel="stylesheet" href="/css/project.css" />
+    <link rel="stylesheet" href="/css/team-manage.css" />
+  </head>
+  <body>
+    <div class="app" data-rail="project">
+      <main class="app-main tm">
+        <header class="tm-head">
+          <nav class="tm-crumb" aria-label="현재 위치">
+            <a id="crumb-team" href="/pages/project.html"></a>
+            <span class="icon" style="--icon-url: url('/assets/icons/chevron-right.svg')" aria-hidden="true"></span>
+            <span>팀 관리</span>
+          </nav>
+          <h1 class="tm-title">팀 관리</h1>
+          <p class="tm-desc" id="tm-desc"></p>
+        </header>
+
+        <div class="tm-grid" id="tm-grid"></div>
+        <section class="tm-leave" id="tm-leave"></section>
+      </main>
+    </div>
+    <script type="module" src="/js/pages/team-manage.js"></script>
+  </body>
+</html>
