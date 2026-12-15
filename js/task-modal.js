@@ -1,11 +1,10 @@
-// 할 일 상세·추가·수정 모달 (Figma에 없음 → 11-02 모달 스타일, DESIGN_REQUESTS.md 5·6번)
+// 할 일 상세(오른쪽 패널)·추가·수정 (Figma 17 할 일 상세, 18 완료 제출·승인·보완 요청, 19 자료)
 import { api, download } from "./api.js";
-import { escapeHtml, fmtKst, fmtShortDate, daysUntil } from "./common.js";
+import { escapeHtml, fmtKst, parseUtc, daysUntil, fmtDday, todayKst } from "./common.js";
 import { toast, confirmModal, openShell } from "./ui.js";
 import { avatarHtml, DIFFICULTY } from "./team.js";
 import {
   columnOf,
-  pointsOf,
   canChangeStatus,
   canReview,
   canEdit,
@@ -17,129 +16,188 @@ import {
 } from "./task.js";
 
 const icon = (name) => `<span class="icon" style="--icon-url:url('/assets/icons/${name}.svg')" aria-hidden="true"></span>`;
+const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
 
-function dueText(task) {
-  if (!task.due_date) return "마감일 없음";
-  const n = daysUntil(task.due_date);
-  const date = fmtShortDate(task.due_date);
-  if (task.status === "DONE" || task.status === "REVIEW") return `${date} 마감`;
-  return n === 0 ? `${date} (오늘 마감)` : n < 0 ? `${date} (${-n}일 지남)` : `${date} (${n}일 남음)`;
+// 상태 칩 (17: 진행 중 파랑, 승인 대기 노랑, 완료 초록, 할 일 분홍)
+const STATUS_CHIP = {
+  TODO: { label: "할 일", cls: "is-todo" },
+  DOING: { label: "진행 중", cls: "is-doing" },
+  REVIEW: { label: "승인 대기", cls: "is-review" },
+  DONE: { label: "완료", cls: "is-done" },
+};
+const STATUS_TEXT = { TODO: "할 일", DOING: "진행 중", REVIEW: "검토 요청 (승인 대기)", DONE: "완료" };
+
+// "12.18 (금)"
+function dueLabel(dateStr) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return `${m}.${d} (${WEEK[new Date(y, m - 1, d).getDay()]})`;
+}
+
+// 자료 올린 시각: 오늘 14:20 / 어제 21:05 / 12.14 21:05
+function whenText(iso) {
+  const t = parseUtc(iso);
+  const day = t.toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+  const hm = fmtKst(iso, { hour: "2-digit", minute: "2-digit", hour12: false });
+  const gap = daysUntil(day) - daysUntil(todayKst());
+  if (gap === 0) return `오늘 ${hm}`;
+  if (gap === -1) return `어제 ${hm}`;
+  const [, m, d] = day.split("-");
+  return `${Number(m)}.${Number(d)} ${hm}`;
+}
+
+// 보완 요청 사유: 서버가 Task에 사유를 안 줘서 알림(rejected)에서 꺼낸다 (BACKEND_REQUESTS.md)
+async function loadRejection(task) {
+  try {
+    const list = await api.get("/me/notifications");
+    const n = list.find((x) => x.kind === "rejected" && x.task_id === task.id);
+    if (!n) return null;
+    const who = n.message.match(/^(.+?) 님/)?.[1] ?? "팀원";
+    const reason = n.message.match(/\(([^()]+)\)\s*$/)?.[1] ?? "";
+    return { who, reason };
+  } catch {
+    return null;
+  }
 }
 
 /**
- * 할 일 상세 + 상태 변경·완료 제출·승인·보완 요청·수정·삭제
+ * 할 일 상세 패널 + 상태 변경·완료 제출·승인·보완 요청·수정·삭제
  * @param {object} task
  * @param {{team, me, onChange: (task|null, removedId?) => void}} ctx
  */
 export function openTaskDetail(task, ctx) {
   const { team, me } = ctx;
-  const col = columnOf(task.status);
-  const assignee = team.members.find((m) => m.user_id === task.assignee_id);
-  const mine = canChangeStatus(task, team, me);
-  const reviewer = canReview(task, me);
-  const leader = canEdit(team, me);
+  let cur = task;
+  let flash = null; // 방금 한 일에 따른 안내 ("solo" = 혼자인 팀이라 바로 완료)
+  let rejection = null;
 
-  // 상태별 버튼
-  const actions = [];
-  if (mine && task.status === "TODO") actions.push(["start", "시작하기", "btn-gray"]);
-  if (mine && task.status === "DOING") actions.push(["back", "할 일로 되돌리기", "btn-gray"]);
-  if (mine && (task.status === "TODO" || task.status === "DOING")) actions.push(["submit", "완료 제출", "btn-primary"]);
-  if (reviewer) {
-    actions.push(["reject", "보완 요청", "btn-gray"]);
-    actions.push(["approve", "승인", "btn-primary"]);
-  } else if (mine && task.status === "REVIEW") actions.push(["cancel", "제출 취소", "btn-gray"]);
-  if (mine && task.status === "DONE") actions.push(["reopen", "다시 진행하기", "btn-gray"]);
+  const { box, close } = openShell(`<aside class="task-drawer"></aside>`, "task-title", "is-drawer");
 
-  let note = "";
-  if (task.status === "REVIEW" && !reviewer) note = "다른 팀원이 승인하면 완료돼요.";
-  else if (!mine && !reviewer && task.status !== "DONE") note = "담당자와 팀장만 상태를 바꿀 수 있어요.";
+  const update = (updated, message) => {
+    cur = updated;
+    ctx.onChange(updated);
+    if (message) toast.success(message);
+    draw();
+  };
 
-  const { box, close } = openShell(
-    `<div class="modal task-modal">
-      <button type="button" class="task-modal-close" data-act="close" aria-label="닫기">${icon("close")}</button>
-      <span class="task-status" style="--st:${col.color}"><i></i>${col.label}</span>
-      <h2 class="modal-title" id="task-title">${escapeHtml(task.title)}</h2>
-      <dl class="task-info">
-        <dt>담당자</dt>
-        <dd>${assignee ? `${avatarHtml(assignee, "avatar-24")}${escapeHtml(assignee.name)}` : escapeHtml(task.assignee_name ?? "미정")}</dd>
-        <dt>마감일</dt><dd>${dueText(task)}</dd>
-        <dt>난이도</dt><dd>${(DIFFICULTY[task.difficulty] ?? DIFFICULTY[2]).label} · 기여도 +${pointsOf(task)}점</dd>
-        ${task.completed_at ? `<dt>완료 제출</dt><dd>${fmtKst(task.completed_at, { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" })}</dd>` : ""}
-      </dl>
-      ${note ? `<p class="task-note">${note}</p>` : ""}
-      <section class="task-files" aria-label="자료">
-        <div class="task-files-head">
-          <h3>자료</h3>
-          <button type="button" class="task-edit-btn" data-act="pick-file">${icon("plus")}업로드</button>
-          <input type="file" accept=".txt,.md,.csv,.docx,.pdf" hidden />
-        </div>
-        <ul class="file-list"><li class="file-empty">불러오는 중…</li></ul>
-        <p class="edit-hint">txt · md · csv · docx · pdf, 10MB 이하 (hwp 불가)</p>
-      </section>
-      <form class="reject-box" hidden>
-        <label class="edit-field">보완할 점 (선택)
-          <textarea name="reason" maxlength="200" rows="3" placeholder="예) 예시를 더 추가해 주세요"></textarea>
-        </label>
-        <span class="edit-hint" data-count>0 / 200</span>
-        <div class="modal-buttons">
-          <button type="button" class="btn btn-gray" data-act="reject-cancel">취소</button>
-          <button type="submit" class="btn btn-primary">보완 요청 보내기</button>
-        </div>
-      </form>
-      ${leader ? `<div class="task-tools"><button type="button" class="task-edit-btn" data-act="edit">${icon("edit")}수정</button><button type="button" class="task-edit-btn is-danger" data-act="delete">삭제</button></div>` : ""}
-      <div class="modal-buttons task-actions">
-        ${actions.map(([act, label, cls]) => `<button type="button" class="btn ${cls}" data-act="${act}">${label}</button>`).join("")}
-        ${actions.length ? "" : `<button type="button" class="btn btn-gray" data-act="close">닫기</button>`}
+  const draw = () => {
+    const task = cur;
+    const col = columnOf(task.status);
+    const assignee = team.members.find((m) => m.user_id === task.assignee_id);
+    const name = assignee?.name ?? task.assignee_name ?? "미정";
+    const mine = canChangeStatus(task, team, me);
+    const reviewer = canReview(task, me);
+    const leader = canEdit(team, me);
+    const chip = STATUS_CHIP[task.status] ?? STATUS_CHIP.TODO;
+    const draft = task.status === "DRAFT";
+    const canUpload = !draft && (mine || reviewer);
+
+    // 상태 칸: 담당자·팀장은 할 일 ↔ 진행 중을 고를 수 있다
+    const picker = mine && (task.status === "TODO" || task.status === "DOING");
+    const statusCell = picker
+      ? `<div class="st-pick"><button type="button" class="st-btn" data-act="st-toggle" aria-haspopup="listbox" aria-expanded="false">${STATUS_TEXT[task.status]}${icon("chevron-down")}</button>
+          <div class="st-pop" role="listbox" hidden>
+            ${["TODO", "DOING"].map((s) => `<button type="button" role="option" class="st-opt${s === task.status ? " is-on" : ""}" data-set="${s}">${STATUS_TEXT[s]}${s === task.status ? icon("check") : ""}</button>`).join("")}
+            <p>검토 요청은 '완료 제출'로,<br />완료는 팀원 승인으로 바뀌어요</p>
+          </div></div>`
+      : escapeHtml(STATUS_TEXT[task.status] ?? "");
+
+    // 안내 배너
+    let banner = "";
+    if (flash === "solo" && task.status === "DONE") {
+      banner = `<div class="task-banner is-ok">${icon("check-circle-fill")}<div><strong>바로 완료됐어요</strong><p>팀원이 나 혼자라 승인 없이 완료로 바뀌었어요</p></div></div>`;
+    } else if (task.status === "REVIEW" && reviewer) {
+      banner = `<div class="task-banner is-warn">${icon("alert-circle")}<div><strong>${escapeHtml(name)} 님이 완료를 제출했어요</strong><p>자료를 확인하고 승인하거나 보완을 요청해 주세요</p></div></div>`;
+    } else if (task.status === "REVIEW") {
+      banner = `<div class="task-banner is-info">${icon("info-circle")}<div><strong>팀원 승인을 기다리고 있어요</strong><p>다른 팀원이 승인하면 완료로 바뀌어요. 보완 요청이 오면 다시 알려 드릴게요</p></div></div>`;
+    } else if (task.status === "DOING" && rejection && task.assignee_id === me.id) {
+      banner = `<div class="task-banner is-warn">${icon("alert-circle")}<div><strong>${escapeHtml(rejection.who)} 님이 보완을 요청했어요</strong>${rejection.reason ? `<p>“${escapeHtml(rejection.reason)}”</p>` : ""}</div></div>`;
+    } else if (picker && !leader) {
+      banner = `<p class="task-lock">${icon("lock")}할 일 내용은 팀장만 수정할 수 있어요</p>`;
+    } else if (!mine && !reviewer && task.status !== "DONE") {
+      banner = `<p class="task-lock">${icon("lock")}담당자와 팀장만 상태를 바꿀 수 있어요</p>`;
+    }
+
+    // 아래 고정 버튼
+    let foot = "";
+    if (reviewer) {
+      foot = `<button type="button" class="btn btn-outline" data-act="reject">보완 요청</button><button type="button" class="btn btn-primary" data-act="approve">승인</button>`;
+    } else if (mine && (task.status === "TODO" || task.status === "DOING")) {
+      foot = `<button type="button" class="btn btn-primary btn-block" data-act="submit">${task.status === "DOING" && rejection ? "다시 완료 제출" : "완료 제출"}</button>`;
+    } else if (task.status === "REVIEW") {
+      foot = `<button type="button" class="btn btn-gray btn-block" disabled>승인 대기 중</button>`;
+    }
+    const extras = [];
+    if (mine && task.status === "REVIEW" && !reviewer) extras.push(["cancel", "제출 취소"]);
+    if (mine && task.status === "DONE") extras.push(["reopen", "다시 진행하기"]);
+    if (leader) extras.push(["delete", "삭제", true]);
+
+    box.innerHTML = `
+      <div class="drawer-top">
+        <span class="chip ${chip.cls}">${chip.label}</span>
+        <span class="chip is-diff">난이도 ${(DIFFICULTY[task.difficulty] ?? DIFFICULTY[2]).label}</span>
+        <span class="drawer-gap"></span>
+        ${leader && task.status !== "DONE" ? `<button type="button" class="drawer-edit" data-act="edit">${icon("edit")}수정</button>` : ""}
+        <button type="button" class="drawer-close" data-act="close" aria-label="닫기">${icon("close")}</button>
       </div>
-    </div>`,
-    "task-title",
-  );
+      <h2 class="drawer-title" id="task-title">${escapeHtml(task.title)}</h2>
+      ${task.description ? `<p class="drawer-desc">${escapeHtml(task.description)}</p>` : ""}
+      <dl class="drawer-info">
+        <dt>담당자</dt><dd>${assignee ? `${avatarHtml(assignee, "avatar-24")}${escapeHtml(assignee.name)}` : escapeHtml(name)}</dd>
+        <dt>마감일</dt><dd>${task.due_date ? `${dueLabel(task.due_date)}${task.status === "DONE" ? "" : `<span class="chip is-dday">${fmtDday(task.due_date)}</span>`}` : "마감일 없음"}</dd>
+        <dt>난이도</dt><dd>${(DIFFICULTY[task.difficulty] ?? DIFFICULTY[2]).label} (${task.difficulty ?? 2})</dd>
+        <dt>상태</dt><dd>${statusCell}</dd>
+      </dl>
+      ${banner}
+      <section class="drawer-files" aria-label="자료">
+        <h3>자료 <b data-count>0</b></h3>
+        ${canUpload ? `<button type="button" class="dropzone" data-act="pick-file">${icon("upload")}<strong>파일을 끌다 놓거나 눌러서 올려 주세요</strong><small>txt md csv docx pdf 파일을 10MB까지 올릴 수 있어요 (hwp는 올릴 수 없어요)</small></button><input type="file" accept=".txt,.md,.csv,.docx,.pdf" hidden />` : ""}
+        ${draft ? `<p class="task-lock">${icon("lock")}확정 전 할 일에는 자료를 올릴 수 없어요</p>` : ""}
+        <ul class="file-list"><li class="file-empty">불러오는 중…</li></ul>
+      </section>
+      ${extras.length ? `<div class="drawer-extras">${extras.map(([a, l, danger]) => `<button type="button" class="task-edit-btn${danger ? " is-danger" : ""}" data-act="${a}">${l}</button>`).join("")}</div>` : ""}
+      ${foot ? `<div class="drawer-foot">${foot}</div>` : ""}`;
+    setupFiles(box, task, team, me, canUpload);
+  };
 
-  setupFiles(box, task, me);
-
-  const rejectBox = box.querySelector(".reject-box");
-  const actionBar = box.querySelector(".task-actions");
-
-  const run = async (btn, work) => {
+  const run = async (work) => {
     box.querySelectorAll("button").forEach((b) => (b.disabled = true));
     try {
       await work();
     } catch (err) {
       toast.error(err.message);
-      box.querySelectorAll("button").forEach((b) => (b.disabled = false));
+      draw();
     }
-  };
-  const done = (updated, message) => {
-    close();
-    ctx.onChange(updated);
-    toast.success(message);
   };
 
   box.addEventListener("click", async (e) => {
+    const setBtn = e.target.closest("[data-set]");
+    if (setBtn) {
+      const status = setBtn.dataset.set;
+      if (status === cur.status) return draw();
+      return run(async () => update(await changeStatus(cur, status), status === "DOING" ? "진행 중으로 옮겼어요" : "할 일로 되돌렸어요"));
+    }
     const btn = e.target.closest("[data-act]");
+    const pop = box.querySelector(".st-pop");
+    if (pop && !e.target.closest(".st-pick")) pop.hidden = true;
     if (!btn) return;
     const act = btn.dataset.act;
     if (act === "close") return close();
-    if (act === "start") return run(btn, async () => done(await changeStatus(task, "DOING"), "진행 중으로 옮겼어요"));
-    if (act === "back") return run(btn, async () => done(await changeStatus(task, "TODO"), "할 일로 되돌렸어요"));
+    if (act === "st-toggle") {
+      const open = pop.hidden;
+      pop.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      return;
+    }
     if (act === "submit") {
-      return run(btn, async () => {
-        const updated = await submitDone(task);
-        done(updated, submitMessage(updated)); // 요청값이 아니라 응답의 status를 반영
+      return run(async () => {
+        const updated = await submitDone(cur);
+        rejection = null;
+        flash = updated.status === "DONE" ? "solo" : null;
+        update(updated, submitMessage(updated)); // 요청값이 아니라 응답의 status를 반영
       });
     }
-    if (act === "approve") return run(btn, async () => done(await approve(task), "승인했어요. 담당자의 기여도에 반영돼요"));
-    if (act === "reject") {
-      actionBar.hidden = true;
-      rejectBox.hidden = false;
-      rejectBox.querySelector("textarea").focus();
-      return;
-    }
-    if (act === "reject-cancel") {
-      rejectBox.hidden = true;
-      actionBar.hidden = false;
-      return;
-    }
+    if (act === "approve") return run(async () => update(await approve(cur), "승인했어요. 담당자의 기여도에 반영돼요"));
+    if (act === "reject") return openRejectForm(cur, team, (reason) => run(async () => update(await reject(cur, reason), "보완 요청을 보냈어요")));
     if (act === "cancel" || act === "reopen") {
       const ok = await confirmModal({
         title: act === "cancel" ? "완료 제출을 취소할까요?" : "다시 진행할까요?",
@@ -148,36 +206,69 @@ export function openTaskDetail(task, ctx) {
         confirmText: act === "cancel" ? "제출 취소" : "다시 진행",
       });
       if (!ok) return;
-      return run(btn, async () => done(await changeStatus(task, "DOING"), "진행 중으로 옮겼어요"));
+      return run(async () => {
+        flash = null;
+        update(await changeStatus(cur, "DOING"), "진행 중으로 옮겼어요");
+      });
     }
     if (act === "edit") {
       close();
-      return openTaskForm({ ...ctx, task });
+      return openTaskForm({ ...ctx, task: cur });
     }
     if (act === "delete") {
       const ok = await confirmModal({
         title: "할 일을 삭제할까요?",
-        description: `'${task.title}'을(를) 지우면 되돌릴 수 없어요.`,
+        description: `'${cur.title}'을(를) 지우면 되돌릴 수 없어요.`,
         confirmText: "삭제",
         danger: true,
       });
       if (!ok) return;
-      return run(btn, async () => {
-        await api.del(`/tasks/${task.id}`);
+      return run(async () => {
+        await api.del(`/tasks/${cur.id}`);
         close();
-        ctx.onChange(null, task.id);
+        ctx.onChange(null, cur.id);
         toast.success("할 일을 삭제했어요");
       });
     }
   });
 
-  const textarea = rejectBox.querySelector("textarea");
-  textarea.addEventListener("input", () => {
-    rejectBox.querySelector("[data-count]").textContent = `${textarea.value.length} / 200`;
-  });
-  rejectBox.addEventListener("submit", (e) => {
+  draw();
+  if (task.status === "DOING" && task.assignee_id === me.id) {
+    loadRejection(task).then((r) => {
+      if (r) {
+        rejection = r;
+        draw();
+      }
+    });
+  }
+}
+
+// 보완 요청 사유 창 (18-04)
+function openRejectForm(task, team, onSend) {
+  const who = team.members.find((m) => m.user_id === task.assignee_id)?.name ?? task.assignee_name ?? "담당자";
+  const { box, close } = openShell(
+    `<form class="modal reject-modal">
+      <h2 class="modal-title" id="reject-title">보완을 요청할까요?</h2>
+      <p class="modal-desc">${escapeHtml(who)} 님에게 보완 요청이 전달되고 할 일이 다시 진행 중으로 바뀌어요</p>
+      <label class="edit-field">사유 <span class="opt">(선택)</span>
+        <textarea name="reason" maxlength="200" rows="4"></textarea>
+      </label>
+      <div class="reject-hint"><span>비워 두어도 보낼 수 있어요</span><span data-count>0 / 200</span></div>
+      <div class="modal-buttons">
+        <button type="button" class="btn btn-gray" data-act="cancel">취소</button>
+        <button type="submit" class="btn btn-primary">보완 요청하기</button>
+      </div>
+    </form>`,
+    "reject-title",
+  );
+  const ta = box.querySelector("textarea");
+  setTimeout(() => ta.focus());
+  ta.addEventListener("input", () => (box.querySelector("[data-count]").textContent = `${ta.value.length} / 200`));
+  box.querySelector("[data-act=cancel]").addEventListener("click", close);
+  box.addEventListener("submit", (e) => {
     e.preventDefault();
-    run(null, async () => done(await reject(task, textarea.value.trim()), "보완 요청을 보냈어요"));
+    close();
+    onSend(ta.value.trim());
   });
 }
 
@@ -185,23 +276,27 @@ const UPLOAD_EXT = [".txt", ".md", ".csv", ".docx", ".pdf"];
 const UPLOAD_MAX = 10 * 1024 * 1024;
 
 // 자료 섹션: 목록 조회·업로드·다운로드 (API.md 5.6)
-function setupFiles(box, task, me) {
+function setupFiles(box, task, team, me, canUpload) {
   const list = box.querySelector(".file-list");
-  const input = box.querySelector(".task-files input[type=file]");
-  const pickBtn = box.querySelector("[data-act=pick-file]");
+  const count = box.querySelector("[data-count]");
+  const input = box.querySelector(".drawer-files input[type=file]");
+  const zone = box.querySelector(".dropzone");
   let uploads = [];
 
   const render = () => {
+    count.textContent = uploads.length;
     list.innerHTML = uploads.length
       ? uploads
-          .map(
-            (u) => `<li class="file-item">
-              ${icon("file-text")}
-              <span class="file-name" title="${escapeHtml(u.filename)}">${escapeHtml(u.filename)}</span>
-              <span class="file-meta">${u.char_count.toLocaleString("ko-KR")}자${u.user_id === me.id ? " · 내가 올림" : ""}</span>
-              <button type="button" class="file-down" data-down="${u.id}" aria-label="${escapeHtml(u.filename)} 다운로드">${icon("download")}</button>
-            </li>`,
-          )
+          .map((u) => {
+            const ext = (u.filename.split(".").pop() || "").slice(0, 4).toUpperCase();
+            const who = team.members.find((m) => m.user_id === u.user_id)?.name ?? "팀원";
+            return `<li class="file-item">
+              <span class="file-ext">${escapeHtml(ext)}</span>
+              <span class="file-text"><strong title="${escapeHtml(u.filename)}">${escapeHtml(u.filename)}</strong>
+              <small>${whenText(u.created_at)} ${escapeHtml(who)} 님이 올렸어요 (${u.char_count.toLocaleString("ko-KR")}자)</small></span>
+              <button type="button" class="file-down" data-down="${u.id}" aria-label="${escapeHtml(u.filename)} 받기">받기</button>
+            </li>`;
+          })
           .join("")
       : `<li class="file-empty">아직 올린 자료가 없어요</li>`;
   };
@@ -216,15 +311,13 @@ function setupFiles(box, task, me) {
       list.innerHTML = `<li class="file-empty">${escapeHtml(err.message)}</li>`;
     });
 
-  pickBtn.addEventListener("click", () => input.click());
-  input.addEventListener("change", async () => {
-    const file = input.files[0];
-    input.value = "";
+  const upload = async (file) => {
     if (!file) return;
-    const ext = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
+    const ext = file.name.includes(".") ? file.name.slice(file.name.lastIndexOf(".")).toLowerCase() : "";
     if (!UPLOAD_EXT.includes(ext)) return toast.error("txt, md, csv, docx, pdf 파일만 올릴 수 있어요");
     if (file.size > UPLOAD_MAX) return toast.error("파일은 10MB 이하여야 해요");
-    pickBtn.disabled = true;
+    zone.disabled = true;
+    zone.classList.add("is-busy");
     try {
       const up = await api.upload(`/tasks/${task.id}/uploads`, file, { timeout: 60000 });
       uploads.push(up);
@@ -233,9 +326,30 @@ function setupFiles(box, task, me) {
     } catch (err) {
       toast.error(err.message);
     } finally {
-      pickBtn.disabled = false;
+      zone.disabled = false;
+      zone.classList.remove("is-busy");
     }
-  });
+  };
+
+  if (canUpload && zone) {
+    zone.addEventListener("click", () => input.click());
+    input.addEventListener("change", () => {
+      const file = input.files[0];
+      input.value = "";
+      upload(file);
+    });
+    ["dragenter", "dragover"].forEach((t) =>
+      zone.addEventListener(t, (e) => {
+        e.preventDefault();
+        zone.classList.add("is-over");
+      }),
+    );
+    ["dragleave", "drop"].forEach((t) => zone.addEventListener(t, () => zone.classList.remove("is-over")));
+    zone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      upload(e.dataTransfer.files[0]);
+    });
+  }
 
   list.addEventListener("click", async (e) => {
     const btn = e.target.closest("[data-down]");

@@ -98,10 +98,10 @@ export function confirmModal({ title, description = "", confirmText = "확인", 
 }
 
 // 모달 틀: 바깥 클릭·Esc로 닫힘
-export function openShell(html, labelId) {
+export function openShell(html, labelId, dimClass = "") {
   const prevFocus = document.activeElement;
   const dim = document.createElement("div");
-  dim.className = "modal-dim";
+  dim.className = `modal-dim ${dimClass}`.trim();
   dim.innerHTML = html;
   const box = dim.firstElementChild;
   box.setAttribute("role", "dialog");
