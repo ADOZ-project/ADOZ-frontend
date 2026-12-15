@@ -1,0 +1,363 @@
+/* 일정 (Figma 09-04 월간 캘린더, 09-05 일정 추가 모달) */
+.app-main.sch {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.sch-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  margin: -22px 0 0;
+}
+.sch-right .topbar {
+  width: 800px;
+  max-width: 100%;
+}
+.sch-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  gap: 20px;
+  flex: 1;
+}
+.sch-card {
+  padding: 32px;
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+.sch-cal {
+  display: flex;
+  flex-direction: column;
+}
+.sch-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.sch-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sch-nav h2 {
+  margin: 0 4px;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.sch-round {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.sch-round .icon {
+  width: 14px;
+  height: 14px;
+  background: var(--text-strong);
+}
+.sch-round .icon.flip {
+  transform: scaleX(-1);
+}
+.sch-today {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.sch-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--text-sub);
+}
+.sch-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sch-legend i,
+.sch-upcoming em i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.sch-dow {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 0 10px 10px;
+  font-size: 12px;
+  color: #9aa1ad;
+}
+.sch-month {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  flex: 1;
+  min-height: 560px;
+  border: 1px solid #e9edf2;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.sch-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 6px 6px;
+  border-right: 1px solid #e9edf2;
+  border-bottom: 1px solid #e9edf2;
+  cursor: pointer;
+}
+.sch-cell:nth-child(7n) {
+  border-right: 0;
+}
+.sch-cell.is-out .sch-num {
+  color: #c3c9d2;
+}
+.sch-cell.is-picked {
+  background: #eef4ff;
+}
+.sch-cell:hover:not(.is-picked) {
+  background: var(--bg);
+}
+.sch-num {
+  display: grid;
+  place-items: center;
+  align-self: flex-start;
+  min-width: 24px;
+  height: 24px;
+  margin-left: 4px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-strong);
+}
+.sch-num.is-today {
+  background: var(--primary);
+  color: #fff;
+}
+.sch-chip {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: var(--bg);
+  font-size: 11px;
+  color: var(--tx);
+  background: var(--bg);
+}
+.sch-more {
+  padding-left: 4px;
+  font-size: 11px;
+  color: #9aa1ad;
+}
+.sch-side {
+  display: flex;
+  flex-direction: column;
+}
+.sch-day-title {
+  margin: 0 0 18px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.sch-day-title small {
+  margin-left: 6px;
+  font-size: 13px;
+  font-weight: 400;
+  color: #9aa1ad;
+}
+.sch-day-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sch-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+.sch-item small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.sch-item small i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.sch-item strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.sch-item span {
+  font-size: 12px;
+  color: #9aa1ad;
+}
+.sch-del {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-size: 18px;
+  line-height: 1;
+  color: #b1bcc6;
+}
+.sch-del:hover {
+  color: var(--danger);
+}
+.sch-none {
+  margin: 0;
+  padding: 24px 0;
+  text-align: center;
+  font-size: 13px;
+  color: #9aa1ad;
+}
+.sch-upcoming {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #eef1f5;
+}
+.sch-upcoming h3 {
+  margin: 0 0 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.sch-upcoming ul {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sch-upcoming li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.sch-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #f1f4f7;
+}
+.sch-date b {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--text-strong);
+}
+.sch-date small {
+  font-size: 10px;
+  color: #9aa1ad;
+}
+.sch-upcoming strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.sch-upcoming em {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  font-style: normal;
+  font-size: 12px;
+  color: #9aa1ad;
+}
+
+/* 일정 추가 모달 (09-05) */
+.ev-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.ev-time {
+  gap: 8px !important;
+}
+.ev-time input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  color: #1b2430;
+}
+.ev-time input:focus {
+  outline: none;
+}
+.ev-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f5a524;
+}
+.ev-people {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-sub);
+}
+.ev-faces {
+  display: flex;
+}
+.ev-faces .char {
+  width: 26px;
+  height: 26px;
+  margin-left: -4px;
+  border: 2px solid #fff;
+}
+.ev-faces .char:first-child {
+  margin-left: 0;
+}
+.ev-alarms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ev-chip {
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  background: #fff;
+  font-size: 13px;
+  color: var(--text-strong);
+}
+.ev-chip.is-on {
+  border-color: var(--primary);
+  background: #eef4ff;
+  color: var(--primary);
+  font-weight: 600;
+}

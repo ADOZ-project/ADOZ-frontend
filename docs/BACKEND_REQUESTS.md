@@ -299,11 +299,20 @@ PATCH /me
 
 ---
 
-<!-- 여기서부터 추가 -->
-# ⬇️ 여기서부터 추가 (이 아래는 아직 보내지 않은 요청)
-
 ## 요청: 통합 검색 API (할 일·회의록·자료) + 메모
 - 필요한 화면: Figma 09-10~12 홈 검색 (할 일 / 회의록 / 자료 / 메모 탭, 프로젝트 필터)
 - 원하는 API: `GET /search?q=와이어&team_id=6&type=task|meeting|upload|memo`
 - 원하는 응답 예시: `{"tasks": [Task...], "meetings": [{"id": 3, "title": "...", "snippet": "메인 대시보드 와이어프레임 초안은...", "speaker": "맹제우", "team_id": 6}], "uploads": [Upload...], "memos": [...]}`
 - 이유: 지금은 내 팀마다 할 일·회의록 상세·할 일별 자료 목록을 전부 불러 와 브라우저에서 찾습니다(팀·할 일이 많으면 요청 수십 개). 회의록 발언 검색은 원문이 API에 없어 이 기기에서 올린 회의록만 됩니다. 메모는 API가 없어 검색에서 뺐습니다
+
+---
+
+<!-- 여기서부터 추가 -->
+# ⬇️ 여기서부터 추가 (이 아래는 아직 보내지 않은 요청)
+
+## 요청: 일정(Event) API
+- 필요한 화면: Figma 09-04 일정(월간 캘린더), 09-05 일정 추가, 메인의 "N월 N일 일정" 카드
+- 원하는 API: `GET /me/events?from=2026-12-01&to=2026-12-31` · `POST /teams/{team_id}/events` · `DELETE /events/{event_id}`
+- 요청 예시: `{"title": "디자인 QA 회의", "date": "2026-12-16", "start_time": "14:00", "end_time": "15:00", "alarm_minutes_before": 30}` (참석자는 팀원 전체)
+- 원하는 응답 예시: `{"id": 5, "team_id": 6, "title": "디자인 QA 회의", "date": "2026-12-16", "start_time": "14:00", "end_time": "15:00", "alarm_minutes_before": 30, "created_by": 2}`
+- 이유: 지금은 일정을 이 기기(localStorage)에만 저장해서 다른 기기·다른 팀원에게 보이지 않고 알림도 못 보냅니다. 할 일 마감과 팀 마감일은 기존 API로 같이 보여 주고 있습니다. 알림은 `GET /me/notifications`에 `event_reminder` 타입으로 오면 좋겠습니다
