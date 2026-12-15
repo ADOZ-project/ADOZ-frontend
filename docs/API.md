@@ -5,8 +5,8 @@
 | 항목            | 내용                                                                                                                                                                                   |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 기준 코드       | `ADOZ-project/ADOZ-backend` `main` (c31adb0, 완료 승인·팀 관리 API 포함) + **프론트 요청 반영분**(비밀번호 재설정·가입 이메일 인증·구글 로그인·초대·코멘트 등, 머지되면 `main`에 포함) |
-| 작성일 / 갱신일 | 2026-12-10 / 2026-12-14 (프론트 요청 사항 반영)                                                                                                                                        |
-| 엔드포인트 수   | 51개                                                                                                                                                                                   |
+| 작성일 / 갱신일 | 2026-12-10 / 2026-12-15 (회의록 정보 보강·일정·검색 추가 → 10장)                                                                                                                                        |
+| 엔드포인트 수   | 57개                                                                                                                                                                                   |
 | Base URL        | 배포: `https://adoz-backend-production.up.railway.app` · 로컬 개발: `http://localhost:8000`                                                                                            |
 | 실시간 문서     | `/docs`(Swagger UI), `/openapi.json` — 코드가 바뀌면 이 문서보다 **Swagger가 항상 최신**                                                                                               |
 
@@ -25,6 +25,7 @@
 7. [기여도 계산 규칙](#7-기여도-계산-규칙)
 8. [프론트 구현 체크리스트](#8-프론트-구현-체크리스트)
 9. [알려진 한계](#9-알려진-한계)
+10. [추가분 — 회의록 정보 보강 · 일정 · 통합 검색](#10-api-명세-추가분--회의록-정보-보강--일정--통합-검색)
 
 ### 엔드포인트 한눈에 보기
 
@@ -80,6 +81,10 @@
 | 기여도 | GET    | `/teams/{team_id}/contributions`         | 팀원별 기여도                      | ✅   |
 |        | GET    | `/teams/{team_id}/contributions/history` | 기여도 변화 이력(차트용)           | ✅   |
 |        | POST   | `/teams/{team_id}/report`                | 기여도 리포트 PDF 생성             | ✅   |
+| 일정   | GET    | `/me/events`                             | 내 일정 (월간 캘린더·메인)         | ✅   |
+|        | POST   | `/teams/{team_id}/events`                | 일정 추가 (팀원 누구나)            | ✅   |
+|        | DELETE | `/events/{event_id}`                     | 일정 삭제 (만든 사람·팀장)         | ✅   |
+| 검색   | GET    | `/search`                                | 통합 검색 (할 일·회의록·자료)      | ✅   |
 | 기타   | GET    | `/health`                                | 서버 상태 확인                     | -    |
 
 ---
@@ -1521,3 +1526,175 @@ alert((await res.json()).detail);
 | 업로드 형식                                         | hwp 불가, 스캔 PDF는 글자 수 0                                                                 |                                                                                               |
 | 완료 승인                                           | 담당자 외 **아무 팀원 1명**의 승인이면 `DONE`                                                  | 다수결·지정 승인자 없음                                                                       |
 | CORS                                                | `https://adoz-frontend-iota.vercel.app`, `http://localhost:5500`, `http://127.0.0.1:5500` 허용 | 다른 주소가 필요하면 백엔드에 요청                                                            |
+
+
+---
+
+## 10. API 명세 추가분 — 회의록 정보 보강 · 일정 · 통합 검색
+
+> 2026-12-15 추가. 엔드포인트 **53개 → 57개**. 서버: `https://adoz-backend-production.up.railway.app`
+>
+> | 바뀐 곳 | 내용 | 화면(Figma) |
+> | --- | --- | --- |
+> | 회의록 목록·상세 | `MeetingBrief`에 올린 사람·발언 수·할 일 수, `Meeting`에 원문·발언자별 횟수 | 11-01, 11-02~04 |
+> | 일정 (새) | `GET /me/events`, `POST /teams/{team_id}/events`, `DELETE /events/{event_id}` | 09-04, 09-05, 메인 일정 카드 |
+> | 통합 검색 (새) | `GET /search` | 09-10~12 |
+
+### 10.1 회의록 목록·상세 보강
+
+이전에는 `utterance_count`가 상세(`Meeting`)에만 있었는데, 이제 목록(`MeetingBrief`)에도 있다. **목록에서 상세를 따로 부를 필요가 없다.**
+
+#### MeetingBrief (목록 항목)
+
+| 필드 | 타입 | 설명 |
+| --- | --- | --- |
+| `id` | int | |
+| `title` | string | |
+| `meeting_date` | date | |
+| `confirmed` | bool | 할 일 초안이 확정되었는지 |
+| `confirmed_at` | datetime \| null | 확정 시각(UTC). 확정 전이면 null |
+| `ai_source` | string | 2.4 참고 |
+| `created_by` | int | **올린 사람 user_id** (새) |
+| `created_by_name` | string \| null | **올린 사람 이름** (새) |
+| `created_at` | datetime | **올린 시각(UTC)** (새) |
+| `utterance_count` | int | **인식된 발언(줄) 수** (새, 목록에도) |
+| `task_count` | int | **이 회의록에서 나온 할 일 수** (초안 포함) (새) |
+
+#### Meeting (상세) = MeetingBrief + 아래
+
+| 필드 | 타입 | 설명 |
+| --- | --- | --- |
+| `team_id` | int | |
+| `summary` | string | AI 요약 |
+| `raw_text` | string | **올린 원문 그대로** ("원문 보기") (새) |
+| `speakers` | Speaker[] | **발언자별 횟수** (많이 말한 순) (새) |
+| `agreed_user_ids` | int[] | 배분 결과에 동의한 팀원 (지금 팀원인 사람만) |
+| `tasks` | Task[] | 이 회의에서 나온 할 일 (초안 포함 모든 상태) |
+
+#### Speaker
+
+| 필드 | 타입 | 설명 |
+| --- | --- | --- |
+| `user_id` | int \| null | 팀원과 연결된 발언자. 연결 못 한 이름(팀원이 아닌 사람, 오타)은 `null` |
+| `name` | string | 연결됐으면 팀원 실명, 아니면 회의록에 적힌 이름 |
+| `count` | int | 발언 횟수(줄 수). 모두 더하면 `utterance_count` |
+| `chars` | int | 발언 글자 수(공백 제외). 막대 길이를 글자 수로 그릴 때 |
+
+```json
+"speakers": [{"user_id": 1, "name": "국다인", "count": 4, "chars": 120},
+             {"user_id": 2, "name": "이하준", "count": 2, "chars": 45},
+             {"user_id": null, "name": "김외부", "count": 1, "chars": 12}]
+```
+
+#### `GET /teams/{team_id}/meetings` — 회의록 목록
+
+최신순. 200 → `MeetingBrief[]`. 요약·원문·할 일 목록은 상세 API로.
+
+```json
+[{"id": 3, "title": "2차 회의", "meeting_date": "2026-12-15", "confirmed": true,
+  "confirmed_at": "2026-12-15T05:10:00Z", "ai_source": "groq", "created_by": 2, "created_by_name": "이하준",
+  "created_at": "2026-12-15T05:00:00Z", "utterance_count": 12, "task_count": 4}]
+```
+
+#### `GET /meetings/{meeting_id}` — 회의록 상세
+
+200 → `Meeting` (원문 `raw_text`, 발언자별 횟수 `speakers`, 초안 포함 모든 할 일) · 에러: 404 회의록을 찾을 수 없습니다 · 403
+
+**화면 연결 (11-02~04)**
+
+| 화면 문구 | 쓰는 필드 |
+| --- | --- |
+| "○○ 님이 올렸어요" | `created_by_name` |
+| "원문 보기" | `raw_text` |
+| "인식된 발언" 막대 | `speakers[].count` (또는 `chars`) |
+
+### 10.2 일정
+
+#### Event
+
+| 필드 | 타입 | 설명 |
+| --- | --- | --- |
+| `id` | int | |
+| `team_id` | int | |
+| `team_name` | string | 프로젝트(팀) 이름 |
+| `title` | string | 최대 100자 |
+| `date` | date | `"2026-12-18"` |
+| `start_time` | string \| null | `"HH:MM"`. **null이면 종일 일정** |
+| `end_time` | string \| null | `"HH:MM"` 또는 null |
+| `memo` | string \| null | 최대 300자 |
+| `created_by` | int | 만든 사람 user_id |
+| `created_by_name` | string \| null | 만든 사람 이름 |
+| `created_at` | datetime | |
+
+#### `GET /me/events` — 내 일정 (월간 캘린더·메인 "N월 N일 일정")
+
+내가 속한 **모든 팀**의 일정을 날짜순으로. 같은 날은 종일 일정 먼저, 그다음 시작 시간순.
+
+| Query | 설명 |
+| --- | --- |
+| `from?` | 시작 날짜(포함), `YYYY-MM-DD` |
+| `to?` | 끝 날짜(포함) |
+| `team_id?` | 주면 그 팀 일정만 (프로젝트 필터) |
+
+- `from`·`to` 둘 다 없으면 **이번 달**(한국 날짜), 하나만 주면 **그 하루**. 메인 카드: `?from=2026-12-15` 하나만.
+- 최대 **1년** 범위까지.
+- 200 → `Event[]`
+- 에러: 422 `to`가 `from`보다 빠름 · 1년 초과 · 날짜 형식 오류 / 403 `team_id`의 팀원이 아님
+
+```
+GET /me/events?from=2026-12-01&to=2026-12-31
+```
+
+```json
+[{"id": 7, "team_id": 6, "team_name": "ADOZ", "title": "제출 마감", "date": "2026-12-18",
+  "start_time": null, "end_time": null, "memo": null, "created_by": 1, "created_by_name": "국다인",
+  "created_at": "2026-12-15T01:00:00Z"},
+ {"id": 6, "team_id": 6, "team_name": "ADOZ", "title": "중간 발표", "date": "2026-12-18",
+  "start_time": "14:00", "end_time": "15:30", "memo": "강당", "created_by": 2, "created_by_name": "이하준",
+  "created_at": "2026-12-14T09:00:00Z"}]
+```
+
+#### `POST /teams/{team_id}/events` — 일정 추가 (팀원 누구나)
+
+요청 본문 (Swagger `EventCreate` 기준 — 받은 추가분 문서에는 상세가 없어 `/openapi.json`에서 확인함)
+
+| 필드 | 필수 | 설명 |
+| --- | --- | --- |
+| `title` | ✅ | 1~100자 |
+| `date` | ✅ | `YYYY-MM-DD` |
+| `start_time` | | `"HH:MM"` 또는 null (null이면 종일) |
+| `end_time` | | `"HH:MM"` 또는 null |
+| `memo` | | 최대 300자 또는 null |
+
+201 → `Event`. **알림 시간(몇 분 전)** 같은 필드는 없다 (프론트는 이 기기에만 저장).
+
+#### `DELETE /events/{event_id}` — 일정 삭제
+
+**만든 사람 또는 팀장**만. 204 (본문 없음). 그 외는 403.
+
+### 10.3 통합 검색
+
+#### `GET /search` — 내가 속한 팀 안에서 검색
+
+| Query | 필수 | 설명 |
+| --- | --- | --- |
+| `q` | ✅ | 검색어, 최대 100자 |
+| `team_id?` | | 주면 그 팀만 |
+| `type?` | | `task` · `meeting` · `upload` 중 하나. 없으면 **3종류 모두** |
+
+종류마다 **최신순 최대 30개**. 200 → `SearchOut`
+
+```json
+{
+  "q": "API",
+  "tasks":    [{"id": 1, "team_id": 6, "team_name": "…", "title": "…", "category": null, "status": "TODO",
+                "assignee_id": 1, "assignee_name": "…", "due_date": "2026-12-18", "meeting_id": 3}],
+  "meetings": [{"id": 3, "team_id": 6, "team_name": "…", "title": "…", "meeting_date": "2026-12-15",
+                "confirmed": true, "snippet": "원문에서 검색어가 들어 있는 부분"}],
+  "uploads":  [{"id": 9, "team_id": 6, "team_name": "…", "task_id": 1, "task_title": "…", "filename": "…",
+                "user_id": 1, "uploader_name": "…", "created_at": "2026-12-15T05:00:00Z"}]
+}
+```
+
+> 위 예시의 필드 구성은 `/openapi.json`의 `SearchTask`·`SearchMeeting`·`SearchUpload` 스키마 기준이다. 값은 예시.
+> 메모(퀵메모)는 서버에 없어 검색 대상이 아니다.

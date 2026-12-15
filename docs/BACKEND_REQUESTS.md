@@ -271,7 +271,7 @@ PATCH /me
 <!-- 여기서부터 추가 -->
 # ⬇️ 여기서부터 추가 (이 아래는 아직 보내지 않은 요청)
 
-## 요청: 회의록 목록·상세에 올린 사람·원문·발언자별 횟수·줄 수·할 일 수
+## 요청: 회의록 목록·상세에 올린 사람·원문·발언자별 횟수·줄 수·할 일 수 ✅ 반영됨 (API.md 10장)
 - 필요한 화면: Figma 11-01 회의록 목록(올린 사람·인식된 발언·할 일 열), 11-02~04 회의록 상세(올렸어요·원문 보기·인식된 발언 막대)
 - 원하는 API
   - `MeetingBrief`에 `created_by`(user_id), `utterance_count`, `task_count` 추가 (목록에서 상세를 N번 부르지 않도록)
@@ -292,7 +292,7 @@ PATCH /me
 
 ---
 
-## 요청: 통합 검색 API (할 일·회의록·자료) + 메모
+## 요청: 통합 검색 API (할 일·회의록·자료) + 메모 ✅ 검색은 반영됨 (API.md 10장, 메모는 아직)
 - 필요한 화면: Figma 09-10~12 홈 검색 (할 일 / 회의록 / 자료 / 메모 탭, 프로젝트 필터)
 - 원하는 API: `GET /search?q=와이어&team_id=6&type=task|meeting|upload|memo`
 - 원하는 응답 예시: `{"tasks": [Task...], "meetings": [{"id": 3, "title": "...", "snippet": "메인 대시보드 와이어프레임 초안은...", "speaker": "맹제우", "team_id": 6}], "uploads": [Upload...], "memos": [...]}`
@@ -300,7 +300,7 @@ PATCH /me
 
 ---
 
-## 요청: 일정(Event) API
+## 요청: 일정(Event) API ✅ 반영됨 (API.md 10장)
 - 필요한 화면: Figma 09-04 일정(월간 캘린더), 09-05 일정 추가, 메인의 "N월 N일 일정" 카드
 - 원하는 API: `GET /me/events?from=2026-12-01&to=2026-12-31` · `POST /teams/{team_id}/events` · `DELETE /events/{event_id}`
 - 요청 예시: `{"title": "디자인 QA 회의", "date": "2026-12-16", "start_time": "14:00", "end_time": "15:00", "alarm_minutes_before": 30}` (참석자는 팀원 전체)

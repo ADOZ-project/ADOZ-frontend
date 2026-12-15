@@ -1,6 +1,6 @@
 // 회의록 목록·상세 공통 (Figma 11)
-// API에 원문·올린 사람·발언자별 횟수가 없어서, 이 기기에서 올린 회의록은 원문을 저장해 두고 거기서 계산한다
-// (BACKEND_REQUESTS.md "회의록 목록·상세에 필요한 필드")
+// 원문·올린 사람·발언자별 횟수는 이제 서버가 준다 (MeetingBrief.created_by_name, Meeting.raw_text·speakers)
+// 아래 saveRaw·loadRaw·speakerCounts는 예전 방식(이 기기 저장)이라 더 쓰지 않는다
 import { escapeHtml } from "./common.js";
 
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];

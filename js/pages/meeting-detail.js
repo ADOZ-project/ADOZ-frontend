@@ -7,7 +7,7 @@ import { mountLayout } from "../layout.js";
 import { escapeHtml, getQuery } from "../common.js";
 import { toast, confirmModal, openShell } from "../ui.js";
 import { resolveTeam, characterHtml, characterOf, projectUrl } from "../team.js";
-import { fmtMeetingDate, fmtDueShort, loadRaw, speakerCounts, TASK_STATUS, DIFF_LABEL, pillHtml } from "../meeting-log.js";
+import { fmtMeetingDate, fmtDueShort, TASK_STATUS, DIFF_LABEL, pillHtml } from "../meeting-log.js";
 
 requireLogin();
 mountLayout();
@@ -40,29 +40,19 @@ function taskHtml(t, members) {
 }
 
 function renderSpeech(meeting, members) {
-  const rec = loadRaw(meeting.id);
-  if (!rec) {
-    $("speech").innerHTML = `
-      <div class="speech-head"><h3>인식된 발언</h3><span>${meeting.utterance_count}줄</span></div>
-      <p class="speech-note">발언자별 횟수는 회의록을 올린 기기에서만 볼 수 있어요.</p>`;
-    return;
-  }
-  // 이름 → 팀원 (전체 이름 / 성 뺀 이름)
-  const counts = new Map();
-  for (const [name, n] of speakerCounts(rec.raw)) {
-    const m = members.find((x) => x.name === name) || members.find((x) => x.name.length >= 3 && x.name.slice(1) === name);
-    const key = m ? m.user_id : `n:${name}`;
-    const cur = counts.get(key) || { m, name: m?.name ?? name, n: 0 };
-    cur.n += n;
-    counts.set(key, cur);
-  }
-  const rows = members.map((m) => counts.get(m.user_id) || { m, name: m.name, n: 0 });
-  for (const [k, v] of counts) if (typeof k === "string") rows.push(v);
+  // 서버가 센 발언자별 횟수 (speakers: 많이 말한 순, user_id가 null이면 팀원과 연결 못 한 이름)
+  const sp = meeting.speakers ?? [];
+  const rows = members.map((m) => {
+    const hit = sp.find((x) => x.user_id === m.user_id);
+    return { m, name: m.name, n: hit?.count ?? 0 };
+  });
+  for (const x of sp) if (x.user_id == null) rows.push({ m: null, name: x.name, n: x.count });
+  rows.sort((a, b) => b.n - a.n);
   const max = Math.max(1, ...rows.map((r) => r.n));
   const speakers = rows.filter((r) => r.n > 0).length;
   const total = rows.reduce((a, r) => a + r.n, 0);
   $("speech").innerHTML = `
-    <div class="speech-head"><h3>인식된 발언</h3><span>팀원 ${speakers}명이 ${total}번 발언</span></div>
+    <div class="speech-head"><h3>인식된 발언</h3><span>${speakers}명이 ${total}번 발언</span></div>
     ${rows
       .map((r) => {
         const color = r.m ? characterOf(r.m.user_id, r.m.character).color : "#B1BCC6";
@@ -74,10 +64,9 @@ function renderSpeech(meeting, members) {
 }
 
 function showRaw(meeting) {
-  const rec = loadRaw(meeting.id);
-  if (!rec) return toast.info("원문은 회의록을 올린 기기에서만 볼 수 있어요");
+  if (!meeting.raw_text) return toast.info("저장된 원문이 없어요");
   const { box, close } = openShell(
-    `<div class="raw-modal"><h2 id="raw-title">회의 원문</h2><pre>${escapeHtml(rec.raw)}</pre>
+    `<div class="raw-modal"><h2 id="raw-title">회의 원문</h2><pre>${escapeHtml(meeting.raw_text)}</pre>
       <button type="button" class="btn btn-gray" data-close>닫기</button></div>`,
     "raw-title",
   );
@@ -98,9 +87,8 @@ async function init() {
     document.title = `${meeting.title} | ADOZ`;
     $("crumb").innerHTML = `<span>${escapeHtml(team.name)}</span><i class="sep"></i><a href="${list}">회의</a><i class="sep"></i><span>회의록</span>`;
     $("title").textContent = meeting.title;
-    const rec = loadRaw(meeting.id);
-    const by = rec?.by ? members.find((m) => m.user_id === rec.by) : null;
-    $("desc").textContent = `${fmtMeetingDate(meeting.meeting_date)}${by ? ` ${by.name} 님이 올렸어요` : ""}`;
+    const byName = members.find((m) => m.user_id === meeting.created_by)?.name ?? meeting.created_by_name;
+    $("desc").textContent = `${fmtMeetingDate(meeting.meeting_date)}${byName ? ` ${byName} 님이 올렸어요` : ""}`;
 
     // 요약
     $("summary").innerHTML = (summaryLines(meeting.summary).length ? summaryLines(meeting.summary) : ["요약이 아직 없어요"])

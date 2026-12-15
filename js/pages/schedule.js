@@ -1,5 +1,5 @@
 // 홈 > 일정 (Figma 09-04 월간 캘린더, 09-05 일정 추가)
-//  - 일정은 이 기기에 저장(js/schedule.js), 내 할 일 마감·프로젝트 마감도 같이 표시
+//  - 일정은 서버 API(js/schedule.js), 내 할 일 마감·프로젝트 마감도 같이 표시
 import { api, requireLogin } from "../api.js";
 import { getUser, refreshMe } from "../session.js";
 import { mountLayout } from "../layout.js";
@@ -7,7 +7,7 @@ import { escapeHtml, todayKst } from "../common.js";
 import { toast } from "../ui.js";
 import { projectUrl } from "../team.js";
 import { mountTopbar, fetchUnreadCount } from "../topbar.js";
-import { itemsOn, teamColor, removeEvent } from "../schedule.js";
+import { itemsOn, teamColor, removeEvent, refreshEvents } from "../schedule.js";
 import { openEventModal } from "../event-modal.js";
 
 requireLogin();
@@ -143,9 +143,12 @@ function bind() {
   $("day-list").addEventListener("click", (e) => {
     const id = e.target.closest("[data-del]")?.dataset.del;
     if (!id) return;
-    removeEvent(id);
-    toast.info("일정을 지웠어요");
-    renderAll();
+    removeEvent(Number(id))
+      .then(() => {
+        toast.info("일정을 지웠어요");
+        renderAll();
+      })
+      .catch((err) => toast.error(err.status === 403 ? "만든 사람이나 팀장만 지울 수 있어요" : err.message));
   });
 }
 
@@ -161,6 +164,7 @@ async function init() {
     state.teams = await api.get("/teams");
     const lists = await Promise.all(state.teams.map((tm) => api.get(`/teams/${tm.id}/tasks`).catch(() => [])));
     state.tasks = lists.flatMap((l, i) => l.map((x) => ({ ...x, team_id: state.teams[i].id })));
+    await refreshEvents().catch((err) => toast.error(err.message));
     renderLegend();
     renderAll();
   } catch (err) {
