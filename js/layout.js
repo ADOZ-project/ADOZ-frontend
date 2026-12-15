@@ -75,6 +75,7 @@ export function menuHtml(items, activeKey) {
  *   items를 주면 기본 메뉴 대신 사용, menuHtml을 주면 메뉴 영역 전체를 그 HTML로 (프로젝트 목록 등)
  */
 export function mountLayout(opts = {}) {
+  mountNarrowNotice();
   const app = document.querySelector(".app");
   const rail = opts.rail ?? app.dataset.rail;
   const menu = opts.menu ?? app.dataset.menu;
@@ -84,9 +85,36 @@ export function mountLayout(opts = {}) {
   app.insertAdjacentHTML("afterbegin", railHtml(rail) + side_);
 
   const side = app.querySelector(".side-menu");
+  // Figma 26-01: 1280~1439는 메뉴 패널을 접고 레일만 (메뉴 버튼을 누르면 패널이 화면 위로 열림)
+  if (side && window.innerWidth < 1440) side.classList.add("is-hidden");
   app.querySelector("[data-toggle-menu]").addEventListener("click", (e) => {
     if (!side) return;
     const hidden = side.classList.toggle("is-hidden");
     e.currentTarget.setAttribute("aria-label", hidden ? "메뉴 펼치기" : "메뉴 접기");
+  });
+}
+
+// Figma 26-02: 가로 1280 미만은 지원하지 않고 안내 화면만 (CSS가 폭에 맞춰 보여 줌)
+function mountNarrowNotice() {
+  if (document.getElementById("narrow-notice")) return;
+  document.body.insertAdjacentHTML(
+    "beforeend",
+    `<div class="narrow-notice" id="narrow-notice" role="alertdialog" aria-labelledby="narrow-title">
+      <img class="narrow-logo" src="/assets/images/logo.svg" alt="ADOZ" />
+      <div class="narrow-body">
+        <span class="narrow-ring"><img src="/assets/images/characters/z.svg" alt="" /></span>
+        <h2 id="narrow-title">ADOZ는 PC 화면에 맞춰져 있어요</h2>
+        <p>노트북이나 데스크톱에서<br />가로 1280px 이상으로 열어 주세요</p>
+        <button type="button" class="narrow-copy" id="narrow-copy">주소 복사하기</button>
+      </div>
+    </div>`,
+  );
+  document.getElementById("narrow-copy").addEventListener("click", async (e) => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      e.currentTarget.textContent = "복사했어요";
+    } catch {
+      e.currentTarget.textContent = "주소창의 주소를 직접 복사해 주세요";
+    }
   });
 }
