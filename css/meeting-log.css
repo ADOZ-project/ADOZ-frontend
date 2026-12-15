@@ -356,13 +356,16 @@ a.mrow:hover {
 }
 .speech-row {
   display: grid;
-  grid-template-columns: 28px 64px 1fr 34px;
+  grid-template-columns: 28px minmax(64px, auto) 1fr 34px;
   align-items: center;
   gap: 12px;
   height: 34px;
   margin-bottom: 12px;
   font-size: 13px;
   color: var(--text-sub);
+}
+.speech-row > span:nth-child(2) {
+  white-space: nowrap;
 }
 .speech-row .char {
   width: 28px;
