@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>일정 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/team.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/board.css" />
+    <link rel="stylesheet" href="/css/meeting-log.css" />
+    <link rel="stylesheet" href="/css/schedule.css" />
+  </head>
+  <body>
+    <div class="app" data-rail="home" data-menu="main">
+      <main class="app-main mlog sch">
+        <header class="mlog-head">
+          <div class="mlog-titles">
+            <nav class="mlog-crumb" aria-label="현재 위치"><a href="/pages/main.html">메인</a><i class="sep"></i><span>일정</span></nav>
+            <h1 class="mlog-title">일정</h1>
+            <p class="mlog-desc">팀 일정과 내 마감을 한 달 단위로 확인해요</p>
+          </div>
+          <div class="sch-right">
+            <div id="topbar"></div>
+            <button type="button" class="mbtn mbtn-primary" id="add-btn">
+              <span class="icon" style="--icon-url: url('/assets/icons/plus.svg')" aria-hidden="true"></span>일정 추가
+            </button>
+          </div>
+        </header>
+
+        <div class="sch-grid">
+          <section class="sch-card sch-cal" aria-label="월간 일정">
+            <div class="sch-cal-head">
+              <div class="sch-nav">
+                <button type="button" class="sch-round" id="prev" aria-label="이전 달"><span class="icon flip" style="--icon-url: url('/assets/icons/chevron-right.svg')" aria-hidden="true"></span></button>
+                <h2 id="month-title"></h2>
+                <button type="button" class="sch-round" id="next" aria-label="다음 달"><span class="icon" style="--icon-url: url('/assets/icons/chevron-right.svg')" aria-hidden="true"></span></button>
+                <button type="button" class="sch-today" id="today">오늘</button>
+              </div>
+              <ul class="sch-legend" id="legend"></ul>
+            </div>
+            <div class="sch-dow"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
+            <div class="sch-month" id="month"></div>
+          </section>
+
+          <aside class="sch-card sch-side" aria-label="선택한 날 일정">
+            <h2 class="sch-day-title" id="day-title"></h2>
+            <div class="sch-day-list" id="day-list"></div>
+            <div class="sch-upcoming">
+              <h3>다가오는 일정</h3>
+              <ul id="upcoming"></ul>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/js/pages/schedule.js"></script>
+  </body>
+</html>
