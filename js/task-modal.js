@@ -46,19 +46,9 @@ function whenText(iso) {
   return `${Number(m)}.${Number(d)} ${hm}`;
 }
 
-// 보완 요청 사유: 서버가 Task에 사유를 안 줘서 알림(rejected)에서 꺼낸다 (BACKEND_REQUESTS.md)
-async function loadRejection(task) {
-  try {
-    const list = await api.get("/me/notifications");
-    const n = list.find((x) => x.kind === "rejected" && x.task_id === task.id);
-    if (!n) return null;
-    // 실제 문장: "[제목] 팀원이 보완을 요청했어요. 다시 확인해 주세요. (사유)" — 요청한 사람 이름은 안 옴
-    const reason = n.message.match(/해 주세요\. \((.*)\)\s*$/s)?.[1] ?? "";
-    return { who: null, reason };
-  } catch {
-    return null;
-  }
-}
+// 보완 요청 사유: Task의 rejected_at / reject_reason / rejected_by_name (API.md 8장)
+// 사유 없이 요청할 수도 있어서 받은 상태는 rejected_at으로 판단한다
+const rejectionOf = (task) => (task.rejected_at ? { who: task.rejected_by_name, reason: task.reject_reason ?? "" } : null);
 
 /**
  * 할 일 상세 패널 + 상태 변경·완료 제출·승인·보완 요청·수정·삭제
@@ -69,7 +59,6 @@ export function openTaskDetail(task, ctx) {
   const { team, me } = ctx;
   let cur = task;
   let flash = null; // 방금 한 일에 따른 안내 ("solo" = 혼자인 팀이라 바로 완료)
-  let rejection = null;
 
   const { box, close } = openShell(`<aside class="task-drawer"></aside>`, "task-title", "is-drawer");
 
@@ -110,8 +99,8 @@ export function openTaskDetail(task, ctx) {
       banner = `<div class="task-banner is-warn">${icon("alert-circle")}<div><strong>${escapeHtml(name)} 님이 완료를 제출했어요</strong><p>자료를 확인하고 승인하거나 보완을 요청해 주세요</p></div></div>`;
     } else if (task.status === "REVIEW") {
       banner = `<div class="task-banner is-info">${icon("info-circle")}<div><strong>팀원 승인을 기다리고 있어요</strong><p>다른 팀원이 승인하면 완료로 바뀌어요. 보완 요청이 오면 다시 알려 드릴게요</p></div></div>`;
-    } else if (task.status === "DOING" && rejection && task.assignee_id === me.id) {
-      banner = `<div class="task-banner is-warn">${icon("alert-circle")}<div><strong>${rejection.who ? `${escapeHtml(rejection.who)} 님이` : "팀원이"} 보완을 요청했어요</strong>${rejection.reason ? `<p>“${escapeHtml(rejection.reason)}”</p>` : ""}</div></div>`;
+    } else if (task.status === "DOING" && rejectionOf(task) && task.assignee_id === me.id) {
+      banner = `<div class="task-banner is-warn">${icon("alert-circle")}<div><strong>${rejectionOf(task).who ? `${escapeHtml(rejectionOf(task).who)} 님이` : "팀원이"} 보완을 요청했어요</strong>${rejectionOf(task).reason ? `<p>“${escapeHtml(rejectionOf(task).reason)}”</p>` : ""}</div></div>`;
     } else if (picker && !leader) {
       banner = `<p class="task-lock">${icon("lock")}할 일 내용은 팀장만 수정할 수 있어요</p>`;
     } else if (!mine && !reviewer && task.status !== "DONE") {
@@ -123,7 +112,7 @@ export function openTaskDetail(task, ctx) {
     if (reviewer) {
       foot = `<button type="button" class="btn btn-outline" data-act="reject">보완 요청</button><button type="button" class="btn btn-primary" data-act="approve">승인</button>`;
     } else if (mine && (task.status === "TODO" || task.status === "DOING")) {
-      foot = `<button type="button" class="btn btn-primary btn-block" data-act="submit">${task.status === "DOING" && rejection ? "다시 완료 제출" : "완료 제출"}</button>`;
+      foot = `<button type="button" class="btn btn-primary btn-block" data-act="submit">${task.status === "DOING" && rejectionOf(task) ? "다시 완료 제출" : "완료 제출"}</button>`;
     } else if (task.status === "REVIEW") {
       foot = `<button type="button" class="btn btn-gray btn-block" disabled>승인 대기 중</button>`;
     } else if (draft && task.meeting_id) {
@@ -158,7 +147,7 @@ export function openTaskDetail(task, ctx) {
       </section>
       ${extras.length ? `<div class="drawer-extras">${extras.map(([a, l, danger]) => `<button type="button" class="task-edit-btn${danger ? " is-danger" : ""}" data-act="${a}">${l}</button>`).join("")}</div>` : ""}
       ${foot ? `<div class="drawer-foot">${foot}</div>` : ""}`;
-    setupFiles(box, task, team, me, canUpload);
+    setupFiles(box, task, team, me, canUpload, () => ctx.onChange(cur));
   };
 
   const run = async (work) => {
@@ -193,7 +182,6 @@ export function openTaskDetail(task, ctx) {
     if (act === "submit") {
       return run(async () => {
         const updated = await submitDone(cur);
-        rejection = null;
         flash = updated.status === "DONE" ? "solo" : null;
         update(updated, submitMessage(updated)); // 요청값이 아니라 응답의 status를 반영
       });
@@ -235,14 +223,6 @@ export function openTaskDetail(task, ctx) {
   });
 
   draw();
-  if (task.status === "DOING" && task.assignee_id === me.id) {
-    loadRejection(task).then((r) => {
-      if (r) {
-        rejection = r;
-        draw();
-      }
-    });
-  }
 }
 
 // 보완 요청 사유 창 (18-04)
@@ -278,7 +258,7 @@ const UPLOAD_EXT = [".txt", ".md", ".csv", ".docx", ".pdf"];
 const UPLOAD_MAX = 10 * 1024 * 1024;
 
 // 자료 섹션: 목록 조회·업로드·다운로드 (API.md 5.6)
-function setupFiles(box, task, team, me, canUpload) {
+function setupFiles(box, task, team, me, canUpload, onFilesChange) {
   const list = box.querySelector(".file-list");
   const count = box.querySelector("[data-count]");
   const input = box.querySelector(".drawer-files input[type=file]");
@@ -316,6 +296,7 @@ function setupFiles(box, task, team, me, canUpload) {
               <span class="file-text"><strong title="${escapeHtml(u.filename)}">${escapeHtml(u.filename)}</strong>
               <small>${whenText(u.created_at)} ${escapeHtml(who)} 님이 올렸어요 (${u.char_count.toLocaleString("ko-KR")}자)</small></span>
               <button type="button" class="file-down" data-down="${u.id}" aria-label="${escapeHtml(u.filename)} 받기">받기</button>
+              ${u.user_id === me.id || canEdit(team, me) ? `<button type="button" class="file-del" data-del="${u.id}" aria-label="${escapeHtml(u.filename)} 삭제">삭제</button>` : ""}
             </li>`;
           })
           .join("")
@@ -388,6 +369,22 @@ function setupFiles(box, task, team, me, canUpload) {
 
   list.addEventListener("click", async (e) => {
     if (e.target.closest("[data-cancel]")) return sending?.abort();
+    const del = e.target.closest("[data-del]");
+    if (del) {
+      const f = uploads.find((x) => x.id === Number(del.dataset.del));
+      const ok = await confirmModal({ title: "자료를 삭제할까요?", description: `'${f.filename}'을(를) 지우면 되돌릴 수 없고, 기여도의 자료 점수에서도 빠져요.`, confirmText: "삭제", danger: true });
+      if (!ok) return;
+      try {
+        await api.del(`/uploads/${f.id}`);
+        uploads = uploads.filter((x) => x.id !== f.id);
+        render();
+        toast.success("자료를 삭제했어요");
+        onFilesChange?.();
+      } catch (err) {
+        toast.error(err.message);
+      }
+      return;
+    }
     const btn = e.target.closest("[data-down]");
     if (!btn) return;
     const u = uploads.find((x) => x.id === Number(btn.dataset.down));

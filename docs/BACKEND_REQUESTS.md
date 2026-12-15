@@ -260,7 +260,7 @@ PATCH /me
 
 ---
 
-## 요청: 보완 요청 사유를 할 일(Task)에 담아 주세요
+## 요청: 보완 요청 사유를 할 일(Task)에 담아 주세요 ✅ 반영됨 (API.md 8장)
 - 필요한 화면: Figma 18-05 (보완 요청 받은 담당자 화면, "이하준 님이 보완을 요청했어요 / “사유”")
 - 원하는 API: `Task`에 `reject_reason` (string|null), `rejected_by` (user_id|null), `rejected_at` 추가 (보완 요청을 받은 뒤 다시 제출하기 전까지만 값이 있으면 됨)
 - 응답 예시: `{"id": 1, "status": "DOING", "reject_reason": "로그인 API 응답 예시가 빠져 있어요", "rejected_by": 2, ...}`
@@ -281,7 +281,7 @@ PATCH /me
 
 ---
 
-## 요청: 자료(업로드) 삭제 API (재요청)
+## 요청: 자료(업로드) 삭제 API (재요청) ✅ 반영됨 (API.md 8장)
 - 이미 한 번 보낸 요청이에요. 배포 서버에서 다시 확인했더니 여전히 지울 방법이 없어서 다시 보냅니다
 - 필요한 화면: Figma 19 자료 (자료 목록 각 항목의 삭제 버튼)
 - 원하는 API: `DELETE /uploads/{upload_id}` (올린 사람 본인 또는 팀장)
