@@ -304,9 +304,6 @@ PATCH /me
 - 원하는 응답 예시: `{"id": 5, "team_id": 6, "title": "디자인 QA 회의", "date": "2026-12-16", "start_time": "14:00", "end_time": "15:00", "alarm_minutes_before": 30, "created_by": 2}`
 - 이유: 지금은 일정을 이 기기(localStorage)에만 저장해서 다른 기기·다른 팀원에게 보이지 않고 알림도 못 보냅니다. 할 일 마감과 팀 마감일은 기존 API로 같이 보여 주고 있습니다. 알림은 `GET /me/notifications`에 `event_reminder` 타입으로 오면 좋겠습니다
 
-<!-- 여기서부터 추가 -->
-# ⬇️ 여기서부터 추가 (이 아래는 아직 보내지 않은 요청)
-
 ## 요청: 퀵메모(포스트잇) 보드 API
 - 필요한 화면: Figma '핵심 퀵메모' (자유 보드 뷰·카드 그리드 뷰) — 팀원이 같이 붙이고 보는 포스트잇. 지금은 이 기기(localStorage)에만 저장돼서 다른 팀원에게 안 보임
 - 원하는 API
@@ -316,3 +313,5 @@ PATCH /me
 - 응답 예시: `{"id": 1, "board_id": 3, "tag": "아이디어", "text": "...", "color": "yellow|pink|purple|blue", "x": 120, "y": 80, "rotation": -2.0, "author_id": 2, "created_at": "...", "reactions": {"fire": [2, 5], "like": [], "heart": [3]}}`
 - 이유: 명세서에 메모 API가 없어서 저장·공유가 불가능. 자유 보드의 위치(x, y)도 같이 저장돼야 함. 접속 중 표시용 접속 상태(presence)도 있으면 좋음
 
+<!-- 여기서부터 추가 -->
+# ⬇️ 여기서부터 추가 (이 아래는 아직 보내지 않은 요청)
