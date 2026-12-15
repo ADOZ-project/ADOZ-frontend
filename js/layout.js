@@ -22,13 +22,13 @@ const MENUS = {
     { key: "meeting", label: "회의", icon: "menu-meeting", href: "/pages/meeting-list.html" },
   ],
   ai: [
-    { key: "qna", label: "팀플 전용 Q&A", icon: "menu-qna", href: "/pages/qna.html" },
+    { key: "qna", label: "팀플 전용 Q&A", icon: "menu-qna", href: "/pages/assistant.html" },
     { key: "distributor", label: "AI 업무 분배기", icon: "menu-distributor", href: "/pages/distributor.html" },
   ],
-  // AI 비서: Figma 화면에는 AI 도구 메뉴가 그려져 있지만, 아이콘 바에 AI 비서가 따로 있어 메뉴를 나눔 (DESIGN_REQUESTS.md)
+  // Figma 14: 챗봇 선택·대화 화면은 AI 도구 > 팀플 전용 Q&A 안에 있음 → 아이콘 바 AI 비서도 같은 메뉴를 씀
   chat: [
-    { key: "assistant", label: "AI 비서", icon: "menu-qna", href: "/pages/assistant.html" },
-    { key: "qna", label: "팀플 전용 Q&A", icon: "menu-qna", href: "/pages/qna.html" },
+    { key: "qna", label: "팀플 전용 Q&A", icon: "menu-qna", href: "/pages/assistant.html" },
+    { key: "distributor", label: "AI 업무 분배기", icon: "menu-distributor", href: "/pages/distributor.html" },
   ],
 };
 
