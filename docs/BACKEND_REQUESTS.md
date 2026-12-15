@@ -14,7 +14,7 @@
   {"email": "dain@adoz.kr", "code": "123456", "new_password": "newpass123"}
   ```
 - 원하는 응답: 둘 다 `204`. 코드가 틀리면 `400 {"detail": "인증번호가 맞지 않아요"}`, 만료면 `410`
-- 이유: 현재 명세서에 비밀번호 변경·재설정 API가 없음 (9장 알려진 한계). 지금은 "준비 중" 토스트로 임시 처리
+- 이유: 현재 명세서에 비밀번호 변경·재설정 API가 없음 (9장 알려진 한계). 토스트로 임시 처리
 
 ## 요청: 가입 이메일 인증 API
 
@@ -28,7 +28,7 @@
 
 - 필요한 화면: Figma 01-01 간편 로그인 버튼, 05-01~03 구글·애플 가입
 - 원하는 API: `POST /auth/oauth/{provider}` (provider = google | apple), 요청 `{"id_token": "..."}` → `{"access_token": "...", "token_type": "bearer", "is_new": true}`
-- 이유: 현재 이메일·비밀번호 로그인만 있음. 지금은 "준비 중" 토스트로 임시 처리
+- 이유: 현재 이메일·비밀번호 로그인만 있음. 토스트로 임시 처리
 
 ## 요청: 초대 링크 미리보기 API (로그인 전)
 
@@ -60,7 +60,7 @@
 - 원하는 API
   - `GET /users/search?q=` → `[{"id": 3, "name": "정재희", "email": "..."}]`
   - `POST /teams/{team_id}/invites` `{"user_id": 3}` → 상대에게 알림, 목록에 `"status": "pending"`
-- 이유: 현재 초대는 코드 공유만 가능. 지금은 "준비 중" 토스트로 임시 처리
+- 이유: 현재 초대는 코드 공유만 가능. 토스트로 임시 처리
 
 ## 요청: 팀 시작일(만든 날짜), 팀원 역할 설명, 캐릭터
 
@@ -95,7 +95,7 @@
 
 - 필요한 화면: 홈 > 회의 (Figma 543:142) "음성 기록", "공유 화면 보기", "● REC 00:24:15", 참여자 마이크 상태
 - 원하는 API: `POST /teams/{team_id}/meetings/audio` (음성 파일 → 화자 분리·텍스트) 또는 실시간 STT 웹소켓
-- 이유: 지금은 대화를 "이름: 내용"으로 직접 입력·붙여넣기. 두 버튼은 "준비 중" 토스트, REC 시간은 이 화면을 연 뒤 지난 시간, 마이크는 발언 여부로 표시
+- 이유: 지금은 대화를 "이름: 내용"으로 직접 입력·붙여넣기. 두 토스트, REC 시간은 이 화면을 연 뒤 지난 시간, 마이크는 발언 여부로 표시
 
 ## 요청: 실시간 할 일 감지·발언 점유율
 
@@ -226,7 +226,7 @@
   - 응답 예시: `{"id": 3, "bot": "dodo", "text": "도입부는 이렇게 시작해 보세요…", "created_at": "2026-12-15T01:00:00Z"}` (AI가 실제로 문장을 생성)
   - 파일 첨부: 기존 `POST /tasks/{id}/uploads`처럼 `POST /teams/{team_id}/chat/attachments` (multipart) → `{"id": 12, "filename": "기획서.pdf"}`
   - 음성 입력은 회의 STT 요청과 같은 API를 쓸 수 있으면 좋음
-- 이유: 지금은 질문 키워드로 정해진 답만 함 (아티·오리는 Q&A 규칙 재사용, 도도는 기획서 목차·아이디어 정리 안내, 지니는 기여도 리포트 링크·발표 구성 안내). "프로젝트 연결"은 그 팀 데이터로 답하게 하는 것으로 처리하고, 대화 기록은 이 기기(localStorage)에 팀별로 저장. +·플러그인·문서·음성 버튼은 "준비 중"
+- 이유: 지금은 질문 키워드로 정해진 답만 함 (아티·오리는 Q&A 규칙 재사용, 도도는 기획서 목차·아이디어 정리 안내, 지니는 기여도 리포트 링크·발표 구성 안내). "프로젝트 연결"은 그 팀 데이터로 답하게 하는 것으로 처리하고, 대화 기록은 이 기기(localStorage)에 팀별로 저장. +·플러그인·문서·음성
 
 ---
 
@@ -320,7 +320,7 @@ PATCH /me
 
 > 지금까지 문서에 흩어져 있던 요청 중 **서버에 아직 없는 것**만 다시 모은 목록입니다. (서버 `/openapi.json` 57개 엔드포인트와 비교함)
 > 이미 반영된 것(비밀번호 재설정·이메일 인증·구글 로그인·초대·코멘트·프로필·캐릭터·리포트 정보·자료 삭제·회의록 필드·일정·통합 검색·실시간 미리보기)은 뺐습니다.
-> 앞의 번호가 낮을수록 시연·화면에서 더 급합니다. 프론트는 모두 임시 처리로 돌아가고 있어서, 되는 것부터 알려 주세요.
+> 앞의 번호가 낮을수록 급합니다. 프론트는 모두 임시 처리로 돌아가고 있어서, 되는 것부터 알려 주세요.
 
 ### 1. 퀵메모(포스트잇) 보드 API  ← 가장 급함
 - 필요한 화면: Figma '핵심 퀵메모' (자유 보드 뷰·카드 그리드 뷰) — 팀원이 같이 붙이고 보는 포스트잇
@@ -329,9 +329,6 @@ PATCH /me
   - `GET /teams/{team_id}/memos?board_id=` / `POST /teams/{team_id}/memos` / `PATCH /memos/{id}` / `DELETE /memos/{id}`
   - `POST /memos/{id}/reactions` `{"kind": "fire"|"like"|"heart"}` (같은 사람이 다시 누르면 취소)
   - `GET /search`의 `type`에 `memo` 추가 (응답에 `memos` 배열)
-- 요청 예시: `POST /teams/6/memos` `{"board_id": 3, "tag": "아이디어", "text": "발표는 데모부터", "color": "yellow", "x": 120, "y": 80, "rotation": -2.0}`
-- 응답 예시: `{"id": 1, "board_id": 3, "tag": "아이디어", "text": "...", "color": "yellow|pink|purple|blue", "x": 120, "y": 80, "rotation": -2.0, "author_id": 2, "created_at": "...", "reactions": {"fire": [2, 5], "like": [], "heart": [3]}}`
-- 이유: 지금은 이 기기(localStorage)에만 저장돼서 다른 팀원에게 안 보입니다. 자유 보드의 위치(x, y)도 같이 저장돼야 합니다
 
 ### 2. 알림: 개별 읽음 + 보낸 사람·팀 정보 + 일정 알림
 - 필요한 화면: Figma 10 수신함 — 알림마다 "읽음" 버튼, 보낸 팀원 캐릭터, 오른쪽 위 프로젝트 이름
@@ -339,14 +336,10 @@ PATCH /me
   - `POST /me/notifications/{id}/read` → `204` (지금은 "모두 읽음"만 있음)
   - `Notification`에 `team_id`, `team_name`, `actor_id`(알림을 일으킨 팀원), `task_title` 추가
   - 일정 알림: `GET /me/notifications`에 `kind: "event_reminder"` (일정 시작 N분 전)
-- 요청 예시: `POST /me/notifications/31/read`
-- 이유: 지금은 개별 읽음을 이 기기에만 기록하고, 팀 이름·할 일 제목을 알림마다 `GET /tasks/{id}`로 따로 불러와 알림이 많으면 느립니다
 
 ### 3. 일정에 알림 시간 저장
 - 필요한 화면: Figma 09-05 일정 추가 — "알림 없음 / 10분 전 / 30분 전 / 1시간 전"
 - 원하는 필드: `POST /teams/{team_id}/events`와 `Event`에 `alarm_minutes_before` (int, 0이면 없음)
-- 요청 예시: `{"title": "디자인 QA 회의", "date": "2026-12-16", "start_time": "14:00", "end_time": "15:00", "alarm_minutes_before": 30}`
-- 이유: 지금은 알림 시간을 이 기기에만 저장합니다 (일정 자체는 서버 API로 잘 동작 중)
 
 ### 4. 팀 Q&A 챗봇 + AI 비서 대화 API
 - 필요한 화면: Figma 팀플 전용 Q&A(캐릭터 4명과 대화, 답변 안의 할 일 카드), 미톤 확정 "AI 비서"(자유 대화·파일 첨부)
@@ -356,27 +349,22 @@ PATCH /me
   - `GET /teams/{team_id}/chat?bot=ati&before=12&limit=30` → 대화 기록 (최신순)
   - `GET /teams/{team_id}/chat/summary` → `[{"bot": "ati", "last_text": "...", "last_at": "..."}]` (왼쪽 목록용)
   - `POST /teams/{team_id}/chat/attachments` (multipart) → `{"id": 12, "filename": "기획서.pdf"}`
-- 이유: 지금은 프론트가 질문 키워드로 정해진 답만 만들고, 대화 기록도 이 기기에만 저장합니다. 지니(자료 조사)는 안내 문구만 답합니다. AI가 실제로 답을 생성하면 됩니다
 
 ### 5. 팀 활동 피드 + 접속 상태
 - 필요한 화면: 홈 "팀 활동"(오늘 피드, 팀원 선택), "현재 작업 중" 접속 표시
 - 원하는 API
   - `GET /me/activities?date=2026-12-15&team_id=` → `[{"id": 1, "team_id": 6, "actor_id": 3, "kind": "task_done", "message": "송아영 님이 시안 3개를 올렸어요", "created_at": "..."}]`
   - `Member.online` (접속 중 여부) — 퀵메모의 접속 표시에도 씀
-- 이유: 지금은 팀마다 할 일·코멘트·회의록·자료를 모두 불러 와 화면에서 합쳐 만듭니다 (요청 수십 개)
 
 ### 6. 기여도 레벨·배지 (마이페이지)
 - 필요한 화면: Figma 마이페이지 "내 협업 배지 및 기여도 랭크" — "레벨 4 성실한 해결사 85%", 배지 4종(무임승차 청정구역·마감 요정·아이디어 뱅크·회의록 마스터)
 - 원하는 API: `GET /me/rank` → `{"level": 4, "level_name": "성실한 해결사", "progress": 0.85, "badges": [{"key": "on_time", "name": "마감 요정", "earned_at": "..."}]}`
-- 이유: 레벨·배지 규칙이 서버에 없어서 지금은 내 모든 팀의 `GET /teams/{id}/contributions`를 불러 와 임시 계산합니다
 
 ### 7. 프로젝트 소개 문구
 - 필요한 화면: 홈 "내 작업" 카드의 프로젝트 소개 (예: "실시간 팀 협업 AI 매니저 개발 및 디자인 프로젝트")
 - 원하는 필드: `Team.description` (string | null, 최대 200자), `POST /teams`·`PATCH /teams/{id}`에서 받기
-- 이유: 지금은 "N명 참여 · 내 남은 할 일 N개"로 대신 표시합니다
 
 ### 8. 보류해도 되는 것 (시연 범위 밖)
-- **음성 기록(STT)**: `POST /teams/{team_id}/meetings/audio` (음성 파일 → 텍스트·화자 분리). 지금은 "이름: 내용"을 직접 입력·붙여넣기
-- **애플 로그인**: `POST /auth/oauth/apple` (현재 501). 버튼은 "준비 중"
-- **외부 협업 도구 연동**: `GET/POST/DELETE /me/integrations/{provider}` (구글 드라이브·피그마·구글 캘린더). 지금은 "준비 중"
-- **팀 삭제**: 서버의 `DELETE /teams/{team_id}`는 확인했습니다. 프론트 연결은 Figma에 화면이 없어 디자이너 확인 후 진행 (요청 아님, 알림용)
+- **음성 기록(STT)**: `POST /teams/{team_id}/meetings/audio` (음성 파일 → 텍스트·화자 분리).
+- **애플 로그인**: `POST /auth/oauth/apple` (현재 501).
+- **외부 협업 도구 연동**: `GET/POST/DELETE /me/integrations/{provider}` (구글 드라이브·피그마·구글 캘린더).
