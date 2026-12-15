@@ -51,9 +51,9 @@ async function loadRejection(task) {
     const list = await api.get("/me/notifications");
     const n = list.find((x) => x.kind === "rejected" && x.task_id === task.id);
     if (!n) return null;
-    const who = n.message.match(/^(.+?) 님/)?.[1] ?? "팀원";
-    const reason = n.message.match(/\(([^()]+)\)\s*$/)?.[1] ?? "";
-    return { who, reason };
+    // 실제 문장: "[제목] 팀원이 보완을 요청했어요. 다시 확인해 주세요. (사유)" — 요청한 사람 이름은 안 옴
+    const reason = n.message.match(/해 주세요\. \((.*)\)\s*$/s)?.[1] ?? "";
+    return { who: null, reason };
   } catch {
     return null;
   }
@@ -110,7 +110,7 @@ export function openTaskDetail(task, ctx) {
     } else if (task.status === "REVIEW") {
       banner = `<div class="task-banner is-info">${icon("info-circle")}<div><strong>팀원 승인을 기다리고 있어요</strong><p>다른 팀원이 승인하면 완료로 바뀌어요. 보완 요청이 오면 다시 알려 드릴게요</p></div></div>`;
     } else if (task.status === "DOING" && rejection && task.assignee_id === me.id) {
-      banner = `<div class="task-banner is-warn">${icon("alert-circle")}<div><strong>${escapeHtml(rejection.who)} 님이 보완을 요청했어요</strong>${rejection.reason ? `<p>“${escapeHtml(rejection.reason)}”</p>` : ""}</div></div>`;
+      banner = `<div class="task-banner is-warn">${icon("alert-circle")}<div><strong>${rejection.who ? `${escapeHtml(rejection.who)} 님이` : "팀원이"} 보완을 요청했어요</strong>${rejection.reason ? `<p>“${escapeHtml(rejection.reason)}”</p>` : ""}</div></div>`;
     } else if (picker && !leader) {
       banner = `<p class="task-lock">${icon("lock")}할 일 내용은 팀장만 수정할 수 있어요</p>`;
     } else if (!mine && !reviewer && task.status !== "DONE") {
