@@ -6,6 +6,8 @@ import { escapeHtml, todayKst, daysUntil, fmtRelative, parseUtc } from "../commo
 import { toast } from "../ui.js";
 import { avatarHtml, projectUrl, resolveTeam } from "../team.js";
 import { mountTopbar, fetchUnreadCount } from "../topbar.js";
+import { loadEvents } from "../schedule.js";
+import { openEventModal } from "../event-modal.js";
 
 requireLogin();
 mountLayout();
@@ -104,6 +106,7 @@ function renderWork() {
 function eventsOn(day) {
   const list = state.tasks.filter((t) => t.due_date === day).map((t) => ({ kind: "task", t }));
   state.teams.filter((t) => t.deadline === day).forEach((t) => list.push({ kind: "team", t }));
+  loadEvents().filter((e) => e.date === day).forEach((e) => list.unshift({ kind: "event", t: e })); // 이 기기에 저장한 일정 (Figma 09-05)
   return list;
 }
 
@@ -113,7 +116,7 @@ function renderCalendar() {
   const lead = (toDate(first).getUTCDay() + 6) % 7;
   const total = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const today = todayKst();
-  const marked = new Set([...state.tasks.filter((t) => t.due_date).map((t) => t.due_date), ...state.teams.filter((t) => t.deadline).map((t) => t.deadline)]);
+  const marked = new Set([...state.tasks.filter((t) => t.due_date).map((t) => t.due_date), ...state.teams.filter((t) => t.deadline).map((t) => t.deadline), ...loadEvents().map((e) => e.date)]);
   const cells = Array.from({ length: lead }, () => `<span class="cal-blank"></span>`);
   for (let d = 1; d <= total; d++) {
     const s = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
@@ -137,7 +140,9 @@ function renderDay() {
       list.length
         ? list
             .map(({ kind, t }) =>
-              kind === "team"
+              kind === "event"
+                ? `<a class="event" style="--dot:#f5a524" href="/pages/schedule.html"><small><i></i>${escapeHtml(t.start)} – ${escapeHtml(t.end)}</small><strong>${escapeHtml(t.title)}</strong><span>${escapeHtml(teamName(t.team_id))}</span></a>`
+                : kind === "team"
                 ? `<a class="event" style="--dot:#f04452" href="${projectUrl(t.id)}"><small><i></i>프로젝트 마감</small><strong>${escapeHtml(t.name)}</strong><span>팀 마감일</span></a>`
                 : `<a class="event" style="--dot:${t.status === "DONE" ? "#34c759" : "#458cff"}" href="${projectUrl(t.team_id)}"><small><i></i>${t.status === "DONE" ? "완료" : "종일 마감"}</small><strong>${escapeHtml(t.title)}</strong><span>${escapeHtml(teamName(t.team_id))}</span></a>`,
             )
@@ -145,7 +150,9 @@ function renderDay() {
         : `<p class="day-none">이 날은 일정이 없어요</p>`
     }
     <button type="button" class="event-add" id="event-add">+ 일정 추가</button>`;
-  $("event-add").addEventListener("click", () => toast.info(SOON));
+  $("event-add").addEventListener("click", () =>
+    openEventModal({ teams: state.teams, date: state.picked, onSaved: () => (renderCalendar(), renderDay()) }),
+  );
 }
 
 // ---------- 최근 완료 ----------
@@ -163,9 +170,8 @@ function renderDone() {
     lastWeek > 0
       ? `지난주 보다 <b>${thisWeek >= lastWeek ? "+" : "-"}${Math.abs(Math.round(((thisWeek - lastWeek) / lastWeek) * 100))}%</b> ${thisWeek >= lastWeek ? "더 많은" : "더 적은"} 작업을 완료했어요`
       : `최근 7일 동안 <b>${thisWeek}개</b>의 작업을 완료했어요`;
-  const first = state.teams[0];
   $("done-card").innerHTML = `
-    <div class="done-head"><span>${icon("check-circle")}${diff}</span><a class="done-all" href="${first ? projectUrl(first.id) : "#"}">모두 보기</a></div>
+    <div class="done-head"><span>${icon("check-circle")}${diff}</span><a class="done-all" href="/pages/recent-done.html">모두 보기</a></div>
     ${done
       .slice(0, 3)
       .map((t) => `<a class="done-row" href="${projectUrl(t.team_id)}"><div><strong>${escapeHtml(t.title)}</strong><small>${escapeHtml(teamName(t.team_id))}</small></div><time>${fmtRelative(t.completed_at)}</time>${icon("more-horizontal")}</a>`)
@@ -203,7 +209,7 @@ function renderTeam() {
     .sort((a, b) => parseUtc(b.completed_at) - parseUtc(a.completed_at))
     .slice(0, 3);
   $("feed-card").innerHTML = `
-    <div class="feed-head"><b>오늘</b></div>
+    <div class="feed-head"><b>오늘</b><a class="feed-all" href="/pages/team-activity.html">전체 활동</a></div>
     ${
       feed.length
         ? `<ul class="feed">${feed

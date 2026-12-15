@@ -299,3 +299,4 @@
 .tf-btn.is-submit { background: var(--primary); color: #fff; }
 .tf-btn.is-submit:disabled { background: #eef1f5; color: #a3afbf; cursor: default; }
 .tf-date-clear[hidden], .tf-menu[hidden], .tf-hint[hidden] { display: none; }
+.file-del { flex: none; margin-left: 10px; font-size: 13px; font-weight: 500; color: #e5484d; }

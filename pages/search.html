@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>검색 결과 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/team.css" />
+    <link rel="stylesheet" href="/css/meeting-log.css" />
+    <link rel="stylesheet" href="/css/search.css" />
+  </head>
+  <body>
+    <div class="app" data-rail="home" data-menu="main">
+      <main class="app-main mlog srch">
+        <header class="mlog-head">
+          <div class="mlog-titles">
+            <nav class="mlog-crumb" aria-label="현재 위치"><a href="/pages/main.html">메인</a><i class="sep"></i><span>검색</span></nav>
+            <h1 class="mlog-title">검색 결과</h1>
+            <p class="mlog-desc">할 일 회의록 자료를 한 번에 찾아요</p>
+          </div>
+        </header>
+
+        <form class="srch-box" id="form" role="search">
+          <span class="icon" style="--icon-url: url('/assets/icons/search.svg')" aria-hidden="true"></span>
+          <input id="q" type="text" placeholder="작업, 회의록, 자료 검색" autocomplete="off" aria-label="검색어" />
+          <button type="button" class="srch-clear" id="clear" aria-label="검색어 지우기" hidden>
+            <span class="icon" style="--icon-url: url('/assets/icons/close.svg')" aria-hidden="true"></span>
+          </button>
+        </form>
+
+        <section class="srch-card" aria-live="polite">
+          <div class="srch-bar">
+            <div class="srch-tabs" id="tabs" role="tablist"></div>
+            <label class="srch-team">
+              <span class="sr-only">프로젝트 필터</span>
+              <select id="team"><option value="">모든 프로젝트</option></select>
+            </label>
+          </div>
+          <div id="results"></div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/js/pages/search.js"></script>
+  </body>
+</html>

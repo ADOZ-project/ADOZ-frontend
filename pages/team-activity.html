@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>팀 활동 | ADOZ</title>
+    <link rel="stylesheet" href="/css/common.css" />
+    <link rel="stylesheet" href="/css/team.css" />
+    <link rel="stylesheet" href="/css/home.css" />
+    <link rel="stylesheet" href="/css/meeting-log.css" />
+    <link rel="stylesheet" href="/css/home-sub.css" />
+  </head>
+  <body>
+    <div class="app" data-rail="home" data-menu="main">
+      <main class="app-main mlog hs">
+        <header class="mlog-head">
+          <div class="mlog-titles">
+            <nav class="mlog-crumb" aria-label="현재 위치"><a href="/pages/main.html">메인</a><i class="sep"></i><span>팀 활동</span></nav>
+            <h1 class="mlog-title">팀 활동</h1>
+            <p class="mlog-desc">팀원이 지금 하는 일과 오늘 있었던 일을 확인해요</p>
+          </div>
+          <div class="hs-right"><div id="topbar"></div></div>
+        </header>
+
+        <div class="ta-grid">
+          <section class="hs-card ta-people" aria-label="팀원 현황" id="people"></section>
+          <section class="hs-card ta-feed" aria-label="활동 피드">
+            <div class="hs-bar">
+              <div class="hs-tabs" id="tabs" role="tablist"></div>
+              <label class="hs-select"><span class="sr-only">활동 종류</span>
+                <select id="kind">
+                  <option value="">모든 활동</option>
+                  <option value="done">완료·제출</option>
+                  <option value="comment">코멘트</option>
+                  <option value="upload">자료</option>
+                  <option value="meeting">회의록</option>
+                </select>
+              </label>
+            </div>
+            <div id="chip"></div>
+            <div id="feed"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/js/pages/team-activity.js"></script>
+  </body>
+</html>

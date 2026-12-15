@@ -232,3 +232,142 @@
 .profile-item.is-danger {
   color: #f0434f;
 }
+
+/* 검색 드롭다운 (Figma 09-10) */
+.search-pop {
+  padding: 12px 0 8px;
+  border-radius: 20px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.sp-head {
+  padding: 10px 20px 6px;
+  font-size: 12px;
+  color: #9aa1ad;
+}
+.sp-recent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 20px 14px;
+  border-bottom: 1px solid #eef1f5;
+  margin-bottom: 4px;
+}
+.sp-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 8px 0 12px;
+  border-radius: 100px;
+  background: #f1f4f7;
+  font-size: 13px;
+  color: var(--text-strong);
+}
+.sp-chip button {
+  font: inherit;
+  color: inherit;
+}
+.sp-x {
+  margin-left: 4px;
+  color: #9aa1ad;
+  font-size: 15px;
+  line-height: 1;
+}
+.sp-row {
+  gap: 14px !important;
+  padding: 10px 20px !important;
+  border-radius: 0 !important;
+}
+.sp-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #f1f4f7;
+}
+.sp-ico .icon {
+  width: 18px;
+  height: 18px;
+}
+.search-pop .sp-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.sp-text b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-strong);
+}
+.search-pop .sp-text small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sp-badge {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+}
+.sp-badge.is-today,
+.sp-badge.is-late {
+  background: #ffe9ec;
+  color: #e5384b;
+}
+.sp-badge.is-soon {
+  background: #fff1dc;
+  color: #d9780a;
+}
+.sp-badge.is-far {
+  background: #eef1f5;
+  color: #6b7482;
+}
+.sp-badge.is-done {
+  background: #e4f6ec;
+  color: #1c9d5e;
+}
+.hl {
+  background: none;
+  color: var(--primary);
+}
+.sp-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 14px 20px 8px;
+  border-top: 1px solid #eef1f5;
+  font-size: 14px;
+  color: var(--primary);
+}
+.sp-all .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--primary);
+}
+.search-pop .sp-ico,
+.search-pop .sp-all .icon,
+.search-pop .sp-badge {
+  flex: none;
+}
+.search-pop .sp-ico {
+  width: 36px;
+}
+.search-pop .sp-text {
+  flex: 1;
+}
+.search-pop .sp-ico .icon {
+  width: 18px;
+  height: 18px;
+}
+.search-pop .sp-chip {
+  flex: none;
+}
