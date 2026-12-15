@@ -1,4 +1,4 @@
-// 일정 추가 모달 (Figma 09-05): 일정 이름·프로젝트·날짜·시간·알림 → 이 기기에 저장
+// 일정 추가 모달 (Figma 09-05): 일정 이름·프로젝트·날짜·시간·알림 → 서버에 저장
 import { escapeHtml, todayKst } from "./common.js";
 import { openShell, toast } from "./ui.js";
 import { characterHtml } from "./team.js";
@@ -148,12 +148,18 @@ export function openEventModal({ teams, date = todayKst(), teamId, onSaved }) {
     });
   });
 
-  box.addEventListener("submit", (e) => {
+  box.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (submit.disabled) return;
-    const ev = addEvent({ title: title.value.trim(), team_id: team.id, date: day, start: start.value, end: end.value, alarm });
-    close();
-    toast.success("일정을 추가했어요");
-    onSaved?.(ev);
+    submit.disabled = true;
+    try {
+      const ev = await addEvent({ title: title.value.trim(), team_id: team.id, date: day, start: start.value, end: end.value, alarm });
+      close();
+      toast.success("일정을 추가했어요");
+      onSaved?.(ev);
+    } catch (err) {
+      submit.disabled = false;
+      toast.error(err.message || "일정을 추가하지 못했어요");
+    }
   });
 }

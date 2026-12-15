@@ -5,7 +5,7 @@ import { toast, confirmModal } from "./ui.js";
 import { logout } from "./session.js";
 import { PAGES } from "./config.js";
 import { avatarHtml, characterHtml, projectUrl } from "./team.js";
-import { loadSearchIndex, runSearch, highlight, dueBadge, dueText, getRecent, addRecent, removeRecent, searchUrl } from "./search.js";
+import { serverSearch, highlight, dueBadge, dueText, getRecent, addRecent, removeRecent, searchUrl } from "./search.js";
 
 const icon = (name) => `<span class="icon" style="--icon-url:url('/assets/icons/${name}.svg')" aria-hidden="true"></span>`;
 const SOON = "아직 준비 중인 기능이에요";
@@ -97,7 +97,7 @@ export function mountTopbar(host, { me, teams = [], tasks = [], avatar = "char" 
     pop.hidden = false;
     let res;
     try {
-      res = runSearch(await loadSearchIndex(), q);
+      res = await serverSearch(q);
     } catch {
       if (mine === seq) pop.innerHTML = `${recentHtml}<li class="search-none">검색하지 못했어요</li>`;
       return;

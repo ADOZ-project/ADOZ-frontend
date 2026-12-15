@@ -7,7 +7,7 @@ import { mountLayout } from "../layout.js";
 import { escapeHtml } from "../common.js";
 import { toast, bone } from "../ui.js";
 import { resolveTeam, characterHtml } from "../team.js";
-import { fmtMeetingDate, loadRaw, pillHtml } from "../meeting-log.js";
+import { fmtMeetingDate, pillHtml } from "../meeting-log.js";
 
 requireLogin();
 mountLayout();
@@ -34,9 +34,9 @@ function renderTabs() {
 }
 
 function rowHtml(m) {
-  const by = loadRaw(m.id)?.by;
-  const who = by ? state.team.members.find((x) => x.user_id === by) : null;
-  const count = m.tasks ? m.tasks.length : null;
+  const who = state.team.members.find((x) => x.user_id === m.created_by);
+  const name = who?.name ?? m.created_by_name;
+  const count = m.task_count ?? null;
   const taskText = count == null ? "-" : m.confirmed ? `할 일 ${count}개` : `초안 ${count}개`;
   return `
     <a class="mrow" href="/pages/meeting-detail.html?team=${state.team.id}&meeting=${m.id}">
@@ -45,7 +45,7 @@ function rowHtml(m) {
       <span>${m.utterance_count == null ? "-" : `${m.utterance_count}줄`}</span>
       <span class="${m.confirmed ? "" : "is-draft-count"}">${taskText}</span>
       <span>${m.confirmed ? pillHtml("확정됨", "st-ok") : pillHtml("검토 전", "st-wait")}</span>
-      <span class="m-by">${who ? `${characterHtml(who)}${escapeHtml(who.name)}` : "-"}</span>
+      <span class="m-by">${who ? `${characterHtml(who)}${escapeHtml(who.name)}` : name ? escapeHtml(name) : "-"}</span>
       <i class="m-go" aria-hidden="true"></i>
     </a>`;
 }
@@ -97,12 +97,6 @@ async function init() {
     const brief = await api.get(`/teams/${state.team.id}/meetings`);
     state.meetings = brief;
     renderTabs();
-    renderTable();
-    // 줄 수·할 일 수 채우기
-    const details = await Promise.allSettled(brief.map((m) => api.get(`/meetings/${m.id}`)));
-    details.forEach((d, i) => {
-      if (d.status === "fulfilled") state.meetings[i] = { ...brief[i], ...d.value };
-    });
     renderTable();
   } catch (err) {
     if (!showApiError($("table"), err, { retry: init })) {
