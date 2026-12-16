@@ -108,8 +108,45 @@ export async function request(path, opts = {}) {
   if (raw) return res;
   if (res.status === 204) return null;
   const json = await res.json();
+  useDisplayName(json); // 바꾼 이름(display_name)을 name 자리에 반영
+  saveNames();
   collectCharacters(json); // 서버에 저장된 캐릭터를 아바타에 반영
   return json;
+}
+
+// 서버는 name(가입 이름)과 display_name(바꾼 이름)을 따로 준다.
+// ① display_name이 있는 사람 객체는 name을 display_name으로 바꾸고, user_id별로 기억해 둔다
+// ② 기여도·할 일처럼 display_name 없이 user_id + name만 주는 응답도 기억해 둔 이름으로 바꾼다
+const NAMES_KEY = "adoz_display_names";
+let displayNames = {};
+try {
+  displayNames = JSON.parse(localStorage.getItem(NAMES_KEY)) || {};
+} catch {
+  displayNames = {};
+}
+let namesDirty = false;
+function useDisplayName(v) {
+  if (Array.isArray(v)) v.forEach(useDisplayName);
+  else if (v && typeof v === "object") {
+    const id = v.user_id ?? (typeof v.email === "string" ? v.id : undefined);
+    if (id != null && typeof v.name === "string") {
+      if (typeof v.display_name === "string" && v.display_name) {
+        if (displayNames[id] !== v.display_name) {
+          displayNames[id] = v.display_name;
+          namesDirty = true;
+        }
+        v.name = v.display_name;
+      } else if (v.display_name === null && displayNames[id]) {
+        delete displayNames[id]; // 이름을 되돌린 경우
+        namesDirty = true;
+      } else if (displayNames[id]) v.name = displayNames[id];
+    }
+    Object.values(v).forEach((x) => x && typeof x === "object" && useDisplayName(x));
+  }
+}
+function saveNames() {
+  if (namesDirty) localStorage.setItem(NAMES_KEY, JSON.stringify(displayNames));
+  namesDirty = false;
 }
 
 export const api = {

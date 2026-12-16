@@ -292,7 +292,7 @@ function bind() {
 }
 
 async function init() {
-  state.me = getUser() || (await refreshMe().catch(() => null));
+  state.me = await refreshMe().catch(() => getUser()); // 이름이 바뀌었을 수 있어 항상 새로 불러옴
   bind();
   topbar = mountTopbar($("topbar"), { me: state.me, avatar: "char" });
   $("due-card").innerHTML = `<span class="bone" style="width:100%;height:60px"></span>`;
